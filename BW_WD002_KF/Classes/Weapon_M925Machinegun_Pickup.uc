@@ -13,15 +13,15 @@ defaultproperties
 	ItemName="M925 Machinegun"
 	ItemShortName="M925 Machinegun"
 	AmmoItemName=".50 MG Belt Ammo"
-	AmmoMesh=StaticMesh'BWKF_59M_SM.Pickups.UZI_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_M925_SM.Pickups.M925_ClipPickup_SM'
 	InventoryType=Class'BW_WD002_KF.Weapon_M925Machinegun_Main'
-	PickupMessage="You got the Fifty-9 Machine Pistol"
+	PickupMessage="You got the M925 Machinegun"
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_59M_SM.Pickups.UZI_MainPickup_SM'
-	DrawScale=0.400000
+	StaticMesh=StaticMesh'BWKF_M925_SM.Pickups.M925_MainPickup_SM'
+	DrawScale=0.200000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	PickupSound=Sound'BWKF_59M_SN.UZI.UZI-Pullout'
+	PickupSound=Sound'BWKF_M925_SN.M925.M925-Pullout'
 	EquipmentCategoryID=5
 	CorrespondingPerkIndex=0
 }

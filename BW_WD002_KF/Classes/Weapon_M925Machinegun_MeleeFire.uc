@@ -30,9 +30,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=SoundGroup'BWKF_59M_SN.UZI.UZI-Melee'
-	StereoFireSoundRef="BWKF_59M_SN.UZI.UZI-Melee"
-	MeleeHitEffectClass=class'BW_Core_KF.BallisticMeleeWeaponHitEffectsSharp'
+	FireSound=Sound'BWKF_Core_SN.M763.M763Swing'
+	StereoFireSoundRef="BWKF_Core_SN.M763.M763Swing"
 	
 	bFireOnRelease=True
 	bWaitForRelease=True

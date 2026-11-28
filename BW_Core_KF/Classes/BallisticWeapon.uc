@@ -202,6 +202,7 @@ var float WeaponInertiaMoveXVelocity;
 var float WeaponInertiaMoveYVelocity;
 
 var rotator WeaponInertiaRotation;
+var() name WeaponInertiaPivotBone;
 
 
 //=============================================================================
@@ -3639,9 +3640,15 @@ simulated event RenderOverlays(Canvas Canvas)
     local int M;
     local PlayerController PC;
     local vector ScopeDrawOffset;
-	local rotator ViewRotation;
-	local float DeltaTime;
-	local float CurrentTime;
+    local rotator ViewRotation;
+    local float DeltaTime;
+    local float CurrentTime;
+    local vector WeaponDrawLocation;
+    local vector PivotLocation;
+    local vector PivotOffset;
+    local rotator BaseRotation;
+    local rotator FinalRotation;
+    local coords PivotCoords;
 
     if (Instigator == None)
         return;
@@ -3653,52 +3660,52 @@ simulated event RenderOverlays(Canvas Canvas)
 
     if (Hand < -1.0 || Hand > 1.0)
         return;
-		
-	//=============================================================================
-	// WEAPON INERTIA
-	//=============================================================================
 
-	ViewRotation = Instigator.GetViewRotation();
+    //=============================================================================
+    // WEAPON INERTIA
+    //=============================================================================
 
-	if (bWeaponInertiaEnabled)
-	{
-		CurrentTime = Level.TimeSeconds;
+    ViewRotation = Instigator.GetViewRotation();
 
-		if (!bWeaponInertiaInitialized)
-		{
-			bWeaponInertiaInitialized = True;
-			WeaponInertiaLastUpdateTime = CurrentTime;
-			WeaponInertiaLastViewRotation = ViewRotation;
-		}
-		else
-		{
-			DeltaTime = CurrentTime - WeaponInertiaLastUpdateTime;
-			WeaponInertiaLastUpdateTime = CurrentTime;
+    if (bWeaponInertiaEnabled)
+    {
+        CurrentTime = Level.TimeSeconds;
 
-			// Prevent large jumps after weapon inactivity or frame stalls.
-			if (DeltaTime > 0.1)
-			{
-				DeltaTime = 0.0;
-				WeaponInertiaLastViewRotation = ViewRotation;
-			}
-			else
-			{
-				DeltaTime = FMin(DeltaTime, 0.05);
-			}
+        if (!bWeaponInertiaInitialized)
+        {
+            bWeaponInertiaInitialized = True;
+            WeaponInertiaLastUpdateTime = CurrentTime;
+            WeaponInertiaLastViewRotation = ViewRotation;
+        }
+        else
+        {
+            DeltaTime = CurrentTime - WeaponInertiaLastUpdateTime;
+            WeaponInertiaLastUpdateTime = CurrentTime;
 
-			if (DeltaTime > 0.0)
-				UpdateWeaponInertia(ViewRotation, DeltaTime);
-		}
-	}
-	else
-	{
-		WeaponInertiaWorldOffset = vect(0,0,0);
-		WeaponInertiaRotation = rot(0,0,0);
-	}
-	
-	//=============================================================================
-	// Scope
-	//=============================================================================
+            // Prevent large jumps after weapon inactivity or frame stalls.
+            if (DeltaTime > 0.1)
+            {
+                DeltaTime = 0.0;
+                WeaponInertiaLastViewRotation = ViewRotation;
+            }
+            else
+            {
+                DeltaTime = FMin(DeltaTime, 0.05);
+            }
+
+            if (DeltaTime > 0.0)
+                UpdateWeaponInertia(ViewRotation, DeltaTime);
+        }
+    }
+    else
+    {
+        WeaponInertiaWorldOffset = vect(0,0,0);
+        WeaponInertiaRotation = rot(0,0,0);
+    }
+
+    //=============================================================================
+    // Scope
+    //=============================================================================
 
     if (bScoped && (ScopeScriptedTexture == None || ScopeScriptedCombiner == None || ScopeScriptedShader == None))
     {
@@ -3714,8 +3721,35 @@ simulated event RenderOverlays(Canvas Canvas)
             FireMode[M].DrawMuzzleFlash(Canvas);
     }
 
-    SetLocation(Instigator.Location + Instigator.CalcDrawOffset(self) + WeaponInertiaWorldOffset);
-	SetRotation(ViewRotation + ZoomRotInterp + WeaponInertiaRotation);
+    WeaponDrawLocation = Instigator.Location + Instigator.CalcDrawOffset(self) + WeaponInertiaWorldOffset;
+
+    BaseRotation = ViewRotation + ZoomRotInterp;
+    FinalRotation = BaseRotation + WeaponInertiaRotation;
+
+    //=============================================================================
+    // WEAPON INERTIA PIVOT
+    //=============================================================================
+
+    if (bAimingRifle && !bDualWeapon && WeaponInertiaPivotBone != '')
+    {
+        SetLocation(WeaponDrawLocation);
+        SetRotation(BaseRotation);
+
+        PivotCoords = GetBoneCoords(WeaponInertiaPivotBone);
+        PivotLocation = PivotCoords.Origin;
+
+        SetRotation(FinalRotation);
+
+        PivotCoords = GetBoneCoords(WeaponInertiaPivotBone);
+        PivotOffset = PivotCoords.Origin - PivotLocation;
+
+        SetLocation(WeaponDrawLocation + PivotOffset);
+    }
+    else
+    {
+        SetLocation(WeaponDrawLocation);
+        SetRotation(FinalRotation);
+    }
 
     PreDrawFPWeapon();
 
@@ -4235,8 +4269,8 @@ defaultproperties
 
 	WeaponInertiaSpringStrength=60.000000
 	WeaponInertiaSpringDamping=16.000000
-
-	WeaponInertiaADSScale=0.18
+	WeaponInertiaPivotBone="Tip"
+	WeaponInertiaADSScale=0.1
 	
 	//BScoped Related Defaults
 	bScoped=False

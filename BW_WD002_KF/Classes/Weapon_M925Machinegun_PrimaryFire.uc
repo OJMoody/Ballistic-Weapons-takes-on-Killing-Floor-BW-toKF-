@@ -10,18 +10,18 @@ simulated event ModeDoFire()
 
 defaultproperties
 {
-    DamageType=Class'KFMod.DamTypeMP5M'
+    DamageType=Class'KFMod.DamTypeAK47AssaultRifle'
     DamageMin=45
     DamageMax=50
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
     TransientSoundVolume=1.8
-    FireSound=Sound'BWKF_59M_SN.UZI.UZI-Fire'
-    StereoFireSoundRef="BWKF_59M_SN.UZI.UZI-Fire"
+    FireSound=SoundGroup'BWKF_M925_SN.M925.M925-Fire'
+    StereoFireSoundRef="BWKF_M925_SN.M925.M925-Fire"
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
-    FireRate=0.2
+    FireRate=0.22
     RecoilRate=0.2
     maxVerticalRecoilAngle=300
     maxHorizontalRecoilAngle=50
@@ -29,7 +29,7 @@ defaultproperties
     AmmoClass=Class'BW_WD002_KF.Weapon_M925Machinegun_Ammo'
     AmmoPerFire=1
     BotRefireRate=0.350000
-    FlashEmitterClass=Class'BW_WD002_KF.Weapon_59MachinePistol_FlashEmitter'
+    FlashEmitterClass=Class'BW_WD002_KF.Weapon_M925Machinegun_FlashEmitter'
     aimerror=60.000000
     Spread=0.015000
     SpreadStyle=SS_Random
@@ -40,6 +40,6 @@ defaultproperties
     ShakeRotMag=(X=75.0,Y=75.0,Z=250.0)
     ShakeRotRate=(X=10000.0,Y=10000.0,Z=10000.0)
     ShakeRotTime=3.0
-    BrassClass=Class'BW_WD002_KF.Weapon_59MachinePistol_Brass'
+    BrassClass=Class'BW_WD002_KF.Weapon_M925Machinegun_Brass'
     bRandomPitchFireSound=false
 }

@@ -309,6 +309,8 @@ defaultproperties
 	HudImage=Texture'BWKF_59M_T.Icons.MedIcon_Fifty9_Unselected'
     SelectedHudImage=Texture'BWKF_59M_T.Icons.MedIcon_Fifty9_Selected'
 	TraderInfoTexture=Texture'BWKF_59M_T.Icons.MedIcon_Fifty9'
+	
+	WeaponInertiaADSScale=0.01
 
     PlayerViewOffset=(X=80.000000,Y=60.000000,Z=-20.000000)
 	PlayerViewPivot=(Yaw=0)

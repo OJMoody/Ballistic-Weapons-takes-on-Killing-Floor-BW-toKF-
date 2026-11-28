@@ -95,7 +95,9 @@ simulated event AnimEnd(int Channel)
 
         if (bIsReloading &&
             (AnimName == 'ReloadFinish' ||
-             AnimName == 'ReloadFinishFew'))
+             AnimName == 'ReloadFinishFew' ||
+             AnimName == 'ReloadFinishCock' ||
+             AnimName == 'ReloadFinishFewCock'))
         {
             if (Role < ROLE_Authority)
                 ServerReloadAnimationFinished();
