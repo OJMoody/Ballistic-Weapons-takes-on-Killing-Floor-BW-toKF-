@@ -68,7 +68,8 @@ simulated function name GetShovelReloadEndAnimation()
 
 function BeginBallisticShovelReload()
 {
-    CurrentShovelLoadAmount = GetShovelLoadAmount();
+    ShovelReloadFireBlockTime = Level.TimeSeconds + 0.5;
+	CurrentShovelLoadAmount = GetShovelLoadAmount();
 
     bShovelReload = true;
     bShovelReloadCancelRequested = false;
@@ -95,6 +96,9 @@ function BeginBallisticShovelReload()
 
     if (Role < ROLE_Authority)
         ServerBeginShovelReload(bShovelReloadEmptyStart, ShovelReloadNormalCapacity, ShovelReloadMode);
+		
+	if (Role == ROLE_Authority)
+		ClientBeginShovelReload(bShovelReloadEmptyStart, ShovelReloadNormalCapacity, ShovelReloadMode);
 
     PlayShovelReloadStartAnimation();
 }

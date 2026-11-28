@@ -46,7 +46,7 @@ simulated function bool AllowFire()
 
 defaultproperties
 {
-    FireRate=0.500000
+    FireRate=0.650000
     AmmoClass=Class'BW_WD001_KF.Weapon_M806DualPistol_Ammo'
     AmmoPerFire=0
 

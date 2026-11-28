@@ -349,7 +349,7 @@ replication
         ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt;
 
     reliable if (Role == ROLE_Authority)
-        ClientSwitchWeaponMode, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload;
+		ClientSwitchWeaponMode, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload;
 }
 
 simulated function SetupDualFireAnimationChannels()
@@ -2616,6 +2616,23 @@ simulated function Notify_ShellLoopCheck()
 
 function ServerBeginShovelReload(bool bEmptyStart, int NormalCapacity, byte ReloadMode)
 {
+	ShovelReloadFireBlockTime = Level.TimeSeconds + 0.5;
+
+    bShovelReload = true;
+    bShovelReloadEmptyStart = bEmptyStart;
+    ShovelReloadNormalCapacity = NormalCapacity;
+    ShovelReloadMode = ReloadMode;
+
+    bShovelReloadCancelRequested = false;
+    bShovelReloadEndRequested = false;
+    bShovelReloadStopRequested = false;
+    bShovelReloadLooping = false;
+}
+
+simulated function ClientBeginShovelReload(bool bEmptyStart, int NormalCapacity, byte ReloadMode)
+{
+    ShovelReloadFireBlockTime = Level.TimeSeconds + 0.5;
+
     bShovelReload = true;
     bShovelReloadEmptyStart = bEmptyStart;
     ShovelReloadNormalCapacity = NormalCapacity;
@@ -3178,7 +3195,7 @@ simulated function bool StartFire(int Mode)
 	{
 		if (Level.TimeSeconds < ShovelReloadFireBlockTime)
 			return false;
-
+		
 		bShovelReloadStopRequested = true;
 
 		if (Role < ROLE_Authority)
@@ -3240,8 +3257,17 @@ simulated function bool StartFire(int Mode)
 	{
 		if (BallisticInstantFire(FireMode[Mode]) != None)
 			BallisticInstantFire(FireMode[Mode]).ClientStartAmmo = MagAmmoRemaining;
+		else if (BallisticShotgunFire(FireMode[Mode]) != None)
+			BallisticShotgunFire(FireMode[Mode]).ClientStartAmmo = MagAmmoRemaining;
 	}
 	
+	// Wilson alternate-fire ammo snapshot
+	if (Role < ROLE_Authority && Instigator != None && Instigator.IsLocallyControlled() && Mode == 1 && !FireMode[Mode].bIsFiring)
+	{
+		if (BallisticShotgunFire(FireMode[Mode]) != None)
+			BallisticShotgunFire(FireMode[Mode]).ClientStartAmmo = AltAmmoLoaded;
+	}
+
 	RetVal = Super.StartFire(Mode);
 
 	if (bAutoReloadStart)

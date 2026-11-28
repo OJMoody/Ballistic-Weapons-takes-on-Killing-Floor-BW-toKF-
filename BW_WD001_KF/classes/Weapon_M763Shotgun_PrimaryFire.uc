@@ -36,9 +36,6 @@ simulated event ModeDoFire()
         else
             M763FireAnim = FireAnim;
 
-        Log("M763 SERVER: Ammo="$BW.MagAmmoRemaining
-            $" Selected animation="$M763FireAnim);
-
         BW.ClientPlayFireAnimation(M763FireAnim, FireAnimRate, TweenTime, 0);
     }
 

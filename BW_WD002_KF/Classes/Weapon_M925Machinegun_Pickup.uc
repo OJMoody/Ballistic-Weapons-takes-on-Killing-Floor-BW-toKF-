@@ -1,0 +1,27 @@
+class Weapon_M925Machinegun_Pickup extends BallisticPickup;
+
+defaultproperties
+{
+	Weight=10.000000
+	cost=900
+	AmmoCost=50
+	BuyClipSize=50
+	PowerValue=90
+	SpeedValue=30
+	RangeValue=60
+	Description="M925 Machinegun"
+	ItemName="M925 Machinegun"
+	ItemShortName="M925 Machinegun"
+	AmmoItemName=".50 MG Belt Ammo"
+	AmmoMesh=StaticMesh'BWKF_59M_SM.Pickups.UZI_ClipPickup_SM'
+	InventoryType=Class'BW_WD002_KF.Weapon_M925Machinegun_Main'
+	PickupMessage="You got the Fifty-9 Machine Pistol"
+	PickupForce="AssaultRiflePickup"
+	StaticMesh=StaticMesh'BWKF_59M_SM.Pickups.UZI_MainPickup_SM'
+	DrawScale=0.400000
+	CollisionRadius=35.000000
+	CollisionHeight=5.000000
+	PickupSound=Sound'BWKF_59M_SN.UZI.UZI-Pullout'
+	EquipmentCategoryID=5
+	CorrespondingPerkIndex=0
+}

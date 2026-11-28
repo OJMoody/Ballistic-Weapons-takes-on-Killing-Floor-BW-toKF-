@@ -26,6 +26,10 @@ simulated event ModeDoFire()
 	if (Instigator == None || Instigator.Controller == None)
 		return;
 
+	// Track locally predicted shots for the client ammo check.
+	if (Weapon.Role < ROLE_Authority && Instigator.IsLocallyControlled())
+		FireCount++;
+
 	Spread = GetSpread();
 
 	Rec = GetFireSpeed();
@@ -109,29 +113,32 @@ simulated event ModeDoFire()
 
 simulated function bool AllowFire()
 {
-	local BallisticWeapon BW;
+    local BallisticWeapon BW;
 
-	if (Instigator == None)
-		return false;
+    if (Instigator == None)
+        return false;
 
-	if (Instigator.IsProneTransitioning())
-		return false;
+    if (Instigator.IsProneTransitioning())
+        return false;
 
-	BW = BallisticWeapon(Weapon);
+    BW = BallisticWeapon(Weapon);
 
-	if (BW == None)
-		return false;
+    if (BW == None)
+        return false;
 
-	if (BW.IsHoldingMelee() || BW.IsActionLocked())
-		return false;
+    if (BW.IsHoldingMelee() || BW.IsActionLocked())
+        return false;
 
-	if (BW.AltAmmoLoaded <= 0)
-		return false;
+    if (Weapon.Role < ROLE_Authority && bIsFiring && FireCount >= ClientStartAmmo)
+        return false;
 
-	if (bBurstMode && bBurstComplete)
-		return false;
+    if (BW.AltAmmoLoaded <= 0)
+        return false;
 
-	return true;
+    if (bBurstMode && bBurstComplete)
+        return false;
+
+    return true;
 }
 
 

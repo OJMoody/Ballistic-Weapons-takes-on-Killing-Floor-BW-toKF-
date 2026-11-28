@@ -2,6 +2,8 @@ class Weapon_M806DualPistol_Main extends BallisticWeapon;
 
 #exec OBJ LOAD FILE="BWKF_M806_SN.uax"
 
+var float LaserFireLockEndTime;
+
 //=============================================================================
 // LASER POINTER
 //=============================================================================
@@ -460,9 +462,21 @@ simulated function ClientReload()
 
 simulated function bool IsActionLocked()
 {
-	return bLaserToggleInProgress;
-}
+    local bool bLocked;
 
+    bLocked = Level.TimeSeconds < LaserFireLockEndTime;
+
+    if (bLaserToggleInProgress || bLocked)
+    {
+        Log("M806 ACTION LOCK CHECK: Role="$Role$
+            " Time="$Level.TimeSeconds$
+            " LockEnd="$LaserFireLockEndTime$
+            " TimerLocked="$bLocked$
+            " LaserAnim="$bLaserToggleInProgress);
+    }
+
+    return bLocked;
+}
 
 //=============================================================================
 // SERVER LASER TOGGLE
@@ -496,6 +510,8 @@ simulated function RequestLaserToggle()
         if (KFHumanPawn(Instigator).TorchBatteryLife <= 0)
             return;
     }
+
+    LaserFireLockEndTime = Level.TimeSeconds + 0.65;
 
     StartLaserToggleAnimation();
 }

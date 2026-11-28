@@ -2,6 +2,8 @@ class Weapon_M806Pistol_Main extends BallisticWeapon;
 
 #exec OBJ LOAD FILE="BWKF_M806_SN.uax"
 
+var float LaserFireLockEndTime;
+
 //=============================================================================
 // LASER POINTER
 //=============================================================================
@@ -80,7 +82,20 @@ simulated function ClientReload()
 
 simulated function bool IsActionLocked()
 {
-	return bLaserToggleInProgress;
+    local bool bLocked;
+
+    bLocked = Level.TimeSeconds < LaserFireLockEndTime;
+
+    if (bLaserToggleInProgress || bLocked)
+    {
+        Log("M806 ACTION LOCK CHECK: Role="$Role$
+            " Time="$Level.TimeSeconds$
+            " LockEnd="$LaserFireLockEndTime$
+            " TimerLocked="$bLocked$
+            " LaserAnim="$bLaserToggleInProgress);
+    }
+
+    return bLocked;
 }
 
 
@@ -117,6 +132,8 @@ simulated function RequestLaserToggle()
             return;
     }
 
+    LaserFireLockEndTime = Level.TimeSeconds + 0.65;
+
     StartLaserToggleAnimation();
 }
 
@@ -145,13 +162,25 @@ simulated function AnimEnd(int Channel)
     }
 
     if (Channel == 0 && bLaserToggleInProgress)
-	{
-		if (AnimName == LaserToggleActiveAnim)
-		{
-			bLaserToggleInProgress = false;
-			LaserToggleActiveAnim = '';
-		}
-	}
+    {
+        Log("M806 LASER ANIM END: Role="$Role$
+            " NetMode="$Level.NetMode$
+            " Time="$Level.TimeSeconds$
+            " AnimName="$AnimName$
+            " Expected="$LaserToggleActiveAnim$
+            " LaserToggle="$bLaserToggleInProgress);
+
+        if (AnimName == LaserToggleActiveAnim)
+        {
+            bLaserToggleInProgress = false;
+            LaserToggleActiveAnim = '';
+
+            Log("M806 LASER LOCK CLEARED: Role="$Role$
+                " NetMode="$Level.NetMode$
+                " Time="$Level.TimeSeconds$
+                " ActionLocked="$IsActionLocked());
+        }
+    }
 
     Super.AnimEnd(Channel);
 }
@@ -311,7 +340,12 @@ simulated function Vector ConvertFOVs(
 
 simulated function StartLaserToggleAnimation()
 {
-    UpdateM806AnimationSet();
+    Log("M806 LASER ANIM START: Role="$Role$
+    " NetMode="$Level.NetMode$
+    " Anim="$LaserToggleAnim$
+    " Time="$Level.TimeSeconds$
+    " ActionLocked="$IsActionLocked()$
+    " LaserToggle="$bLaserToggleInProgress);
     Super.StartLaserToggleAnimation();
 }
 

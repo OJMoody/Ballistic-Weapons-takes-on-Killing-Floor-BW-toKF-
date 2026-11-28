@@ -14,6 +14,7 @@ var() Array<name>		BeltBones;		// List of the names of all the bullets
 var() int				BeltLength;		// Number of bullets outside of belt(including hidden one in chamber)
 var() name				BoxBone;		// Name of the ammo box bone
 var   bool				bNoBox;			// Is the Ammo box not being used currently
+var float MachinegunReloadAnimRate;
 var() BUtil.FullSound	BoxOnSound;		// Sound to play when box clips on
 var() BUtil.FullSound	BoxOffSound;	// Sound to play when box comes off
 var() BUtil.FullSound	FlapUpSound;	// Sound to play when cover opens
@@ -23,59 +24,230 @@ var() Sound				HandleOffSound;	//
 
 simulated function BringUp(optional Weapon PrevWeapon)
 {
+    local bool bWasResume;
+
+    bWasResume = bReloadResumePending;
+
+    if (bWasResume)
+    {
+        WeaponReloadResumeAnimation = GetMachinegunReloadResumeAnimation();
+        WeaponReloadResumeAnimation2 = WeaponReloadResumeAnimation;
+    }
+
     Super.BringUp(PrevWeapon);
-    SetBeltVisibility(MagAmmoRemaining);
+
+    if (bWasResume)
+    {
+        if (WeaponReloadResumeAnimation == 'ReloadResumeFinishFew')
+        {
+            bNoBox = true;
+            SetBoneScale(1, 0.0, BoxBone);
+        }
+        else
+            SetBoxVisibility();
+
+        SetBeltVisibility(AmmoAmount(0) + 1);
+    }
+    else
+        SetBeltVisibility(MagAmmoRemaining);
 }
 
 simulated event AnimEnd(int Channel)
 {
-    if (Channel == 0 && bBallisticReload && BallisticReloadStage == 1)
+    local name AnimName;
+    local float Frame;
+    local float Rate;
+
+    if (Channel == 0)
     {
-        PlayReloadFinish();
-        return;
+        GetAnimParams(0, AnimName, Frame, Rate);
+
+        //=============================================================
+        // MACHINEGUN FIRE -> IDLE
+        //=============================================================
+
+        if (!bIsReloading && !bBallisticReload &&
+            (AnimName == 'Fire' || AnimName == 'SightFire'))
+        {
+            SetBeltVisibility(MagAmmoRemaining);
+            PlayIdle();
+            return;
+        }
+
+        //=============================================================
+        // MACHINEGUN RELOAD START -> RELOAD FINISH
+        //=============================================================
+
+        if (bBallisticReload &&
+            (AnimName == 'ReloadStart' ||
+             AnimName == 'ReloadStartFew' ||
+             AnimName == 'ReloadStartNone' ||
+             AnimName == 'ReloadStartShell' ||
+             AnimName == 'ReloadStartBox'))
+        {
+            PlayReloadFinish();
+            return;
+        }
+
+        //=============================================================
+        // MACHINEGUN RELOAD FINISHED
+        //=============================================================
+
+        if (bIsReloading &&
+            (AnimName == 'ReloadFinish' ||
+             AnimName == 'ReloadFinishFew'))
+        {
+            if (Role < ROLE_Authority)
+                ServerReloadAnimationFinished();
+
+            bIsReloading = false;
+            bBallisticReload = false;
+            bBallisticReloadClipIn = false;
+            bReloadEffectDone = false;
+            bReloadResumePending = false;
+            BallisticReloadStage = 0;
+
+            PlayIdle();
+            return;
+        }
     }
 
     Super(BallisticWeapon).AnimEnd(Channel);
 }
 
+simulated function ClientReload()
+{
+    local float ReloadMulti;
+
+    if (bHasAimingMode && bAimingRifle)
+    {
+        FireMode[1].bIsFiring = False;
+
+        ZoomOut(false);
+        if (Role < ROLE_Authority)
+            ServerZoomOut(false);
+    }
+
+    if (KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo) != None && KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo).ClientVeteranSkill != None)
+    {
+        ReloadMulti = KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo).ClientVeteranSkill.Static.GetReloadSpeedModifier(KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo), self);
+    }
+    else
+    {
+        ReloadMulti = 1.0;
+    }
+
+    bIsReloading = true;
+    MachinegunReloadAnimRate = ReloadAnimRate * ReloadMulti;
+
+    PlayReload();
+}
+
 // Play different reload starting anims depending on the situation
 simulated function PlayReload()
 {
+    local float AnimRate;
+
+    AnimRate = MachinegunReloadAnimRate;
+
+    if (AnimRate <= 0.0)
+        AnimRate = ReloadAnimRate;
+
     if (bNoBox)
     {
         if (MagAmmoRemaining < 2)        // No Box, No Belt
-            PlayAnim('ReloadStartNone', ReloadAnimRate, , 0.25);
+            PlayAnim('ReloadStartNone', AnimRate, , 0.25);
         else                             // No Box, Belt present
-            PlayAnim('ReloadStartShell', ReloadAnimRate, , 0.25);
+            PlayAnim('ReloadStartShell', AnimRate, , 0.25);
     }
     else
     {
         if (MagAmmoRemaining < 2)        // Box Present, No Belt
-            PlayAnim('ReloadStartBox', ReloadAnimRate, , 0.25);
+            PlayAnim('ReloadStartBox', AnimRate, , 0.25);
         else if (MagAmmoRemaining < 12)   // Box Present, Belt too short
-            PlayAnim('ReloadStartFew', ReloadAnimRate, , 0.25);
+            PlayAnim('ReloadStartFew', AnimRate, , 0.25);
         else                             // Box and Belt Present
-            PlayAnim('ReloadStart', ReloadAnimRate, , 0.25);
+            PlayAnim('ReloadStart', AnimRate, , 0.25);
     }
 }
 
 // Play second half of reload anim. It will be different depending on how many bullets are being loaded
 simulated function PlayReloadFinish()
 {
-    SetBoxVisibility();
-    SetBeltVisibility(AmmoAmount(0) + 1);
+    local float AnimRate;
+
+    AnimRate = MachinegunReloadAnimRate;
+    if (AnimRate <= 0.0)
+        AnimRate = ReloadAnimRate;
 
     if (AmmoAmount(0) < BeltLength + 1)
-        PlayAnim('ReloadFinishFew', ReloadAnimRate, , 0.0);
+    {
+        bNoBox = true;
+        SetBoneScale(1, 0.0, BoxBone);
+        PlayAnim('ReloadFinishFew', AnimRate, , 0.0);
+    }
     else
-        PlayAnim('ReloadFinish', ReloadAnimRate, , 0.0);
+    {
+        SetBoxVisibility();
+        PlayAnim('ReloadFinish', AnimRate, , 0.0);
+    }
+
+    SetBeltVisibility(AmmoAmount(0) + 1);
+}
+
+simulated function PlayMachinegunReloadResume()
+{
+    local float AnimRate;
+    local name ResumeAnim;
+
+    AnimRate = MachinegunReloadAnimRate;
+    if (AnimRate <= 0.0)
+        AnimRate = ReloadAnimRate;
+
+    ResumeAnim = GetMachinegunReloadResumeAnimation();
+
+    WeaponReloadResumeAnimation = ResumeAnim;
+    WeaponReloadResumeAnimation2 = ResumeAnim;
+
+    if (ResumeAnim == 'ReloadResumeFinishFew')
+    {
+        bNoBox = true;
+        SetBoneScale(1, 0.0, BoxBone);
+    }
+    else
+        SetBoxVisibility();
+
+    SetBeltVisibility(AmmoAmount(0) + 1);
+
+    bReloadResumePlaying = true;
+    PlayAnim(ResumeAnim, AnimRate, , 0.0);
+}
+
+simulated function name GetMachinegunReloadResumeAnimation()
+{
+    if (AmmoAmount(0) < BeltLength + 1)
+        return 'ReloadResumeFinishFew';
+
+    return 'ReloadResumeFinish';
+}
+
+simulated function PlayReloadResumeAnimation()
+{
+    PlayMachinegunReloadResume();
+}
+
+simulated function PlayReloadResumeAnimation2()
+{
+    PlayMachinegunReloadResume();
 }
 
 // Remove tween when playing idle
 simulated function PlayIdle()
 {
-	IdleAnim = default.IdleAnim;
-	Super.PlayIdle();
+    if (bAimingRifle && IdleAimAnim != '' && HasAnim(IdleAimAnim))
+        LoopAnim(IdleAimAnim, 1.0, 0.0);
+    else
+        LoopAnim(IdleAnim, 1.0, 0.0);
 }
 
 //Hides the ammo box if needed
@@ -95,10 +267,21 @@ simulated function SetBoxVisibility()
 // Hides bullets on the visible belt
 simulated function SetBeltVisibility(int Amount)
 {
-	if (Amount < BeltLength)
-		SetBoneScale(0, 0.0, BeltBones[Max(0,Amount-1)]);
-	else
-		SetBoneScale(0, 1.0, BeltBones[0]);
+    local int i;
+    local int ScaleSlot;
+
+    for (i = 0; i < BeltBones.Length; i++)
+    {
+        ScaleSlot = i;
+
+        if (ScaleSlot >= 1)
+            ScaleSlot++;
+
+        if (i < Amount && i < BeltLength)
+            SetBoneScale(ScaleSlot, 1.0, BeltBones[i]);
+        else
+            SetBoneScale(ScaleSlot, 0.0, BeltBones[i]);
+    }
 }
 
 // Run when cover is opened
@@ -109,6 +292,17 @@ simulated function Notify_MGFlapOpen()
 	else
 	    class'BUtil'.static.PlayFullSound(self, FlapUpSound);
 }
+
+simulated function Notify_MGFlapOpen2() //For ReloadResume when ClipOut isnt played
+{
+    bBallisticClipOut = true;
+
+    if (!bDualWeapon)
+        BallisticReloadStage = 1;
+
+    class'BUtil'.static.PlayFullSound(self, FlapUpSound, true);
+}
+
 // Run when cover is closed
 simulated function Notify_MGFlapClose()
 {
@@ -147,20 +341,23 @@ simulated function bool HasAmmo()
 
 defaultproperties
 {
-     BeltBones(0)="Bullet1"
-     BeltBones(1)="Bullet2"
-     BeltBones(2)="Bullet3"
-     BeltBones(3)="Bullet4"
-     BeltBones(4)="Bullet5"
-     BeltBones(5)="Bullet6"
-     BeltBones(6)="Bullet7"
-     BeltBones(7)="Bullet8"
-     BeltBones(8)="Bullet9"
-     BeltBones(9)="Bullet10"
-     BeltLength=11
-     BoxBone="AmmoBox"
-     BoxOnSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-     BoxOffSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-     FlapUpSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-     FlapDownSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    BeltBones(0)="Bullet1"
+    BeltBones(1)="Bullet2"
+    BeltBones(2)="Bullet3"
+    BeltBones(3)="Bullet4"
+    BeltBones(4)="Bullet5"
+    BeltBones(5)="Bullet6"
+    BeltBones(6)="Bullet7"
+    BeltBones(7)="Bullet8"
+    BeltBones(8)="Bullet9"
+    BeltBones(9)="Bullet10"
+    BeltLength=11
+    BoxBone="AmmoBox"
+    BoxOnSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    BoxOffSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    FlapUpSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    FlapDownSound=(Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	
+	WeaponReloadResumeAnimation="ReloadResumeFinish"
+	WeaponReloadResumeAnimation2="ReloadResumeFinishFew"
 }
