@@ -1,10 +1,3 @@
-//=============================================================================
-// Weapon_A42SkrithPistol_Projectile
-//
-// KF1 port of the UT2004 A42 Skrith Pistol projectile.
-//
-//=============================================================================
-
 class Weapon_A42SkrithPistol_Projectile extends BallisticProjectile;
 
 
@@ -20,6 +13,11 @@ simulated function InitEffects()
         class'BallisticEmitter'.static.ScaleEmitter(Emitter(Trail), DrawScale);
 }
 
+simulated singular function HitWall(vector HitNormal, actor Wall)
+{
+    Explode(Location + ExploWallOut * HitNormal, HitNormal);
+}
+
 
 //=============================================================================
 // DEFAULT PROPERTIES
@@ -27,22 +25,17 @@ simulated function InitEffects()
 
 defaultproperties
 {
-    WeaponClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol'
+    Damage=35.000000
+	DamageRadius=32.000000
+	Speed=2000.000000
+	MaxSpeed=3000.000000
+	StaticMesh=StaticMesh'BWKF_A42_SM.FlashEmitter.A42Projectile'
 
-    //ImpactManager=Class'BallisticProV55.IM_A42Projectile'
-    //PenetrateManager=Class'BallisticProV55.IM_A42Projectile'
-
-    bPenetrate=True
+    ImpactManager=Class'BW_WD002_KF.Weapon_A42SkrithPistol_ImpactManager'
     bCheckHitSurface=True
-
-    //TrailClass=Class'BallisticProV55.A42TrailEmitter'
-
-    //MyRadiusDamageType=Class'BallisticProV55.DTA42Skrith'
-    //MyDamageType=Class'BallisticProV55.DTA42Skrith'
-
+    TrailClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_TrailEmitter'
+    MyDamageType=Class'KFMod.DamTypeZEDGun'
     bUsePositionalDamage=True
-
-    SplashManager=Class'BW_Core_KF.IM_ProjWater'
 
     LightType=LT_Steady
     LightEffect=LE_QuadraticNonIncidence
@@ -50,12 +43,10 @@ defaultproperties
     LightSaturation=100
     LightBrightness=192.000000
     LightRadius=6.000000
-
-    //StaticMesh=StaticMesh'BWKF_A42_SM.A42.A42Projectile'
-
     bDynamicLight=True
+	bTrueBallistics=False
 
-    //AmbientSound=Sound'BWKF_A42_SN.A73.A73ProjFly'
+    AmbientSound=Sound'BWKF_A42_SN.A42.A42-ProjFly'
 
     LifeSpan=4.000000
 

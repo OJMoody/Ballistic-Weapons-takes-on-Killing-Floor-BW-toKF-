@@ -77,6 +77,59 @@ simulated function DrawWeaponName(Canvas C)
     C.DrawText(ModeText);
 }
 
+simulated function DrawRechargeableAmmoHUD(Canvas C, BallisticWeapon BW)
+{
+    local SpriteWidget ChargeIcon;
+    local NumericWidget ChargeDigits;
+    local Material OldAmmoIcon;
+    local byte OldAlpha0, OldAlpha1;
+
+    OldAmmoIcon = BulletsInClipIcon.WidgetTexture;
+
+    // Hide reserve ammo widgets while drawing the normal HUD.
+    OldAlpha0 = ClipsBG.Tints[0].A;
+    OldAlpha1 = ClipsBG.Tints[1].A;
+    ClipsBG.Tints[0].A = 0;
+    ClipsBG.Tints[1].A = 0;
+
+    ClipsIcon.Tints[0].A = 0;
+    ClipsIcon.Tints[1].A = 0;
+    ClipsDigits.Tints[0].A = 0;
+    ClipsDigits.Tints[1].A = 0;
+
+    if (BW.AmmoIcon != None)
+        BulletsInClipIcon.WidgetTexture = BW.AmmoIcon;
+
+    Super.DrawHudPassA(C);
+
+    // Restore the normal widgets.
+    BulletsInClipIcon.WidgetTexture = OldAmmoIcon;
+
+    ClipsBG.Tints[0].A = OldAlpha0;
+    ClipsBG.Tints[1].A = OldAlpha1;
+
+    ClipsIcon.Tints[0].A = 255;
+    ClipsIcon.Tints[1].A = 255;
+    ClipsDigits.Tints[0].A = 255;
+    ClipsDigits.Tints[1].A = 255;
+
+    // Draw the weapon's charge display.
+    if (BW.HUDChargeIcon == None || BW.GetHUDCharge() < 0)
+        return;
+
+    if (!bLightHud)
+        DrawSpriteWidget(C, ClipsBG);
+
+    ChargeIcon = ClipsIcon;
+    ChargeIcon.WidgetTexture = BW.HUDChargeIcon;
+
+    ChargeDigits = ClipsDigits;
+    ChargeDigits.Value = int(FClamp(BW.GetHUDCharge(), 0, 1) * 100);
+
+    DrawSpriteWidget(C, ChargeIcon);
+    DrawNumericWidget(C, ChargeDigits, DigitsSmall);
+}
+
 simulated function DrawHudPassA(Canvas C)
 {
     local BallisticWeapon BW;
@@ -179,6 +232,12 @@ simulated function DrawHudPassA(Canvas C)
         Super.DrawHudPassA(C);
         return;
     }
+	
+	if (BW.HUDChargeIcon != None)
+	{
+		DrawRechargeableAmmoHUD(C, BW);
+		return;
+	}
 
     OldAmmoIcon = BulletsInClipIcon.WidgetTexture;
     OldReserveAmmoIcon = ClipsIcon.WidgetTexture;

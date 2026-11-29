@@ -331,6 +331,13 @@ var Shader ScopeScriptedShader;
 
 
 //=============================================================================
+// Hud Elements
+//=============================================================================
+
+var() Texture HUDChargeIcon;
+
+
+//=============================================================================
 // BRASS
 //=============================================================================
 
@@ -609,6 +616,11 @@ simulated function ZoomIn(bool bAnimateTransition)
     }
 
     Super.ZoomIn(bAnimateTransition);
+}
+
+simulated function float GetHUDCharge()
+{
+    return -1.0;
 }
 
 

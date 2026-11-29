@@ -540,4 +540,5 @@ defaultproperties
 	BWTraderWeapons(13)=(PickupClass=Class'BW_WD001_KF.Weapon_XK2SMG_Pickup',TraderList=0)
 	BWTraderWeapons(14)=(PickupClass=Class'BW_WD002_KF.Weapon_59MachinePistol_Pickup',TraderList=0)
 	BWTraderWeapons(15)=(PickupClass=Class'BW_WD002_KF.Weapon_M925Machinegun_Pickup',TraderList=3)
+	BWTraderWeapons(16)=(PickupClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Pickup',TraderList=4)
 }

@@ -144,7 +144,7 @@ function UpdateMyBuyables()
 				MyBuyable.ItemSpeed = MyPickup.default.SpeedValue;
 				MyBuyable.ItemAmmoCurrent = CurAmmo;
 				MyBuyable.ItemAmmoMax = MaxAmmo;
-				MyBuyable.bMelee = (KFMeleeGun(CurInv) != None || BallisticMeleeWeapon(CurInv) != None);
+				MyBuyable.bMelee = (KFMeleeGun(CurInv) != None|| BallisticMeleeWeapon(CurInv) != None|| CurInv.IsA('Weapon_A42SkrithPistol_Main'));
 				DisableMeleeAmmoRefill(MyBuyable);
 				MyBuyable.bSaleList = false;
 				MyBuyable.ItemPerkIndex = MyPickup.default.CorrespondingPerkIndex;
@@ -194,7 +194,7 @@ function UpdateMyBuyables()
 				MyBuyable.ItemSpeed = MyPickup.default.SpeedValue;
 				MyBuyable.ItemAmmoCurrent = CurAmmo;
 				MyBuyable.ItemAmmoMax = MaxAmmo;
-				MyBuyable.bMelee = (KFMeleeGun(CurInv) != None || BallisticMeleeWeapon(CurInv) != None);
+				MyBuyable.bMelee = (KFMeleeGun(CurInv) != None|| BallisticMeleeWeapon(CurInv) != None|| CurInv.IsA('Weapon_A42SkrithPistol_Main'));
 				DisableMeleeAmmoRefill(MyBuyable);
 				MyBuyable.bSaleList = false;
 				MyBuyable.ItemPerkIndex = -1;
@@ -230,7 +230,7 @@ function UpdateMyBuyables()
 				MyBuyable.ItemSpeed = MyPickup.default.SpeedValue;
 				MyBuyable.ItemAmmoCurrent = CurAmmo;
 				MyBuyable.ItemAmmoMax = MaxAmmo;
-				MyBuyable.bMelee = (KFMeleeGun(CurInv) != None || BallisticMeleeWeapon(CurInv) != None);
+				MyBuyable.bMelee = (KFMeleeGun(CurInv) != None|| BallisticMeleeWeapon(CurInv) != None|| CurInv.IsA('Weapon_A42SkrithPistol_Main'));
 				DisableMeleeAmmoRefill(MyBuyable);
 				MyBuyable.bSaleList = false;
 				MyBuyable.ItemPerkIndex = MyPickup.default.CorrespondingPerkIndex;
