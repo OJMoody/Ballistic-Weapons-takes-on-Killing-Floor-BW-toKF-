@@ -19,8 +19,8 @@ defaultproperties
 	TraceExtent=(X=0.000000,Y=15.000000,Z=15.000000)
 	TraceRange=140.000000
 
-	DamageMin=60.000000
-	DamageMax=60.000000
+	DamageMin=35.000000
+	DamageMax=35.000000
 	Momentum=100.000000
 
 	MaxBonusHoldTime=1.500000
