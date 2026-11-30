@@ -699,6 +699,8 @@ defaultproperties
 	bModeZeroCanDryFire=True
 	Weight=4.000000
 	
+	WeaponInertiaADSScale=0.01
+	
 	WeaponModes(0)=(ModeName="Grenade",ModeID="WM_SemiAuto",Value=1.000000)
     WeaponModes(1)=(ModeName="Flare",ModeID="WM_SemiAuto",Value=1.000000)
     WeaponModes(2)=(ModeName="Medical Aerosol",ModeID="WM_SemiAuto",Value=1.000000)

@@ -4,8 +4,8 @@ class Weapon_59MachinePistol_PrimaryFire extends BallisticInstantFire;
 defaultproperties
 {
     DamageType=Class'KFMod.DamTypeMP5M'
-    DamageMin=25
-    DamageMax=30
+    DamageMin=35
+    DamageMax=45
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True

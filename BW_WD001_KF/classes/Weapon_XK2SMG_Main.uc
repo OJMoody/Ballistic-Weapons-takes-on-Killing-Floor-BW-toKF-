@@ -583,6 +583,8 @@ defaultproperties
 
     BobDamping=0.1
     PlayerViewOffset=(X=-1.000000,Y=8.000000,Z=-4.000000)
+	
+	WeaponInertiaADSScale=0.01
 
     SelectSoundRef="BWKF_XK2_SN..XK2.XK2-Pullout"
     PulloutSound=(Sound=Sound'BWKF_XK2_SN.XK2.XK2-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)

@@ -31,8 +31,8 @@ simulated function bool AllowFire()
 defaultproperties
 {
     DamageType=Class'KFMod.DamTypeAK47AssaultRifle'
-    DamageMin=35
-    DamageMax=45
+    DamageMin=65
+    DamageMax=75
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True

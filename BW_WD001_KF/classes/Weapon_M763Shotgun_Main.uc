@@ -226,6 +226,8 @@ defaultproperties
     SightFXClass=Class'BW_WD001_KF.Weapon_M763Shotgun_SightLEDs'
     SightFXBone="M763"
 	
+	WeaponInertiaADSScale=0.01
+	
 	SlideInSound=(Sound=Sound'BWKF_M763_SN.M763.M763Hand-2')
 	SlideOutSound=(Sound=Sound'BWKF_M763_SN.M763.M763Hand-1')
     ClipInSound=(Sound=Sound'BWKF_M763_SN.M763.M763LoadShell1')

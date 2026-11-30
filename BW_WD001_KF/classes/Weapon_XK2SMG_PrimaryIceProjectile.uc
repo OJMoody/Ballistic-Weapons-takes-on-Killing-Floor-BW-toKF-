@@ -6,6 +6,6 @@ class Weapon_XK2SMG_PrimaryIceProjectile extends BallisticIceProjectileSmall;
 
 defaultproperties
 {
-    Damage=20.000000
+    Damage=30.000000
     MyDamageType=Class'BW_WD001_KF.Weapon_XK2SMG_DamTypeIce'
 }

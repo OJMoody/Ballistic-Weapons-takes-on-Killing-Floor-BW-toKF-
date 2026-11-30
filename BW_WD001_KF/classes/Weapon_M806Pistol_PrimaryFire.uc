@@ -139,8 +139,8 @@ event ModeDoFire()
 defaultproperties
 {
     DamageType=Class'KFMod.DamTypeDualies'
-    DamageMin=35
-    DamageMax=45
+    DamageMin=45
+    DamageMax=50
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True

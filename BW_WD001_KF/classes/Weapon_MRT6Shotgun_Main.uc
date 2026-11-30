@@ -298,6 +298,8 @@ defaultproperties
     SightFXClass=Class'BW_WD001_KF.Weapon_MRT6Shotgun_SightLEDs'
     SightFXBone="MRT6"
 	
+	WeaponInertiaADSScale=0.08
+	
     ClipHitSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipIn')
     ClipOutSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipOut')
     ClipInSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipHit')

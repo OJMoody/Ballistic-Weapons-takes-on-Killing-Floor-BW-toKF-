@@ -771,6 +771,8 @@ defaultproperties
 	HudImage=Texture'BWKF_M50_T.Icons.MedIcon_M50_Unselected'
     SelectedHudImage=Texture'BWKF_M50_T.Icons.MedIcon_M50_Selected'
 	TraderInfoTexture=Texture'BWKF_M50_T.Icons.MedIcon_M50'
+	
+	WeaponInertiaADSScale=0.01
 
     PlayerViewOffset=(X=2.000000,Y=13.000000,Z=-5.000000)
     SelectSoundRef="BWKF_M806_SN.M806Pullout"

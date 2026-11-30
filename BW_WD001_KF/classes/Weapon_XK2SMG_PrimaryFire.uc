@@ -59,8 +59,8 @@ function DoFireEffect()
 defaultproperties
 {
     DamageType=Class'KFMod.DamTypeM7A3M'
-    DamageMin=25
-    DamageMax=35
+    DamageMin=35
+    DamageMax=40
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True

@@ -11,8 +11,8 @@ simulated event ModeDoFire()
 defaultproperties
 {
     DamageType=Class'KFMod.DamTypeAK47AssaultRifle'
-    DamageMin=45
-    DamageMax=50
+    DamageMin=75
+    DamageMax=90
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True

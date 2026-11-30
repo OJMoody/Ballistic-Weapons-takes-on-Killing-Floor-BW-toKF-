@@ -518,6 +518,8 @@ defaultproperties
     ClipInSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_ClipIn')
 	CockSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_Cock')
 	
+	WeaponInertiaADSScale=0.01
+	
 	bScoped=False
 	ScopeTextureOverlay=Texture'BWKF_M46_T.Scope.M46ScopeView'
 	ScopeMaskMaterial=Texture'BWKF_M46_T.Scope.M46ScopeViewRender'
