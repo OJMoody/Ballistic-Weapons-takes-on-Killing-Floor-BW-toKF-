@@ -123,8 +123,8 @@ defaultproperties
 	bPlusOne=True
 
     PlayerIronSightFOV=65
-    ZoomTime=0.25
-    FastZoomOutTime=0.2
+    ZoomTime=0.6
+    FastZoomOutTime=0.3
     bHasAimingMode=True
 	WeaponInertiaADSScale=0.005
 

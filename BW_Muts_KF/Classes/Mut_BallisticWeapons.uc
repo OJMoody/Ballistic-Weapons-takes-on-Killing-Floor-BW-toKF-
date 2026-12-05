@@ -542,5 +542,9 @@ defaultproperties
 	BWTraderWeapons(15)=(PickupClass=Class'BW_WD002_KF.Weapon_M925Machinegun_Pickup',TraderList=3)
 	BWTraderWeapons(16)=(PickupClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Pickup',TraderList=4)
 	BWTraderWeapons(17)=(PickupClass=Class'BW_WD002_KF.Weapon_A48EliteSkrithPistol_Pickup',TraderList=4)
-	BWTraderWeapons(18)=(PickupClass=Class'BW_WD005_KF.Weapon_AH250Pistol_Pickup',TraderList=2)
+	BWTraderWeapons(18)=(PickupClass=Class'BW_WD002_KF.Weapon_MarlinRifle_Pickup',TraderList=2)
+	
+	
+	
+	BWTraderWeapons(19)=(PickupClass=Class'BW_WD005_KF.Weapon_AH250Pistol_Pickup',TraderList=2)
 }

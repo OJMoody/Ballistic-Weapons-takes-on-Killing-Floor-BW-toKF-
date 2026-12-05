@@ -11,8 +11,8 @@ simulated event ModeDoFire()
 defaultproperties
 {
     DamageType=Class'KFMod.DamTypeAK47AssaultRifle'
-    DamageMin=75
-    DamageMax=90
+    DamageMin=90
+    DamageMax=100
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
@@ -22,9 +22,9 @@ defaultproperties
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
     FireRate=0.22
-    RecoilRate=0.2
-    maxVerticalRecoilAngle=300
-    maxHorizontalRecoilAngle=50
+    RecoilRate=0.1
+    maxVerticalRecoilAngle=1200
+    maxHorizontalRecoilAngle=1000
     TweenTime=0.025
     AmmoClass=Class'BW_WD002_KF.Weapon_M925Machinegun_Ammo'
     AmmoPerFire=1
