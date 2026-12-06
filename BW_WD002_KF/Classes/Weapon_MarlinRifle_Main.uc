@@ -116,7 +116,7 @@ defaultproperties
     Mesh=Mesh'BWKF_Marlin_A.Marlin_FP_Mesh'
 	DrawScale=2.000000
 
-	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
+	WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000)
 	WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 	CurrentWeaponMode=0

@@ -168,6 +168,7 @@ simulated function DrawHudPassA(Canvas C)
     local bool bMoveLaserHUD;
 
 	DrawWeaponBattery(C);
+	DrawHUDWeaponBattery(C);
 
     Grenade = None;
     bMoveLaserHUD = false;
@@ -807,6 +808,40 @@ simulated function AdjustLaserHUDPosition(float Offset)
     FlashlightDigits.PosX += Offset;
 }
 
+simulated function DrawHUDWeaponBattery(Canvas C)
+{
+    local BallisticWeapon BW;
+    local SpriteWidget BatteryBG;
+    local SpriteWidget BatteryIcon;
+    local NumericWidget BatteryDigits;
+
+    if (PawnOwner == None || PawnOwner.Weapon == None)
+        return;
+
+    BW = BallisticWeapon(PawnOwner.Weapon);
+
+    if (BW == None || !BW.bShowHUDWeaponBattery || BW.HUDWeaponBatteryIcon == None)
+        return;
+
+    BatteryBG = FlashlightBG;
+    BatteryIcon = FlashlightIcon;
+    BatteryDigits = FlashlightDigits;
+
+    BatteryIcon.WidgetTexture = BW.HUDWeaponBatteryIcon;
+
+    BatteryBG.PosX += 0.0;
+	BatteryIcon.PosX += 0.0;
+	BatteryDigits.PosX += 0.0;
+
+    BatteryDigits.Value = BW.HUDWeaponBatteryValue;
+
+    if (!bLightHud)
+        DrawSpriteWidget(C, BatteryBG);
+
+    DrawSpriteWidget(C, BatteryIcon);
+    DrawNumericWidget(C, BatteryDigits, DigitsSmall);
+}
+
 simulated function DrawWeaponBattery(Canvas C)
 {
     local SpriteWidget BatteryBG;
@@ -818,13 +853,13 @@ simulated function DrawWeaponBattery(Canvas C)
 
     BatteryBG = FlashlightBG;
     BatteryIcon = FlashlightIcon;
-	BatteryIcon.WidgetTexture = Texture'KillingFloorHUD.HUD.Hud_Lightning_Bolt';
+    BatteryIcon.WidgetTexture = Texture'KillingFloorHUD.HUD.Hud_Lightning_Bolt';
     BatteryDigits = FlashlightDigits;
 
     // Shift the AMP battery display to the right.
     BatteryBG.PosX -= 0.07;
-	BatteryIcon.PosX -= 0.07;
-	BatteryDigits.PosX -= 0.07;
+    BatteryIcon.PosX -= 0.07;
+    BatteryDigits.PosX -= 0.07;
 
     BatteryDigits.Value = WeaponBatteryValue;
 

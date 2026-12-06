@@ -2,8 +2,8 @@ class Weapon_MarlinRifle_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	Weight=10.000000
-	cost=800
+	Weight=6.000000
+	cost=700
 	AmmoCost=50
 	BuyClipSize=50
 	PowerValue=90

@@ -70,7 +70,7 @@ simulated event ModeDoFire()
 
 defaultproperties
 {
-    DamageType=Class'KFMod.DamTypeAK47AssaultRifle'
+    DamageType=Class'KFMod.DamTypeWinchester'
     DamageMin=75
     DamageMax=90
     Momentum=10000

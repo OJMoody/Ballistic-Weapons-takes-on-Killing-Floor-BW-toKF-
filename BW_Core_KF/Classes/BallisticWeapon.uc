@@ -99,6 +99,8 @@ var() name SightHipAnim;
 var() name SightIronsAnim;
 
 var bool bBWThirdPersonCamera;
+var() vector SightOffset;
+var float SightOffsetAlpha;
 
 
 //=============================================================================
@@ -335,6 +337,9 @@ var Shader ScopeScriptedShader;
 //=============================================================================
 
 var() Texture HUDChargeIcon;
+var() Texture HUDWeaponBatteryIcon;
+var bool bShowHUDWeaponBattery;
+var int HUDWeaponBatteryValue;
 
 
 //=============================================================================
@@ -619,6 +624,11 @@ simulated function ZoomIn(bool bAnimateTransition)
 }
 
 simulated function float GetHUDCharge()
+{
+    return -1.0;
+}
+
+simulated function float GetHUDWeaponBattery()
 {
     return -1.0;
 }
@@ -1758,6 +1768,12 @@ simulated function ClientPlayAltReloadAnimation(name AnimName)
 simulated function WeaponTick(float dt)
 {
 	local float LastSeenSeconds, ReloadMulti;
+	
+	// Smoothly fade the sight offset in and out with the aiming transition.
+	if (bAimingRifle)
+		SightOffsetAlpha = FMin(SightOffsetAlpha + (dt / FMax(ZoomTime, 0.01)), 1.0);
+	else
+		SightOffsetAlpha = FMax(SightOffsetAlpha - (dt / FMax(ZoomTime, 0.01)), 0.0);
 	
 	CheckLaserBattery();
 
@@ -3661,6 +3677,7 @@ simulated event RenderOverlays(Canvas Canvas)
     local rotator BaseRotation;
     local rotator FinalRotation;
     local coords PivotCoords;
+	local vector SightWorldOffset;
 
     if (Instigator == None)
         return;
@@ -3734,6 +3751,9 @@ simulated event RenderOverlays(Canvas Canvas)
     }
 
     WeaponDrawLocation = Instigator.Location + Instigator.CalcDrawOffset(self) + WeaponInertiaWorldOffset;
+	
+	SightWorldOffset = (SightOffset * SightOffsetAlpha) >> ViewRotation;
+	WeaponDrawLocation += SightWorldOffset;
 
     BaseRotation = ViewRotation + ZoomRotInterp;
     FinalRotation = BaseRotation + WeaponInertiaRotation;
@@ -3742,7 +3762,7 @@ simulated event RenderOverlays(Canvas Canvas)
     // WEAPON INERTIA PIVOT
     //=============================================================================
 
-    if (bAimingRifle && !bDualWeapon && WeaponInertiaPivotBone != '')
+    if ((bAimingRifle || ZoomRotInterp != rot(0,0,0)) && !bDualWeapon && WeaponInertiaPivotBone != '')
     {
         SetLocation(WeaponDrawLocation);
         SetRotation(BaseRotation);
@@ -3781,9 +3801,15 @@ simulated event RenderOverlays(Canvas Canvas)
             bDrawingFirstPerson = true;
 
             if (KFScopeDetail == KF_ModelScopeHigh)
-                ScopeDrawOffset = Instigator.CalcZoomedDrawOffset(self) + ScopeViewOffsetHigh;
-            else
-                ScopeDrawOffset = Instigator.CalcZoomedDrawOffset(self) + ScopeViewOffset;
+			{
+				ScopeDrawOffset = Instigator.CalcZoomedDrawOffset(self) + ScopeViewOffsetHigh;
+				ScopeDrawOffset += SightWorldOffset;
+			}
+			else
+			{
+				ScopeDrawOffset = Instigator.CalcZoomedDrawOffset(self) + ScopeViewOffset;
+				ScopeDrawOffset += SightWorldOffset;
+			}
 
             Canvas.DrawBoundActor(self, false, false, DisplayFOV, PC.Rotation, WeaponInertiaRotation, ScopeDrawOffset);
 
@@ -4240,6 +4266,7 @@ defaultproperties
     PlayerIronSightFOV=70
     ZoomedDisplayFOV=40
 	PlayerViewPivot=(Yaw=32768)
+	SightOffset=(X=0.0,Y=0.0,Z=0.0)
 	
 	ActiveMeleeFireMode=255
 	bShowAltAmmoChamber=False
@@ -4266,6 +4293,7 @@ defaultproperties
 	ShovelReloadEmptyStartAnimation="ReloadEmptyStart"
 	ShovelReloadEmptyLoopAnimation="ReloadEmptyLoop"
 	ShovelReloadEmptyEndAnimation="ReloadEmptyEnd"
+	
 	
 	// Weapon Inertia
 	bWeaponInertiaEnabled=True
