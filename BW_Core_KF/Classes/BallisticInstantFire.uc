@@ -394,6 +394,9 @@ simulated event ModeDoFire()
 {
 	local float Rec;
 	local float BurstRate;
+	local Vector ForwardDir;
+	local float ForwardSpeed;
+	local float MovementScale;
 
 	if (!AllowFire())
 		return;
@@ -431,15 +434,20 @@ simulated event ModeDoFire()
 		{
 			if (AllowFire() && !bFiringDoesntAffectMovement && Weapon.Owner.Physics != PHYS_Falling)
 			{
-				if (FireRate > 0.25)
+				ForwardDir = Vector(Instigator.Rotation);
+				ForwardDir.Z = 0;
+				ForwardDir = Normal(ForwardDir);
+
+				ForwardSpeed = Weapon.Owner.Velocity Dot ForwardDir;
+
+				if (ForwardSpeed > 0)
 				{
-					Weapon.Owner.Velocity.X *= 0.1;
-					Weapon.Owner.Velocity.Y *= 0.1;
-				}
-				else
-				{
-					Weapon.Owner.Velocity.X *= 0.5;
-					Weapon.Owner.Velocity.Y *= 0.5;
+					if (FireRate > 0.25)
+						MovementScale = 0.1;
+					else
+						MovementScale = 0.5;
+
+					Weapon.Owner.Velocity -= ForwardDir * ForwardSpeed * (1.0 - MovementScale);
 				}
 			}
 		}

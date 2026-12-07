@@ -72,6 +72,24 @@ simulated function UpdateGaussEffects()
     }
 }
 
+simulated event Destroyed()
+{
+    local int i;
+
+    for (i = 0; i < 8; i++)
+    {
+        if (GaussEffects[i] != None)
+        {
+            GaussEffects[i].Destroy();
+            GaussEffects[i] = None;
+        }
+    }
+
+    GaussEffectCount = 0;
+
+    Super.Destroyed();
+}
+
 simulated function SpawnTracer()
 {
     local BCTraceEmitter Tracer;

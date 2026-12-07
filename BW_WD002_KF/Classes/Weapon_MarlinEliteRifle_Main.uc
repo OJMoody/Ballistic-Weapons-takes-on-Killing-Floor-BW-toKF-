@@ -48,6 +48,13 @@ simulated function bool PutDown()
     return false;
 }
 
+simulated event Destroyed()
+{
+    ResetGaussCharging();
+
+    Super.Destroyed();
+}
+
 simulated function PlayIdle()
 {
     // Preserve normal melee preparation.

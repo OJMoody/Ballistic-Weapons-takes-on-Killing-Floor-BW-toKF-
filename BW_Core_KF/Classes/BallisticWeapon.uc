@@ -3762,26 +3762,29 @@ simulated event RenderOverlays(Canvas Canvas)
     // WEAPON INERTIA PIVOT
     //=============================================================================
 
-    if ((bAimingRifle || ZoomRotInterp != rot(0,0,0)) && !bDualWeapon && WeaponInertiaPivotBone != '')
-    {
-        SetLocation(WeaponDrawLocation);
-        SetRotation(BaseRotation);
+    if (!bDualWeapon && WeaponInertiaPivotBone != '' && WeaponInertiaRotation != rot(0,0,0))
+	{
+		SetLocation(WeaponDrawLocation);
+		SetRotation(BaseRotation);
 
-        PivotCoords = GetBoneCoords(WeaponInertiaPivotBone);
-        PivotLocation = PivotCoords.Origin;
+		PivotCoords = GetBoneCoords(WeaponInertiaPivotBone);
+		PivotLocation = PivotCoords.Origin;
 
-        SetRotation(FinalRotation);
+		SetRotation(FinalRotation);
 
-        PivotCoords = GetBoneCoords(WeaponInertiaPivotBone);
-        PivotOffset = PivotCoords.Origin - PivotLocation;
+		PivotCoords = GetBoneCoords(WeaponInertiaPivotBone);
+		PivotOffset = PivotCoords.Origin - PivotLocation;
 
-        SetLocation(WeaponDrawLocation + PivotOffset);
-    }
-    else
-    {
-        SetLocation(WeaponDrawLocation);
-        SetRotation(FinalRotation);
-    }
+		// Blend pivot compensation with the ADS transition.
+		PivotOffset *= SightOffsetAlpha;
+
+		SetLocation(WeaponDrawLocation + PivotOffset);
+	}
+	else
+	{
+		SetLocation(WeaponDrawLocation);
+		SetRotation(FinalRotation);
+	}
 
     PreDrawFPWeapon();
 

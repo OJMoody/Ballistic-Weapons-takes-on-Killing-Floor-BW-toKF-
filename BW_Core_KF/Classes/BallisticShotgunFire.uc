@@ -686,6 +686,7 @@ defaultproperties
 {
 	BurstFireRateFactor=0.75
 	MaxSpread=0.12
+	RecoilRate=0.1
 	
 	BrassBone="ejector"
 	BrassBoneLeft="ejector-2"
