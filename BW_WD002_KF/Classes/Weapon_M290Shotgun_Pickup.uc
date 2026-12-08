@@ -2,10 +2,11 @@ class Weapon_M290Shotgun_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_MRT6_SM.MRT6_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_M290_SM.M290_ClipPickup_SM'
 	InventoryType=Class'BW_WD002_KF.Weapon_M290Shotgun_Main'
-	PickupSound=Sound'BWKF_MRT6_SN.MRT6.MRT6Pullout'
-	StaticMesh=StaticMesh'BWKF_MRT6_SM.MRT6_MainPickup_SM'
+	PickupSound=Sound'BWKF_M290_SN.M290.M290Pullout'
+	StaticMesh=StaticMesh'BWKF_M290_SM.M290_MainPickup_SM'
+	DrawScale=0.150000
 	
 	Weight=12.000000
 	cost=1200

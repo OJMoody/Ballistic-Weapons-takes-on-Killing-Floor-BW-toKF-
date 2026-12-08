@@ -47,73 +47,96 @@ simulated event ModeDoFire()
     local Sound OldFireSound;
     local Sound OldStereoFireSound;
     local int OldProjPerFire;
+	local Weapon_MRT6Shotgun_SecondaryFire SecondaryFire;
+	local float OldRecoilRate;
+	local int OldMaxVerticalRecoilAngle;
+	local int OldMaxHorizontalRecoilAngle;
 	
 	BW = BallisticWeapon(Weapon);
 	MRT6 = Weapon_MRT6Shotgun_Main(BW);
 
 	if (BW == None || MRT6 == None)
 		return;
+		
+	SecondaryFire = Weapon_MRT6Shotgun_SecondaryFire(BW.GetFireMode(1));
 
     // Primary normally fires both barrels.
     MRT6.ThirdPersonFireBarrel = 0;
 
     if (MRT6.bOneBarrelFired || BW.MagAmmoRemaining == 1)
-    {
-        OldProjPerFire = ProjPerFire;
-        ProjPerFire = MRT6.GetSecondaryProjPerFire();
+	{
+		OldProjPerFire = ProjPerFire;
 
-        if (MRT6.bOneBarrelFired)
-        {
-            // Follow-up shot fires the right barrel.
-            FireAnim = MRT6.GetSecondaryFireAnim();
+		OldRecoilRate = RecoilRate;
+		OldMaxVerticalRecoilAngle = maxVerticalRecoilAngle;
+		OldMaxHorizontalRecoilAngle = maxHorizontalRecoilAngle;
 
-            if (BW.MagAmmoRemaining <= 2)
-                FireAnim = 'FireRightNoCock';
+		ProjPerFire = MRT6.GetSecondaryProjPerFire();
 
-            MRT6.ThirdPersonFireBarrel = 2;
+		if (SecondaryFire != None)
+		{
+			RecoilRate = SecondaryFire.RecoilRate;
+			maxVerticalRecoilAngle = SecondaryFire.maxVerticalRecoilAngle;
+			maxHorizontalRecoilAngle = SecondaryFire.maxHorizontalRecoilAngle;
+		}
 
-            OldFireSound = FireSound;
-            OldStereoFireSound = StereoFireSound;
+		if (MRT6.bOneBarrelFired)
+		{
+			// Follow-up shot fires the right barrel.
+			FireAnim = MRT6.GetSecondaryFireAnim();
 
-            FireSound = MRT6.GetSecondaryFireSound();
-            StereoFireSound = MRT6.GetSecondaryStereoFireSound();
+			if (BW.MagAmmoRemaining <= 2)
+				FireAnim = 'FireRightNoCock';
 
-            Super.ModeDoFire();
+			MRT6.ThirdPersonFireBarrel = 2;
 
-            FireSound = OldFireSound;
-            StereoFireSound = OldStereoFireSound;
+			OldFireSound = FireSound;
+			OldStereoFireSound = StereoFireSound;
 
-            MRT6.bOneBarrelFired = false;
-            MRT6.ResetSecondaryFireAnim();
-            FireAnim = 'Fire';
-        }
-        else
-        {
-            // Only one shell remains, so fire the left barrel.
-            FireAnim = 'FireLeft';
+			FireSound = MRT6.GetSecondaryFireSound();
+			StereoFireSound = MRT6.GetSecondaryStereoFireSound();
 
-            if (BW.MagAmmoRemaining <= 1)
-                FireAnim = 'FireNoCock';
+			Super.ModeDoFire();
 
-            MRT6.ThirdPersonFireBarrel = 1;
+			FireSound = OldFireSound;
+			StereoFireSound = OldStereoFireSound;
 
-            OldFireSound = FireSound;
-            OldStereoFireSound = StereoFireSound;
+			MRT6.bOneBarrelFired = false;
+			MRT6.ResetSecondaryFireAnim();
+			FireAnim = 'Fire';
+		}
+		else
+		{
+			// Only one shell remains, so fire the left barrel.
+			FireAnim = 'FireLeft';
 
-            FireSound = MRT6.GetSecondaryFireSound();
-            StereoFireSound = MRT6.GetSecondaryStereoFireSound();
+			if (BW.MagAmmoRemaining <= 1)
+				FireAnim = 'FireNoCock';
 
-            Super.ModeDoFire();
+			MRT6.ThirdPersonFireBarrel = 1;
 
-            FireSound = OldFireSound;
-            StereoFireSound = OldStereoFireSound;
+			OldFireSound = FireSound;
+			OldStereoFireSound = StereoFireSound;
 
-            FireAnim = 'Fire';
-        }
+			FireSound = MRT6.GetSecondaryFireSound();
+			StereoFireSound = MRT6.GetSecondaryStereoFireSound();
 
-        ProjPerFire = OldProjPerFire;
-        return;
-    }
+			Super.ModeDoFire();
+
+			FireSound = OldFireSound;
+			StereoFireSound = OldStereoFireSound;
+
+			FireAnim = 'Fire';
+		}
+
+		ProjPerFire = OldProjPerFire;
+
+		RecoilRate = OldRecoilRate;
+		maxVerticalRecoilAngle = OldMaxVerticalRecoilAngle;
+		maxHorizontalRecoilAngle = OldMaxHorizontalRecoilAngle;
+
+		return;
+	}
 
     // Normal primary fire: both barrels.
     FireAnim = 'Fire';
@@ -266,8 +289,8 @@ defaultproperties
     BotRefireRate=0.200000
     aimerror=1.000000
     Spread=1125.0
-    maxVerticalRecoilAngle=1500
-    maxHorizontalRecoilAngle=900
+    maxVerticalRecoilAngle=1900
+    maxHorizontalRecoilAngle=500
 
     //** View shake **//
     ShakeOffsetMag=(X=6.0,Y=2.0,Z=10.0)

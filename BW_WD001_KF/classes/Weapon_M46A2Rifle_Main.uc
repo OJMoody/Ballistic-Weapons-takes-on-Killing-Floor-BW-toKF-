@@ -78,6 +78,8 @@ simulated function LaunchM46Mine()
     local Weapon_M46A2Rifle_MineProjectile Mine;
     local Vector SpawnLocation;
     local Rotator SpawnRotation;
+	local BallisticShotgunFire SecondaryFire;
+	local bool bWasFiring;
 
     if (!bM46MinePrimed)
         return;
@@ -114,6 +116,15 @@ simulated function LaunchM46Mine()
 
 		if (FireMode[1] != None)
 			Weapon_M46A2Rifle_SecondaryFire(FireMode[1]).TriggerGrenadeFlash();
+			
+		SecondaryFire = BallisticShotgunFire(FireMode[1]);
+		if (SecondaryFire != None)
+		{
+			bWasFiring = SecondaryFire.bIsFiring;
+			SecondaryFire.bIsFiring = true;
+			SecondaryFire.HandleRecoil(1.0);
+			SecondaryFire.bIsFiring = bWasFiring;
+		}
 	}
 
 	if (Role != ROLE_Authority)
@@ -506,6 +517,7 @@ defaultproperties
     SelectedHudImage=Texture'BWKF_M46_T.Icons.MedIcon_M46A2_Selected'
 	TraderInfoTexture=Texture'BWKF_M46_T.Icons.MedIcon_M46A2'
 
+	SightOffset=(Y=-0.100000,Z=-0.150000)
     PlayerViewOffset=(X=20.000000,Y=19.000000,Z=-7.000000)
 	PlayerViewPivot=(Yaw=0)
     SelectSoundRef="BWKF_M806_SN.M806Pullout"

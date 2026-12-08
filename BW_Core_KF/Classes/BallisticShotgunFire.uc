@@ -543,6 +543,61 @@ simulated event ModeDoFire()
     }
 }
 
+// Handle setting new recoil
+simulated function HandleRecoil(float Rec)
+{
+    local rotator NewRecoilRotation;
+    local KFPlayerController KFPC;
+    local KFPawn KFPwn;
+    local vector AdjustedVelocity;
+    local float AdjustedSpeed;
+
+    if (Instigator != None)
+    {
+        KFPC = KFPlayerController(Instigator.Controller);
+        KFPwn = KFPawn(Instigator);
+    }
+
+    if (KFPC == None || KFPwn == None)
+        return;
+
+    if (!KFPC.bFreeCamera)
+    {
+        if (Weapon != None &&
+            ((Weapon.GetFireMode(0) != None && Weapon.GetFireMode(0).bIsFiring) ||
+            (Weapon.GetFireMode(1) != None && Weapon.GetFireMode(1).bIsFiring)))
+        {
+            NewRecoilRotation.Pitch = RandRange(maxVerticalRecoilAngle * 0.5, maxVerticalRecoilAngle);
+            NewRecoilRotation.Yaw = RandRange(maxHorizontalRecoilAngle * 0.5, maxHorizontalRecoilAngle);
+
+            if (Rand(2) == 1)
+                NewRecoilRotation.Yaw *= -1;
+
+            if (Weapon.Owner != None && Weapon.Owner.Physics == PHYS_Falling &&
+                Weapon.Owner.PhysicsVolume.Gravity.Z > class'PhysicsVolume'.default.Gravity.Z)
+            {
+                AdjustedVelocity = Weapon.Owner.Velocity;
+                AdjustedVelocity.Z = 0;
+                AdjustedSpeed = VSize(AdjustedVelocity);
+
+                NewRecoilRotation.Pitch += (AdjustedSpeed * 3 * 0.5);
+                NewRecoilRotation.Yaw += (AdjustedSpeed * 3 * 0.5);
+            }
+            else
+            {
+                NewRecoilRotation.Pitch += (VSize(Weapon.Owner.Velocity) * 3);
+                NewRecoilRotation.Yaw += (VSize(Weapon.Owner.Velocity) * 3);
+            }
+
+            NewRecoilRotation.Pitch += (Instigator.HealthMax / Instigator.Health * 5);
+            NewRecoilRotation.Yaw += (Instigator.HealthMax / Instigator.Health * 5);
+            NewRecoilRotation *= Rec;
+
+            KFPC.SetRecoil(NewRecoilRotation, RecoilRate * (default.FireRate / FireRate));
+        }
+    }
+}
+
 simulated function InitEffects()
 {
 	local BallisticWeapon BW;
@@ -687,6 +742,8 @@ defaultproperties
 	BurstFireRateFactor=0.75
 	MaxSpread=0.12
 	RecoilRate=0.1
+    maxVerticalRecoilAngle=300
+    maxHorizontalRecoilAngle=50
 	
 	BrassBone="ejector"
 	BrassBoneLeft="ejector-2"

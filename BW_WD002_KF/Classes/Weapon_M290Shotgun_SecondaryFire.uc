@@ -232,7 +232,7 @@ defaultproperties
     FlashEmitterClass=Class'BW_WD002_KF.Weapon_M290Shotgun_FlashEmitter'
 	
 	KickMomentum=(X=-45.000000,Z=10.000000)
-    ProjPerFire=5
+    ProjPerFire=8
     AmmoPerFire=1
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0

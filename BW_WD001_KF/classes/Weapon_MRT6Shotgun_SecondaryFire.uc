@@ -240,8 +240,8 @@ defaultproperties
 	BotRefireRate=0.200000
     aimerror=1.000000
     Spread=1125.0
-    maxVerticalRecoilAngle=1500
-    maxHorizontalRecoilAngle=900
+    maxVerticalRecoilAngle=1100
+    maxHorizontalRecoilAngle=1100
     ShakeOffsetMag=(X=6.0,Y=2.0,Z=10.0)
     ShakeOffsetRate=(X=1000.0,Y=1000.0,Z=1000.0)
     ShakeOffsetTime=3.0

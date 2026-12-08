@@ -44,15 +44,21 @@ simulated event ModeDoFire()
 {
     local BallisticWeapon BW;
     local Weapon_M290Shotgun_Main M290;
+    local Weapon_M290Shotgun_SecondaryFire SecondaryFire;
     local Sound OldFireSound;
     local Sound OldStereoFireSound;
     local int OldProjPerFire;
-	
-	BW = BallisticWeapon(Weapon);
-	M290 = Weapon_M290Shotgun_Main(BW);
+    local float OldRecoilRate;
+    local int OldMaxVerticalRecoilAngle;
+    local int OldMaxHorizontalRecoilAngle;
 
-	if (BW == None || M290 == None)
-		return;
+    BW = BallisticWeapon(Weapon);
+    M290 = Weapon_M290Shotgun_Main(BW);
+
+    if (BW == None || M290 == None)
+        return;
+
+    SecondaryFire = M290.GetSecondaryFireMode();
 
     // Primary normally fires both barrels.
     M290.ThirdPersonFireBarrel = 0;
@@ -60,7 +66,19 @@ simulated event ModeDoFire()
     if (M290.bOneBarrelFired || BW.MagAmmoRemaining == 1)
     {
         OldProjPerFire = ProjPerFire;
+
+        OldRecoilRate = RecoilRate;
+        OldMaxVerticalRecoilAngle = maxVerticalRecoilAngle;
+        OldMaxHorizontalRecoilAngle = maxHorizontalRecoilAngle;
+
         ProjPerFire = M290.GetSecondaryProjPerFire();
+
+        if (SecondaryFire != None)
+        {
+            RecoilRate = SecondaryFire.RecoilRate;
+            maxVerticalRecoilAngle = SecondaryFire.maxVerticalRecoilAngle;
+            maxHorizontalRecoilAngle = SecondaryFire.maxHorizontalRecoilAngle;
+        }
 
         if (M290.bOneBarrelFired)
         {
@@ -112,6 +130,11 @@ simulated event ModeDoFire()
         }
 
         ProjPerFire = OldProjPerFire;
+
+        RecoilRate = OldRecoilRate;
+        maxVerticalRecoilAngle = OldMaxVerticalRecoilAngle;
+        maxHorizontalRecoilAngle = OldMaxHorizontalRecoilAngle;
+
         return;
     }
 
@@ -241,7 +264,6 @@ function DoFireEffect()
     }
 }
 
-
 //=============================================================================
 // DEFAULT PROPERTIES
 //=============================================================================
@@ -251,9 +273,9 @@ defaultproperties
     AmmoClass=Class'BW_WD002_KF.Weapon_M290Shotgun_Ammo'
     ProjectileClass=Class'BW_Core_KF.BallisticShotgunProj'
     FlashEmitterClass=Class'BW_WD002_KF.Weapon_M290Shotgun_FlashEmitter'
-	
+
     KickMomentum=(X=-45.000000,Z=10.000000)
-    ProjPerFire=15
+    ProjPerFire=16
     AmmoPerFire=2
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0
@@ -268,7 +290,7 @@ defaultproperties
     Spread=1125.0
     maxVerticalRecoilAngle=3000
     maxHorizontalRecoilAngle=1200
-	RecoilRate=0.1
+    RecoilRate=0.1
 
     //** View shake **//
     ShakeOffsetMag=(X=6.0,Y=2.0,Z=10.0)

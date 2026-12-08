@@ -63,6 +63,7 @@ defaultproperties
 	bShowAltAmmoChamber=True
 	
 	bAutoAltReloadOnEmpty=True
+	WeaponInertiaADSScale=0.02
 	
 	HudImage=Texture'BWKF_Wilson_T.Icons.MedIcon_Wilson41DB_Unselected'
     SelectedHudImage=Texture'BWKF_Wilson_T.Icons.MedIcon_Wilson41DB_Selected'

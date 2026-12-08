@@ -172,7 +172,7 @@ defaultproperties
     PickupClass=Class'BW_WD001_KF.Weapon_M763Shotgun_Pickup'
     AttachmentClass=Class'BW_WD001_KF.Weapon_M763Shotgun_Attachment'
 	
-	WeaponReloadAnim=Reload_Single9mm
+	WeaponReloadAnim=Reload_Shotgun
     ItemName="M763 Shotgun"
     Description="The Avenger single barreled shotgun is the standard spread weapon of the UTC infantry divisions. Its high damage, reliability and good range for a shotgun have made this gun one of the humans' favourites; the M763 has blown open more Krao drones than can be counted. After its many successes, even during trials by the UTC's Reunited Jamaican Army, defending from wave upon wave of Krao minions during the 'Red Storm' Skrith invasion, the Avenger became the standard issue shotgun and a favorite of many forces including the UTC RJA Division."
 	

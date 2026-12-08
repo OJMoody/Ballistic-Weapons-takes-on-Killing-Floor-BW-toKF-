@@ -16,6 +16,11 @@ replication
         ThirdPersonFireBarrel, bM290FireRight, bOneBarrelFired, ClientPlayM290FireEffects;
 }
 
+simulated function Weapon_M290Shotgun_SecondaryFire GetSecondaryFireMode()
+{
+    return Weapon_M290Shotgun_SecondaryFire(FireMode[1]);
+}
+
 simulated function ClientPlayM290FireEffects(byte Barrel)
 {
     if (Role == ROLE_Authority)
@@ -325,6 +330,7 @@ defaultproperties
     ZoomTime=0.40
     FastZoomOutTime=0.2
     bHasAimingMode=True
+	bShowAmmoAsRounds=True
 	
 	bShovelLoadPrimary=True
 	ShovelReloadStartAnimation=ReloadStart
@@ -341,17 +347,15 @@ defaultproperties
     PlayerViewOffset=(X=-35.00000,Y=10.000000,Z=-10.000000)
 	SightOffset=(X=-10.000000)
     SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PulloutSound=(Sound=Sound'BWKF_M290_SN.M290.M290Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_M290_SN.M290.M290Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD002_KF.Weapon_M290Shotgun_SightLEDs'
     SightFXBone="M290"
 	
 	WeaponInertiaADSScale=0.01
 	
-    ClipHitSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipIn')
-    ClipOutSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipHit')
-	CockSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6Cock')
+    ClipInSound=(Sound=Sound'BWKF_M290_SN.M290.M290LoadShell')
+	CockSound=(Sound=Sound'BWKF_M290_SN.M290.M290Cock')
 	
 	bIsTier2Weapon=True
 }

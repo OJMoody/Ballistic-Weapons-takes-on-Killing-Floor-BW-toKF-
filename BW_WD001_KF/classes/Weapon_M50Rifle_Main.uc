@@ -92,6 +92,8 @@ simulated function LaunchM50Grenade()
     local Weapon_M50Rifle_Grenade Mine;
     local Vector SpawnLocation;
     local Rotator SpawnRotation;
+	local BallisticShotgunFire SecondaryFire;
+	local bool bWasFiring;
 
     if (!bM50GrenadePrimed)
         return;
@@ -128,6 +130,15 @@ simulated function LaunchM50Grenade()
 
         if (FireMode[1] != None)
             Weapon_M50Rifle_SecondaryFire(FireMode[1]).TriggerGrenadeFlash();
+			
+		SecondaryFire = BallisticShotgunFire(FireMode[1]);
+		if (SecondaryFire != None)
+		{
+			bWasFiring = SecondaryFire.bIsFiring;
+			SecondaryFire.bIsFiring = true;
+			SecondaryFire.HandleRecoil(1.0);
+			SecondaryFire.bIsFiring = bWasFiring;
+		}
     }
 
     if (Role != ROLE_Authority)

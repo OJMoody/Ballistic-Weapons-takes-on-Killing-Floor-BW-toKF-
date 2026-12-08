@@ -78,6 +78,8 @@ simulated function LaunchM46Mine()
     local Weapon_M46A1Rifle_MineProjectile Mine;
     local Vector SpawnLocation;
     local Rotator SpawnRotation;
+	local BallisticShotgunFire SecondaryFire;
+	local bool bWasFiring;
 
     if (!bM46MinePrimed)
         return;
@@ -114,8 +116,18 @@ simulated function LaunchM46Mine()
 
 		if (FireMode[1] != None)
 			Weapon_M46A1Rifle_SecondaryFire(FireMode[1]).TriggerGrenadeFlash();
-	}
+			
+		SecondaryFire = BallisticShotgunFire(FireMode[1]);
+		if (SecondaryFire != None)
+		{
+			bWasFiring = SecondaryFire.bIsFiring;
+			SecondaryFire.bIsFiring = true;
+			SecondaryFire.HandleRecoil(1.0);
+			SecondaryFire.bIsFiring = bWasFiring;
+		}
 
+	}
+	
 	if (Role != ROLE_Authority)
 		return;
 
