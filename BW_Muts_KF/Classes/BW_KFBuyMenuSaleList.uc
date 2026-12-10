@@ -80,6 +80,33 @@ function int PopulateBuyables()
             }
         }
     }
+	
+	//=========================================================================
+    // MARLIN
+    //=========================================================================
+
+    for (i = ForSaleBuyables.Length - 1; i >= 0; i--)
+    {
+        // Dual Marlin owned: remove the single Marlin from the trader.
+        if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_MarlinRifle_Pickup')
+        {
+            if (IsInInventory(class'Weapon_MarlinDualRifle_Pickup'))
+            {
+                ForSaleBuyables.Remove(i, 1);
+                continue;
+            }
+        }
+
+        // Single Marlin owned: dual Marlin becomes a half-price upgrade.
+        if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_MarlinDualRifle_Pickup')
+        {
+            if (IsInInventory(class'Weapon_MarlinRifle_Pickup'))
+            {
+                ForSaleBuyables[i].ItemCost = ForSaleBuyables[i].ItemCost / 2;
+                ForSaleBuyables[i].ItemWeight = ForSaleBuyables[i].ItemWeight / 2;
+            }
+        }
+    }
 
     //=========================================================================
     // BALLISTIC HAND GRENADES

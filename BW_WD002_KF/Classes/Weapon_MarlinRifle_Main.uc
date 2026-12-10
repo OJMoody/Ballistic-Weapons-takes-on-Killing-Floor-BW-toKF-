@@ -15,6 +15,21 @@ simulated function BringUp(optional Weapon PrevWeapon)
         SetBoneScale(0, 0.0, 'Gauss');
 }
 
+function bool HandlePickupQuery(Pickup Item)
+{
+    if (Item.InventoryType == Class)
+    {
+        if (KFPlayerController(Instigator.Controller) != None)
+        {
+            KFPlayerController(Instigator.Controller).PendingAmmo = WeaponPickup(Item).AmmoAmount[0];
+        }
+
+        return false;
+    }
+
+    return Super.HandlePickupQuery(Item);
+}
+
 simulated function bool PutDown()
 {
     if (MagAmmoRemaining <= 0)

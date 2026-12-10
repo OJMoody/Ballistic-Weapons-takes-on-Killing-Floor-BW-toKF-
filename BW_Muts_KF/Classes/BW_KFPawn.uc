@@ -462,6 +462,9 @@ function ServerSellWeapon( Class<Weapon> WClass )
 	local int NewWilsonAltAmmo;
 	local int NewWilsonMagAmmo;
 	local float Price;
+	local Weapon_MarlinRifle_Main NewMarlin;
+	local int NewMarlinAmmo;
+	local int NewMarlinMagAmmo;
 
 	if ( !CanBuyNow() || Class<KFWeapon>(WClass) == none || Class<KFWeaponPickup>(WClass.Default.PickupClass) == none )
 	{
@@ -610,6 +613,44 @@ function ServerSellWeapon( Class<Weapon> WClass )
 				SetTraderUpdate();
 
 				if ( KFGameType(Level.Game) != none )
+					KFGameType(Level.Game).WeaponDestroyed(WClass);
+
+				return;
+			}
+
+			//=========================================================================
+			// MARLIN DUAL
+			//=========================================================================
+
+			if (Weapon_MarlinDualRifle_Main(I) != None)
+			{
+				NewMarlinAmmo = Weapon_MarlinDualRifle_Main(I).AmmoAmount(0) / 2;
+				NewMarlinMagAmmo = Weapon_MarlinDualRifle_Main(I).MagAmmoRemaining / 2;
+
+				Price = Price / 2;
+
+				if (I == Weapon || I == PendingWeapon)
+					ClientCurrentWeaponSold();
+
+				PlayerReplicationInfo.Score += Price;
+
+				I.Destroyed();
+				I.Destroy();
+
+				NewMarlin = Spawn(class'BW_WD002_KF.Weapon_MarlinRifle_Main');
+
+				if (NewMarlin != None)
+				{
+					NewMarlin.GiveTo(self);
+
+					NewMarlin.AddAmmo(NewMarlinAmmo - NewMarlin.AmmoAmount(0), 0);
+					NewMarlin.MagAmmoRemaining = NewMarlinMagAmmo;
+					NewMarlin.SellValue = Price;
+				}
+
+				SetTraderUpdate();
+
+				if (KFGameType(Level.Game) != None)
 					KFGameType(Level.Game).WeaponDestroyed(WClass);
 
 				return;

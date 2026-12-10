@@ -1,5 +1,32 @@
 class Weapon_MarlinRifle_Pickup extends BallisticPickup;
 
+function Inventory SpawnCopy(Pawn Other)
+{
+    local Inventory I;
+    local Inventory Result;
+
+    for (I = Other.Inventory; I != None; I = I.Inventory)
+    {
+        // Already owns the Dual Marlin: reject pickup.
+        if (Weapon_MarlinDualRifle_Main(I) != None)
+            return None;
+
+        // Owns the single Marlin: replace it with the Dual Marlin.
+        if (Weapon_MarlinRifle_Main(I) != None)
+        {
+            InventoryType = Class'BW_WD002_KF.Weapon_MarlinDualRifle_Main';
+
+            Result = Super.SpawnCopy(Other);
+            return Result;
+        }
+    }
+
+    // Owns neither: give the normal single Marlin.
+    InventoryType = Default.InventoryType;
+    return Super.SpawnCopy(Other);
+}
+
+
 defaultproperties
 {
 	Weight=6.000000
