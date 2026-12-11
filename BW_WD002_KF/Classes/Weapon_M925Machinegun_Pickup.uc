@@ -23,5 +23,5 @@ defaultproperties
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_M925_SN.M925.M925-Pullout'
 	EquipmentCategoryID=5
-	CorrespondingPerkIndex=0
+	CorrespondingPerkIndex=3
 }

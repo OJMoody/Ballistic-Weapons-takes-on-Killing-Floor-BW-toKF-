@@ -50,5 +50,5 @@ defaultproperties
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_Marlin_SN.Marlin.Mar-Pullout'
 	EquipmentCategoryID=2
-	CorrespondingPerkIndex=0
+	CorrespondingPerkIndex=2
 }

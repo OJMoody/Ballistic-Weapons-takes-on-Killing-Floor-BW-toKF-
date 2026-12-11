@@ -20,5 +20,5 @@ defaultproperties
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_A42_SN.A42.A42-Pullout'
 	EquipmentCategoryID=4
-	CorrespondingPerkIndex=0
+	CorrespondingPerkIndex=4
 }
