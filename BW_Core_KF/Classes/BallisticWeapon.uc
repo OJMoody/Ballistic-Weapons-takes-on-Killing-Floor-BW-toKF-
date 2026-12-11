@@ -143,7 +143,7 @@ var bool bAltReloadResumePending;
 var bool bReloadResumePlaying;
 
 var bool bBallisticReloadClipIn;
-
+var bool bDualReloadAfterSightHip;
 var byte BallisticReloadStage;
 
 var int CurrentShovelLoadAmount;
@@ -1593,6 +1593,22 @@ exec function ReloadMeNow()
 		bReloadPending = true;
 		return;
 	}
+	
+	//=============================================================================
+	// DUAL WEAPON ADS RELOAD
+	//=============================================================================
+
+	if (bDualWeapon && bAimingRifle && !bDualReloadAfterSightHip)
+	{
+		bDualReloadAfterSightHip = true;
+
+		ZoomOut(true);
+
+		if (Role < ROLE_Authority)
+			ServerZoomOut(false);
+
+		return;
+	}
 
 	bReloadPending = false;
 
@@ -3040,6 +3056,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 	bAimingRifle = false;
 	bIsReloading = false;
+	bDualReloadAfterSightHip = false;
 	IdleAnim = default.IdleAnim;
 
 	bResumeReload = bReloadResumePending;
@@ -3994,6 +4011,20 @@ simulated function AnimEnd(int Channel)
 	if (Channel == 0)
 	{
 		GetAnimParams(0, AnimName, Frame, Rate);
+		
+		//=============================================================================
+		// DUAL WEAPON ADS RELOAD
+		//=============================================================================
+
+		if (bDualReloadAfterSightHip &&
+			SightHipAnim != '' &&
+			AnimName == SightHipAnim)
+		{
+			bDualReloadAfterSightHip = false;
+
+			ReloadMeNow();
+			return;
+		}
 		
 		//=============================================================================
 		// Laser Toggle

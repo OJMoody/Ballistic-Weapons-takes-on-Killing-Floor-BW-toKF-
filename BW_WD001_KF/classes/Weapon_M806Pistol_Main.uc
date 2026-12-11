@@ -86,15 +86,6 @@ simulated function bool IsActionLocked()
 
     bLocked = Level.TimeSeconds < LaserFireLockEndTime;
 
-    if (bLaserToggleInProgress || bLocked)
-    {
-        Log("M806 ACTION LOCK CHECK: Role="$Role$
-            " Time="$Level.TimeSeconds$
-            " LockEnd="$LaserFireLockEndTime$
-            " TimerLocked="$bLocked$
-            " LaserAnim="$bLaserToggleInProgress);
-    }
-
     return bLocked;
 }
 
@@ -163,22 +154,10 @@ simulated function AnimEnd(int Channel)
 
     if (Channel == 0 && bLaserToggleInProgress)
     {
-        Log("M806 LASER ANIM END: Role="$Role$
-            " NetMode="$Level.NetMode$
-            " Time="$Level.TimeSeconds$
-            " AnimName="$AnimName$
-            " Expected="$LaserToggleActiveAnim$
-            " LaserToggle="$bLaserToggleInProgress);
-
         if (AnimName == LaserToggleActiveAnim)
         {
             bLaserToggleInProgress = false;
             LaserToggleActiveAnim = '';
-
-            Log("M806 LASER LOCK CLEARED: Role="$Role$
-                " NetMode="$Level.NetMode$
-                " Time="$Level.TimeSeconds$
-                " ActionLocked="$IsActionLocked());
         }
     }
 
@@ -337,17 +316,6 @@ simulated function Vector ConvertFOVs(
 //=============================================================================
 // FIRST PERSON LASER
 //=============================================================================
-
-simulated function StartLaserToggleAnimation()
-{
-    Log("M806 LASER ANIM START: Role="$Role$
-    " NetMode="$Level.NetMode$
-    " Anim="$LaserToggleAnim$
-    " Time="$Level.TimeSeconds$
-    " ActionLocked="$IsActionLocked()$
-    " LaserToggle="$bLaserToggleInProgress);
-    Super.StartLaserToggleAnimation();
-}
 
 simulated function DrawLaserSight(Canvas Canvas)
 {

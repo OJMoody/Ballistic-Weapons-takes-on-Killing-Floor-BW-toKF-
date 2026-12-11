@@ -508,6 +508,17 @@ simulated event OnZoomOutFinished()
 
     UpdateClipAnimations();
 
+    //=============================================================================
+    // DUAL WEAPON ADS RELOAD
+    //=============================================================================
+
+    if (bDualReloadAfterSightHip)
+    {
+        ReloadMeNow();
+        bDualReloadAfterSightHip = false;
+        return;
+    }
+
     GetAnimParams(0, AnimName, Frame, Rate);
 
     if (AnimName == SightHipAnim)

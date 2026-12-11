@@ -11,7 +11,7 @@ defaultproperties
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_Wilson41_FlashEmitter'
     mMuzFlashScale=0.500000
 
-    mTracerClass=Class'KFMod.KFNewTracer'
+    mTracerClass=Class'BW_WD001_KF.Weapon_Wilson41_TraceEmitter'
     mShellCaseEmitterClass=none
     SplashEffect=Class'BulletSplashEmitter'
 

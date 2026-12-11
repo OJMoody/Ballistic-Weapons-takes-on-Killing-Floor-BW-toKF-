@@ -228,11 +228,7 @@ simulated function bool PutDown()
 {
     local bool bResult;
 
-    Log("XK2 PUTDOWN: ENTERED. Role="$Role$" bPuttingDown="$bPuttingDown);
-
     bResult = Super.PutDown();
-
-    Log("XK2 PUTDOWN: SUPER RETURNED. Role="$Role$" Result="$bResult$" bPuttingDown="$bPuttingDown);
 
     if (bResult)
     {
@@ -275,17 +271,6 @@ function DropFrom(vector StartLocation)
     }
 
     Super.DropFrom(StartLocation);
-}
-
-simulated function Tick(float DeltaTime)
-{
-    Super.Tick(DeltaTime);
-
-    if (Role == ROLE_Authority && Instigator != None)
-    {
-        Log("XK2 SERVER TICK: CurrentWeapon="$Instigator.Weapon);
-        Log("XK2 SERVER TICK: PendingWeapon="$Instigator.PendingWeapon);
-    }
 }
 
 

@@ -25,13 +25,6 @@ function PlayFiring()
     bActionLocked = BallisticWeapon(Weapon).IsActionLocked();
     bLaserAnim = Weapon_M806Pistol_Main(Weapon).bLaserToggleInProgress;
 
-    Log("M806 PLAY FIRING: Role="$Weapon.Role$
-        " NetMode="$Weapon.Level.NetMode$
-        " Time="$Weapon.Level.TimeSeconds$
-        " Mag="$KFWeapon(Weapon).MagAmmoRemaining$
-        " ActionLocked="$bActionLocked$
-        " LaserAnim="$bLaserAnim);
-
     SavedFireAnim = FireAnim;
     SavedFireAimedAnim = FireAimedAnim;
 
@@ -76,18 +69,6 @@ simulated function bool AllowFire()
     {
         LockEnd = M806.LaserFireLockEndTime;
         bTimerLocked = M806.IsActionLocked();
-
-        if (Level.TimeSeconds < LockEnd + 0.5)
-        {
-            Log("M806 PRIMARY ALLOW CHECK: Role="$Weapon.Role$
-                " NetMode="$Level.NetMode$
-                " Time="$Level.TimeSeconds$
-                " LockEnd="$LockEnd$
-                " TimerLocked="$bTimerLocked$
-                " LaserAnim="$M806.bLaserToggleInProgress$
-                " Allowed="$bAllowed$
-                " Mag="$KFWeapon(Weapon).MagAmmoRemaining);
-        }
     }
 
     return bAllowed;
@@ -101,12 +82,6 @@ event ModeDoFire()
 
     bCanFire = AllowFire();
     bActionLocked = BallisticWeapon(Weapon).IsActionLocked();
-
-    Log("M806 MODE DO FIRE: Role="$Weapon.Role$
-        " Time="$Weapon.Level.TimeSeconds$
-        " Mag="$KFWeapon(Weapon).MagAmmoRemaining$
-        " AllowFire="$bCanFire$
-        " ActionLocked="$bActionLocked);
 
     if (KFWeapon(Weapon) != None && bCanFire)
     {

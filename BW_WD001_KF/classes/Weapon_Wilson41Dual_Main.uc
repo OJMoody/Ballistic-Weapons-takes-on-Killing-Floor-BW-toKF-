@@ -223,6 +223,24 @@ simulated function name GetDualAltSightFireAnim(bool bLeft)
     return 'SightFireRightAlt';
 }
 
+simulated function ZoomOut(bool bAnimateTransition)
+{
+    local float AnimLength;
+    local float AnimSpeed;
+
+    Super.ZoomOut(false);
+
+    AnimLength = GetAnimDuration(SightHipAnim, 1.0);
+
+    if (ZoomTime > 0 && AnimLength > 0)
+        AnimSpeed = AnimLength / ZoomTime;
+    else
+        AnimSpeed = 1.0;
+
+    if (SightHipAnim != '' && HasAnim(SightHipAnim))
+        PlayAnim(SightHipAnim, AnimSpeed, 0.1);
+}
+
 
 //=============================================================================
 // DEFAULT PROPERTIES
@@ -246,6 +264,7 @@ defaultproperties
     MagCapacity=18
 
     Mesh=Mesh'BWKF_Wilson_A.WilsonDual_FP_Mesh'
+	SightHipAnim="SightHip"
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000,bUnavailable=True)

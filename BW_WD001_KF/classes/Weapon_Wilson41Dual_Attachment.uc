@@ -3,7 +3,6 @@ class Weapon_Wilson41Dual_Attachment extends BallisticAttachment;
 #exec OBJ LOAD FILE="BWKF_Wilson_A.ukx"
 
 var Weapon_Wilson41Dual_Main myWeap;
-var bool bIsOffHand;
 
 //=============================================================================
 // INITIALIZATION
@@ -29,35 +28,34 @@ simulated function ThirdPersonEffects()
     {
         if (myWeap.WasLastDualFireLeft())
         {
+            if (myWeap.AltThirdPersonActor != None)
+                AltAttachment = BallisticAttachment(myWeap.AltThirdPersonActor);
+
+            // Process hit effects using the primary attachment,
+            // but spawn the tracer from the off-hand attachment.
+            ProcessThirdPersonHitEffects(AltAttachment);
+
             if (FlashCount <= 0)
                 return;
 
             if (KFPawn(Instigator) != None)
                 KFPawn(Instigator).StartFiringX(true, bRapidFire);
 
-            if (bDoFiringEffects)
+            if (bDoFiringEffects && AltAttachment != None)
             {
-                if (myWeap.AltThirdPersonActor != None)
+                AltAttachment.WeaponLight();
+                AltAttachment.DoFlashEmitter();
+
+                if ((AltAttachment.mShellCaseEmitter == None) && (Level.DetailMode != DM_Low) && !Level.bDropDetail)
                 {
-                    AltAttachment = BallisticAttachment(myWeap.AltThirdPersonActor);
+                    AltAttachment.mShellCaseEmitter = AltAttachment.Spawn(AltAttachment.mShellCaseEmitterClass);
 
-                    if (AltAttachment != None)
-                    {
-                        AltAttachment.WeaponLight();
-                        AltAttachment.DoFlashEmitter();
-
-                        if ((AltAttachment.mShellCaseEmitter == None) && (Level.DetailMode != DM_Low) && !Level.bDropDetail)
-                        {
-                            AltAttachment.mShellCaseEmitter = AltAttachment.Spawn(AltAttachment.mShellCaseEmitterClass);
-
-                            if (AltAttachment.mShellCaseEmitter != None)
-                                AltAttachment.AttachToBone(AltAttachment.mShellCaseEmitter, AltAttachment.ShellEjectBoneName);
-                        }
-
-                        if (AltAttachment.mShellCaseEmitter != None)
-                            AltAttachment.mShellCaseEmitter.mStartParticles++;
-                    }
+                    if (AltAttachment.mShellCaseEmitter != None)
+                        AltAttachment.AttachToBone(AltAttachment.mShellCaseEmitter, AltAttachment.ShellEjectBoneName);
                 }
+
+                if (AltAttachment.mShellCaseEmitter != None)
+                    AltAttachment.mShellCaseEmitter.mStartParticles++;
             }
 
             return;
@@ -95,7 +93,7 @@ defaultproperties
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_Wilson41_FlashEmitter'
     mMuzFlashScale=0.500000
 
-    mTracerClass=Class'KFMod.KFNewTracer'
+    mTracerClass=Class'BW_WD001_KF.Weapon_Wilson41Dual_TraceEmitter'
     mShellCaseEmitterClass=none
     SplashEffect=Class'BulletSplashEmitter'
 

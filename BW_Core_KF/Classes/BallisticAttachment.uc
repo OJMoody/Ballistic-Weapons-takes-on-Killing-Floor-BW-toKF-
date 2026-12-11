@@ -22,6 +22,11 @@ var bool bMeleePrepIdle;
 
 var() name TPBrassBone;
 
+var() name RightTracerBone;
+var() name LeftTracerBone;
+
+var bool bIsOffHand;
+
 //=============================================================================
 // THIRD-PERSON GRENADE ANIMATIONS
 //=============================================================================
@@ -107,6 +112,7 @@ simulated function EjectBrass()
 
 simulated function SetDualMesh(bool bOffHand)
 {
+    bIsOffHand = bOffHand;
 }
 
 simulated function Timer()
@@ -522,15 +528,69 @@ simulated function vector GetTracerStart()
     P = Pawn(Owner);
 
     // Preserve the original first-person muzzle position.
-    if ((P != None) && P.IsFirstPerson() && P.Weapon != None)
+    if (P != None && P.IsFirstPerson() && P.Weapon != None)
         return P.Weapon.GetEffectStart();
 
     // Preserve vanilla handling for attachments that haven't been rendered.
     if (Instigator != None && (Level.TimeSeconds - LastRenderTime) > 2)
         return Instigator.Location;
 
-    // Use the actual third-person weapon muzzle bone.
-    return GetBoneCoords('tip').Origin;
+    // Select the appropriate third-person muzzle bone.
+    if (bIsOffHand)
+        return GetBoneCoords(LeftTracerBone).Origin;
+
+    return GetBoneCoords(RightTracerBone).Origin;
+}
+
+simulated function ProcessThirdPersonHitEffects(optional BallisticAttachment TracerAttachment)
+{
+    local PlayerController PC;
+    local BallisticWeapon BW;
+    local BallisticInstantFire BIF;
+
+    if (Level.NetMode == NM_DedicatedServer)
+        return;
+
+    if (FiringMode == 0 || FiringMode == 1)
+    {
+        if (OldSpawnHitCount != SpawnHitCount)
+        {
+            OldSpawnHitCount = SpawnHitCount;
+            GetHitInfo();
+
+            PC = Level.GetLocalPlayerController();
+
+            if (PC != None && (((Instigator != None) && (Instigator.Controller == PC)) || (PC.ViewTarget != None && VSize(PC.ViewTarget.Location - mHitLocation) < 4000)))
+            {
+                if (mHitActor != None && BallisticHitEffectClass != None)
+                    Spawn(BallisticHitEffectClass,,, mHitLocation, Rotator(-mHitNormal));
+
+                CheckForSplash();
+
+                // Use the first-person weapon's muzzle bone for locally controlled players.
+                if (Instigator != None && Instigator.IsLocallyControlled() && Instigator.IsFirstPerson())
+                {
+                    BW = BallisticWeapon(Instigator.Weapon);
+
+                    if (BW != None)
+                    {
+                        BIF = BW.GetBallisticFireMode(FiringMode);
+
+                        if (BIF != None)
+                            BIF.SpawnFirstPersonTracer(mHitLocation);
+                    }
+                }
+                // Otherwise, use the selected third-person attachment.
+                else if (TracerAttachment != None)
+                {
+                    TracerAttachment.mHitLocation = mHitLocation;
+                    TracerAttachment.SpawnTracer();
+                }
+                else
+                    SpawnTracer();
+            }
+        }
+    }
 }
 
 simulated event ThirdPersonEffects()
@@ -540,25 +600,7 @@ simulated event ThirdPersonEffects()
 	if (Level.NetMode == NM_DedicatedServer)
 		return;
 
-	if (FiringMode == 0 || FiringMode == 1)
-	{
-		if (OldSpawnHitCount != SpawnHitCount)
-		{
-			OldSpawnHitCount = SpawnHitCount;
-			GetHitInfo();
-
-			PC = Level.GetLocalPlayerController();
-
-			if (((Instigator != None) && (Instigator.Controller == PC)) || (VSize(PC.ViewTarget.Location - mHitLocation) < 4000))
-			{
-				if (mHitActor != None && BallisticHitEffectClass != None)
-					Spawn(BallisticHitEffectClass,,, mHitLocation, Rotator(-mHitNormal));
-
-				CheckForSplash();
-				SpawnTracer();
-			}
-		}
-	}
+	ProcessThirdPersonHitEffects();
 
 	if (FlashCount > 0)
 	{
@@ -607,4 +649,7 @@ defaultproperties
     MeleeFireCrouchAnim="Pistols_BW_CHMeleeFire1"
 	TPBrassBone="Ejector"
 	bForceSkelUpdate=True
+	
+	RightTracerBone="tip"
+	LeftTracerBone="tip-2"
 }
