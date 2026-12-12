@@ -65,28 +65,97 @@ simulated function float GetAgeDamageScale()
     return 1.0 + (0.6 * FMin(ProjectileAge, 1.0));
 }
 
+//=============================================================================
+// DARK STAR BURN VISUAL
+//=============================================================================
+
+simulated function ApplyDarkStarBurner(Actor Victim)
+{
+    local int i;
+    local Weapon_RSDarkStar_Burner Burner;
+
+    if (Role != ROLE_Authority || Pawn(Victim) == None)
+        return;
+
+    // Look for an existing Dark Star burner attached to the victim.
+    for (i = 0; i < Victim.Attached.Length; i++)
+    {
+        Burner = Weapon_RSDarkStar_Burner(Victim.Attached[i]);
+
+        if (Burner != None)
+        {
+            Burner.Refresh();
+            return;
+        }
+    }
+
+    // No existing burner: spawn a new visual actor.
+    Burner = Spawn(
+        Class'BW_WD002_KF.Weapon_RSDarkStar_Burner',
+        Victim,
+        ,
+        Victim.Location
+    );
+
+    if (Burner != None)
+        Burner.Initialize(Victim);
+}
+
 //-----------------------------------------------------------------------------
 // Direct impact
 //-----------------------------------------------------------------------------
 
 simulated function ProcessTouch(Actor Other, Vector HitLocation)
 {
-    if (Other == None || Other == Instigator)
-        return;
+	local Vector X;
 
-    if (Role == ROLE_Authority)
-    {
-        Other.TakeDamage(
-            Damage * GetAgeDamageScale(),
-            Instigator,
-            HitLocation,
-            MomentumTransfer * Normal(Velocity),
-            MyDamageType
-        );
-    }
+	if (Other == None)
+		return;
 
-    if (Role == ROLE_Authority)
-        Explode(HitLocation, Normal(HitLocation - Other.Location));
+	// Allow the projectile to pass through its owner and attached actors.
+	if
+	(
+		!bCanHitOwner &&
+		(
+			Other == Instigator ||
+			Other.Base == Instigator ||
+			Other == Owner
+		)
+	)
+	{
+		X = Normal(Velocity);
+
+		SetLocation
+		(
+			Location +
+			X *
+			(
+				Other.CollisionHeight * 2 * Abs(X.Z) +
+				Other.CollisionRadius * 2 * (1 - Abs(X.Z))
+			) *
+			1.2
+		);
+
+		return;
+	}
+
+	if (Role == ROLE_Authority)
+	{
+		if (Instigator == None || Instigator.Controller == None)
+			Other.SetDelayedDamageInstigatorController(InstigatorController);
+
+		ApplyDarkStarBurner(Other);
+
+		Other.TakeDamage(
+			Damage * GetAgeDamageScale(),
+			Instigator,
+			HitLocation,
+			MomentumTransfer * Normal(Velocity),
+			MyDamageType
+		);
+
+		Explode(HitLocation, Normal(HitLocation - Other.Location));
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -129,10 +198,10 @@ simulated function BlowUp(Vector HitLocation)
 {
     if (Role == ROLE_Authority)
     {
-        HurtRadius(
+        TargetedHurtRadius(
             Damage * GetAgeDamageScale(),
             DamageRadius * GetAgeDamageScale(),
-            MyDamageType,
+            MyRadiusDamageType,
             MomentumTransfer,
             HitLocation
         );
@@ -191,7 +260,8 @@ defaultproperties
 	ImpactManager=Class'BW_WD002_KF.Weapon_RSDarkStar_IMProjectileSlow'
 	bCheckHitSurface=True
 	TrailClass=Class'BW_WD002_KF.Weapon_RSDarkStar_TrailEmitterSlow'
-	//MyDamageType=Class'DT_RSDarkSlow'
+	MyDamageType=Class'BW_WD002_KF.Weapon_RSDarkStar_DamageType'
+	MyRadiusDamageType=Class'BW_WD002_KF.Weapon_RSDarkStar_RadiusDamageType'
 	bUsePositionalDamage=True
 	
 	LightType=LT_Steady

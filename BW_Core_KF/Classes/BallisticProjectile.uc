@@ -594,22 +594,21 @@ state NetTrapped
 
 function BlowUp(Vector HitLocation)
 {
-	if (Role < ROLE_Authority)
-		return;
+    if (Role < ROLE_Authority)
+        return;
 
-	if (DamageRadius > 0)
-	{
-		HurtRadius
-		(
-			Damage,
-			DamageRadius,
-			MyRadiusDamageType,
-			MomentumTransfer,
-			HitLocation
-		);
-	}
+    if (DamageRadius > 0)
+    {
+        TargetedHurtRadius(
+            Damage,
+            DamageRadius,
+            MyRadiusDamageType,
+            MomentumTransfer,
+            HitLocation
+        );
+    }
 
-	MakeNoise(1.0);
+    MakeNoise(1.0);
 }
 
 
@@ -617,19 +616,39 @@ function BlowUp(Vector HitLocation)
 // TOUCH
 //=============================================================================
 
-simulated function ProcessTouch
-(
-	Actor Other,
-	Vector HitLocation
-)
+simulated function ProcessTouch(Actor Other, Vector HitLocation)
 {
 	local Vector X;
 
 	if (Other == None)
 		return;
 
-	if (!bCanHitOwner && (Other == Instigator || Other == Owner))
+	// Allow the projectile to pass through its owner and attached actors.
+	if
+	(
+		!bCanHitOwner &&
+		(
+			Other == Instigator ||
+			Other.Base == Instigator ||
+			Other == Owner
+		)
+	)
+	{
+		X = Normal(Velocity);
+
+		SetLocation
+		(
+			Location +
+			X *
+			(
+				Other.CollisionHeight * 2 * Abs(X.Z) +
+				Other.CollisionRadius * 2 * (1 - Abs(X.Z))
+			) *
+			1.2
+		);
+
 		return;
+	}
 
 	if (Role == ROLE_Authority && HitActor != Other)
 		DoDamage(Other, HitLocation);
@@ -645,7 +664,7 @@ simulated function ProcessTouch
 			HitLocation +
 			X *
 			(
-				Other.CollisionHeight * 2 * X.Z +
+				Other.CollisionHeight * 2 * Abs(X.Z) +
 				Other.CollisionRadius * 2 * (1 - X.Z)
 			) *
 			1.2
@@ -653,6 +672,7 @@ simulated function ProcessTouch
 
 		if (EffectIsRelevant(Location, False) && PenetrateManager != None)
 			PenetrateManager.static.StartSpawn(HitLocation, Other.Location - HitLocation, Other.SurfaceType, Owner, 4);
+
 		return;
 	}
 
@@ -867,91 +887,91 @@ function float GetCoverReductionFor(Vector TargetLoc)
 
 simulated function TargetedHurtRadius
 (
-	float DamageAmount,
-	float DamageRadius,
-	class<DamageType> DamageType,
-	float Momentum,
-	Vector HitLocation,
-	optional Actor Victim
+    float DamageAmount,
+    float DamageRadius,
+    class<DamageType> DamageType,
+    float Momentum,
+    Vector HitLocation,
+    optional Actor Victim
 )
 {
-	local Actor Victims;
-	local float DamageScale;
-	local float DamageRadiusScale;
-	local float Dist;
-	local Vector Dir;
+    local Actor Victims;
+    local float DamageScale;
+    local float DamageRadiusScale;
+    local float Dist;
+    local Vector Dir;
 
-	if (bHurtEntry)
-		return;
+    if (bHurtEntry)
+        return;
 
-	bHurtEntry = True;
+    bHurtEntry = True;
 
-	foreach CollidingActors(class'Actor', Victims, DamageRadius, HitLocation)
-	{
-		if
-		(
-			Victims != self &&
+    foreach CollidingActors(class'Actor', Victims, DamageRadius, HitLocation)
+    {
+        if
+        (
+            Victims != self &&
 			Victims.Role == ROLE_Authority &&
-			!Victims.IsA('FluidSurfaceInfo') &&
-			Victims != Victim &&
-			Victims != HurtWall
-		)
-		{
-			if (!FastTrace(Victims.Location, Location))
-			{
-				if (!bCoverPenetrator)
-					continue;
+            !Victims.IsA('FluidSurfaceInfo') &&
+            Victims != Victim &&
+            Victims != HurtWall
+        )
+        {
+            if (!FastTrace(Victims.Location, Location))
+            {
+                if (!bCoverPenetrator)
+                    continue;
 
-				DamageRadiusScale =
-					(DamageRadius - GetCoverReductionFor(Victims.Location)) /
-					DamageRadius;
+                DamageRadiusScale =
+                    (DamageRadius - GetCoverReductionFor(Victims.Location)) /
+                    DamageRadius;
 
-				if (DamageRadius * DamageRadiusScale < 16)
-					continue;
-			}
-			else
-				DamageRadiusScale = 1;
+                if (DamageRadius * DamageRadiusScale < 16)
+                    continue;
+            }
+            else
+                DamageRadiusScale = 1;
 
-			Dir = Victims.Location - HitLocation;
-			Dist = FMax(1, VSize(Dir));
+            Dir = Victims.Location - HitLocation;
+            Dist = FMax(1, VSize(Dir));
 
-			if
-			(
-				bCoverPenetrator &&
-				DamageRadiusScale < 1 &&
-				VSize(Dir) > DamageRadius * DamageRadiusScale
-			)
-				continue;
+            if
+            (
+                bCoverPenetrator &&
+                DamageRadiusScale < 1 &&
+                VSize(Dir) > DamageRadius * DamageRadiusScale
+            )
+                continue;
 
-			Dir = Dir / Dist;
+            Dir = Dir / Dist;
 
-			DamageScale =
-				1 -
-				FMax
-				(
-					0,
-					(Dist - Victims.CollisionRadius) /
-					(DamageRadius * DamageRadiusScale)
-				);
+            DamageScale =
+                1 -
+                FMax
+                (
+                    0,
+                    (Dist - Victims.CollisionRadius) /
+                    (DamageRadius * DamageRadiusScale)
+                );
 
-			if (Instigator == None || Instigator.Controller == None)
-				Victims.SetDelayedDamageInstigatorController(InstigatorController);
+            if (Instigator == None || Instigator.Controller == None)
+                Victims.SetDelayedDamageInstigatorController(InstigatorController);
 
-			Victims.TakeDamage
-			(
-				DamageScale * DamageAmount,
-				Instigator,
-				Victims.Location -
-					0.5 *
-					(Victims.CollisionHeight + Victims.CollisionRadius) *
-					Dir,
-				DamageScale * Momentum * Dir,
-				DamageType
-			);
-		}
-	}
+            Victims.TakeDamage
+            (
+                DamageScale * DamageAmount,
+                Instigator,
+                Victims.Location -
+                    0.5 *
+                    (Victims.CollisionHeight + Victims.CollisionRadius) *
+                    Dir,
+                DamageScale * Momentum * Dir,
+                DamageType
+            );
+        }
+    }
 
-	bHurtEntry = False;
+    bHurtEntry = False;
 }
 
 

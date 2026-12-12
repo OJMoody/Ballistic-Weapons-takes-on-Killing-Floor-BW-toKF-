@@ -2,17 +2,17 @@ class Weapon_RSDarkStar_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	Weight=10.000000
-	cost=900
+	Weight=9.000000
+	cost=1300
 	AmmoCost=50
-	BuyClipSize=50
+	BuyClipSize=60
 	PowerValue=90
 	SpeedValue=30
 	RangeValue=60
 	Description="Dark Star"
 	ItemName="Dark Star"
 	ItemShortName="Dark Star"
-	AmmoItemName=".50 MG Belt Ammo"
+	AmmoItemName="Blood Diamond"
 	AmmoMesh=StaticMesh'BWKF_M925_SM.Pickups.M925_ClipPickup_SM'
 	InventoryType=Class'BW_WD002_KF.Weapon_RSDarkStar_Main'
 	PickupMessage="You got the Dark Star"
@@ -21,7 +21,7 @@ defaultproperties
 	DrawScale=0.200000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	PickupSound=Sound'BWKF_M925_SN.M925.M925-Pullout'
+	PickupSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Pullout'
 	EquipmentCategoryID=5
 	CorrespondingPerkIndex=0
 }

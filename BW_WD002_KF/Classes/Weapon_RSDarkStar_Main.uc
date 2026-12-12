@@ -1,6 +1,18 @@
 class Weapon_RSDarkStar_Main extends BallisticWeapon;
 
 var bool bSightFXScaled;
+var() BUtil.FullSound StaffOpenSound;
+var() BUtil.FullSound StaffCloseSound;
+
+simulated function Notify_StaffOpen()
+{
+    class'BUtil'.static.PlayFullSound(self, StaffOpenSound, true);
+}
+
+simulated function Notify_StaffClose()
+{
+    class'BUtil'.static.PlayFullSound(self, StaffCloseSound, true);
+}
 
 simulated function BringUp(optional Weapon PrevWeapon)
 {
@@ -16,6 +28,43 @@ simulated function BringUp(optional Weapon PrevWeapon)
     }
 }
 
+function bool ConsumeAmmo(int Mode, float Load, optional bool bAmountNeededIsMax)
+{
+    local bool bResult;
+
+    bResult = Super.ConsumeAmmo(Mode, Load, bAmountNeededIsMax);
+
+    if (bResult && Mode == 0 && Load > 1)
+        MagAmmoRemaining -= int(Load) - 1;
+
+    return bResult;
+}
+
+simulated event Tick(float DT)
+{
+    Super.Tick(DT);
+
+    if (MeleeFireMode != None)
+        Weapon_RSDarkStar_MeleeFire(MeleeFireMode).UpdateChainsaw(DT);
+}
+
+//=============================================================================
+// DARK STAR CHAINSAW NOTIFIERS
+//=============================================================================
+
+simulated function Notify_SwipePointStart()
+{
+    if (MeleeFireMode != None)
+        Weapon_RSDarkStar_MeleeFire(MeleeFireMode).StartChainsawAttack();
+}
+
+simulated function Notify_SwipePointEnd()
+{
+    if (MeleeFireMode != None)
+        Weapon_RSDarkStar_MeleeFire(MeleeFireMode).EndChainsawAttack();
+}
+
+
 //=============================================================================
 // DEFAULT PROPERTIES
 //=============================================================================
@@ -28,12 +77,16 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_RSDarkStar_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_RSDarkStar_Attachment'
 
-	SelectSoundRef="BWKF_M925_SN.M925.M925-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M925_SN.M925.M925-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M925_SN.M925.M925-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_M925_SN.M925.M925-Cock')
-    ClipOutSound=(Sound=Sound'BWKF_M925_SN.M925.M925-ShellOut')
-    ClipInSound=(Sound=Sound'BWKF_M925_SN.M925.M925-ShellIn')
+	SelectSoundRef="BWKF_RSDS_SN.RSDS.Dark-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    ClipOutSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-GemOut')
+    ClipInSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-GemHit')
+    ClipHitSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-GemIn')
+	StaffOpenSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Open',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	StaffCloseSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Close',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	
+	BobDamping=0.2
 	
 	WeaponReloadAnim=Reload_Flamethrower
     ItemName="Dark Star"

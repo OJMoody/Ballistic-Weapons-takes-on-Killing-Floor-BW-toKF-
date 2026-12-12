@@ -44,8 +44,7 @@ defaultproperties
     AmmoClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Ammo'
     ProjectileClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Projectile'
     FlashEmitterClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_FlashEmitter'
-
-    ProjSpawnOffset=(X=80.000000,Y=0.000000,Z=0.000000)
+	
 	bWaitForRelease=False
 
     KickMomentum=(X=0.000000,Z=0.000000)

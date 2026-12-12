@@ -44,7 +44,6 @@ defaultproperties
     ProjectileClass=Class'BW_WD002_KF.Weapon_A48EliteSkrithPistol_Projectile'
     FlashEmitterClass=Class'BW_WD002_KF.Weapon_A48EliteSkrithPistol_FlashEmitter'
 
-    ProjSpawnOffset=(X=80.000000,Y=0.000000,Z=0.000000)
 	bWaitForRelease=False
 
     KickMomentum=(X=0.000000,Z=0.000000)
