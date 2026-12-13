@@ -104,7 +104,7 @@ simulated function SwitchWeaponMode(byte NewMode)
         // Fire Bomb
         ProjectileClass = Class'BW_WD002_KF.Weapon_RSDarkStar_ProjectileFireBomb';
 
-        AmmoPerFire = 10;
+        AmmoPerFire = 16;
 		KickMomentum = vect(-60,0,10);
         FireSound = FireBombSound;
 		FireAnim = Default.FireAnim;
@@ -165,10 +165,11 @@ defaultproperties
 	SlowBoltSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire'
 	RapidBoltSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire2'
 	FireBombSound=Sound'BWKF_RSDS_SN.RSDS.Dark-FireBall'
+	NoAmmoSound=None
 
     KickMomentum=(X=-30.000000,Z=10.000000)
     ProjPerFire=1
-    AmmoPerFire=6
+    AmmoPerFire=8
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0
     TransientSoundRadius=500.000000

@@ -5,16 +5,15 @@ class Weapon_RSDarkStar_MeleeFire extends BallisticMeleeFire;
 //=============================================================================
 
 var bool bChainsawSelected;
+var bool bChainsawRunning;
 var bool bChainsawActive;
 var bool bChainsawSoundActive;
 
 var int ChainsawHitCount;
 
 var float ChainsawTickTimer;
+var float ChainsawDamageTimer;
 var float ChainsawElapsedTime;
-
-var() int ChainsawAmmoCost;
-var() int ChainsawMaxHits;
 
 var() float ChainsawTickInterval;
 var() float ChainsawDamage;
@@ -25,11 +24,14 @@ var() int ChainsawPitchEnd;
 var() name EmptyMeleePrepAnim;
 var() name EmptyMeleeFireAnim;
 
+var() name ChainsawPreLoopAnim;
+var() name ChainsawLoopAnim;
+var() name ChainsawEndAnim;
+
 var() Sound ChainsawLoopSound;
 var() Sound ChainsawStopSound;
 var() Sound ChainsawImpactSound;
 var() Sound ChainsawFireSound;
-
 
 //=============================================================================
 // AMMO CHECK
@@ -40,15 +42,14 @@ simulated function bool HasChainsawAmmo()
     if (Weapon == None)
         return false;
 
-    if (KFWeapon(Weapon).MagAmmoRemaining < ChainsawAmmoCost)
+    if (KFWeapon(Weapon).MagAmmoRemaining < 1)
         return false;
 
-    if (Weapon.AmmoAmount(0) < ChainsawAmmoCost)
+    if (Weapon.AmmoAmount(0) < 1)
         return false;
 
     return true;
 }
-
 
 //=============================================================================
 // ANIMATION SELECTION
@@ -59,7 +60,7 @@ function UpdateMeleeAnimation()
     if (bChainsawSelected)
     {
         PreFireAnim = MeleePrepAnim;
-        FireAnim = MeleeFireAnim;
+        FireAnim = ChainsawPreLoopAnim;
     }
     else
     {
@@ -67,7 +68,6 @@ function UpdateMeleeAnimation()
         FireAnim = EmptyMeleeFireAnim;
     }
 }
-
 
 //=============================================================================
 // MELEE PREPARATION
@@ -93,7 +93,6 @@ simulated function PlayMeleeHold()
     }
 }
 
-
 //=============================================================================
 // CHAINSAW SOUND
 //=============================================================================
@@ -107,13 +106,11 @@ simulated function StartChainsawLoopSound()
         return;
 
     bChainsawSoundActive = true;
-
     ChainsawElapsedTime = 0.0;
 
     Weapon.SoundPitch = ChainsawPitchStart;
     Weapon.AmbientSound = ChainsawLoopSound;
 }
-
 
 //=============================================================================
 // MELEE FIRING
@@ -121,35 +118,45 @@ simulated function StartChainsawLoopSound()
 
 function PlayFiring()
 {
+    local Weapon_RSDarkStar_Main BW;
+
     UpdateMeleeAnimation();
 
     bMeleeHolding = false;
     bMeleeStrikeAnimationPlayed = true;
 
-    if (Weapon.Mesh != None
-        && FireAnim != ''
-        && Weapon.HasAnim(FireAnim))
-    {
+    if (Weapon.Mesh != None && FireAnim != '' && Weapon.HasAnim(FireAnim))
         Weapon.PlayAnim(FireAnim, FireAnimRate, TweenTime);
-    }
 
     if (bChainsawSelected)
     {
+        bChainsawRunning = true;
+
+        BW = Weapon_RSDarkStar_Main(Weapon);
+        if (BW != None)
+            BW.StartChainsawPan();
+
+        bChainsawActive = false;
+
+        ChainsawTickTimer = 0.0;
+        ChainsawDamageTimer = 0.0;
+        ChainsawElapsedTime = 0.0;
+        ChainsawHitCount = 0;
+
         if (ChainsawFireSound != None)
             Weapon.PlaySound(ChainsawFireSound, SLOT_None, TransientSoundVolume);
+
+        StartChainsawLoopSound();
     }
     else if (FireSound != None)
     {
         Weapon.PlaySound(FireSound, SLOT_None, TransientSoundVolume);
     }
 
-    StartChainsawLoopSound();
-
     ClientPlayForceFeedback(FireForce);
 
     FireCount++;
 }
-
 
 //=============================================================================
 // SERVER MELEE FIRING
@@ -157,76 +164,67 @@ function PlayFiring()
 
 function ServerPlayFiring()
 {
+    local Weapon_RSDarkStar_Main BW;
+
     UpdateMeleeAnimation();
 
-    if (Weapon.Mesh != None
-        && FireAnim != ''
-        && Weapon.HasAnim(FireAnim))
-    {
+    if (Weapon.Mesh != None && FireAnim != '' && Weapon.HasAnim(FireAnim))
         Weapon.PlayAnim(FireAnim, FireAnimRate, TweenTime);
-    }
 
     if (bChainsawSelected)
     {
+        bChainsawRunning = true;
+
+        BW = Weapon_RSDarkStar_Main(Weapon);
+        if (BW != None)
+            BW.StartChainsawPan();
+
+        bChainsawActive = false;
+
+        ChainsawTickTimer = 0.0;
+        ChainsawDamageTimer = 0.0;
+        ChainsawElapsedTime = 0.0;
+        ChainsawHitCount = 0;
+
         if (ChainsawFireSound != None)
             Weapon.PlaySound(ChainsawFireSound, SLOT_None, TransientSoundVolume);
+
+        StartChainsawLoopSound();
     }
     else if (FireSound != None)
     {
         Weapon.PlaySound(FireSound, SLOT_None, TransientSoundVolume);
     }
-
-    StartChainsawLoopSound();
 }
 
-
 //=============================================================================
-// START CHAINSAW DAMAGE ATTACK
-// Called from Notify_SwipePointStart in the weapon.
+// START CHAINSAW DAMAGE WINDOW
+// Called from Notify_SwipePointStart.
 //=============================================================================
 
 simulated function StartChainsawAttack()
 {
-    local int i;
-
-    if (bChainsawActive || !bChainsawSelected)
+    if (!bChainsawRunning || bChainsawActive)
         return;
 
     if (Weapon == None || Instigator == None)
         return;
 
-    if (Weapon.Role == ROLE_Authority)
-    {
-        if (!HasChainsawAmmo())
-            return;
-
-        // Consume ten individual rounds.
-        // KFWeapon decrements MagAmmoRemaining once per call.
-
-        for (i = 0; i < ChainsawAmmoCost; i++)
-        {
-            if (!Weapon.ConsumeAmmo(0, 1.0))
-                return;
-        }
-    }
-
     bChainsawActive = true;
-
+    ChainsawDamageTimer = 0.0;
     ChainsawHitCount = 0;
-    ChainsawTickTimer = 0.0;
 }
 
-
 //=============================================================================
-// END CHAINSAW ATTACK
-// Called from Notify_SwipePointEnd in the weapon.
+// END CHAINSAW DAMAGE WINDOW
+// Called from Notify_SwipePointEnd.
 //=============================================================================
 
 simulated function EndChainsawAttack()
 {
-    StopChainsawAttack(true);
+    bChainsawActive = false;
+    ChainsawDamageTimer = 0.0;
 }
-
 
 //=============================================================================
 // STOP CHAINSAW
@@ -235,34 +233,34 @@ simulated function EndChainsawAttack()
 simulated function StopChainsawAttack(bool bPlayStopSound)
 {
     local bool bWasActive;
+    local Weapon_RSDarkStar_Main BW;
 
-    bWasActive = bChainsawActive || bChainsawSoundActive;
+    bWasActive = bChainsawRunning || bChainsawActive || bChainsawSoundActive;
 
+    bChainsawRunning = false;
     bChainsawActive = false;
     bChainsawSoundActive = false;
 
     ChainsawHitCount = 0;
     ChainsawTickTimer = 0.0;
+    ChainsawDamageTimer = 0.0;
     ChainsawElapsedTime = 0.0;
 
     if (Weapon != None)
     {
+        BW = Weapon_RSDarkStar_Main(Weapon);
+        if (BW != None)
+            BW.SlowChainsawPan();
+
         if (Weapon.AmbientSound == ChainsawLoopSound)
             Weapon.AmbientSound = None;
 
         Weapon.SoundPitch = 64;
 
         if (bWasActive && bPlayStopSound && ChainsawStopSound != None)
-        {
-            Weapon.PlaySound(
-                ChainsawStopSound,
-                SLOT_None,
-                TransientSoundVolume
-            );
-        }
+            Weapon.PlaySound(ChainsawStopSound, SLOT_None, TransientSoundVolume);
     }
 }
-
 
 //=============================================================================
 // RANDOM CHAINSAW SWIPE POINT
@@ -275,13 +273,10 @@ simulated function ProcessChainsawSwipePoint()
     if (!bChainsawActive)
         return;
 
-    // Randomly select one of the four chainsaw trace positions.
-
     PointIndex = Rand(4) + 1;
 
     ProcessSwipePoint(PointIndex);
 }
-
 
 //=============================================================================
 // CHAINSAW UPDATE
@@ -293,7 +288,7 @@ simulated function UpdateChainsaw(float DT)
     local float PitchAlpha;
     local float PitchDuration;
 
-    if (!bChainsawSoundActive && !bChainsawActive)
+    if (!bChainsawRunning)
         return;
 
     if (Weapon == None || Instigator == None)
@@ -306,52 +301,67 @@ simulated function UpdateChainsaw(float DT)
         || Instigator.PendingWeapon != None
         || Instigator.Weapon != Weapon)
     {
-        StopChainsawAttack(false);
+        Weapon_RSDarkStar_Main(Weapon).BeginChainsawEnd();
         return;
     }
 
-    // Update sound pitch from the beginning of MeleeFire.
-
+    // Update the chainsaw sound pitch.
     if (bChainsawSoundActive)
     {
         ChainsawElapsedTime += DT;
 
-        PitchDuration = ChainsawTickInterval * ChainsawMaxHits;
+        PitchDuration = 1.0;
 
-        if (PitchDuration > 0.0)
-        {
-            PitchAlpha = FClamp(
-                ChainsawElapsedTime / PitchDuration,
-                0.0,
-                1.0
-            );
+        PitchAlpha = FClamp(
+            ChainsawElapsedTime / PitchDuration,
+            0.0,
+            1.0
+        );
 
-            Weapon.SoundPitch = int(
-                float(ChainsawPitchStart)
-                + float(ChainsawPitchEnd - ChainsawPitchStart)
-                * PitchAlpha
-            );
-        }
+        Weapon.SoundPitch = int(
+            float(ChainsawPitchStart)
+            + float(ChainsawPitchEnd - ChainsawPitchStart) * PitchAlpha
+        );
     }
 
-    // Damage attempts are only performed on the server.
+    // Ammo consumption is server-authoritative.
+    if (Weapon.Role == ROLE_Authority)
+    {
+        ChainsawTickTimer += DT;
 
+        while (ChainsawTickTimer >= 0.2 && bChainsawRunning)
+        {
+            ChainsawTickTimer -= 0.2;
+
+            if (!Weapon.ConsumeAmmo(0, 1.0)
+                || KFWeapon(Weapon).MagAmmoRemaining <= 0)
+            {
+                Weapon_RSDarkStar_Main(Weapon).BeginChainsawEnd();
+                return;
+            }
+        }
+    }
+    else if (KFWeapon(Weapon).MagAmmoRemaining <= 0)
+    {
+        Weapon_RSDarkStar_Main(Weapon).BeginChainsawEnd();
+        return;
+    }
+
+    // Continuously process swipe damage while the damage window is open.
     if (!bChainsawActive || Weapon.Role != ROLE_Authority)
         return;
 
-    ChainsawTickTimer += DT;
+    ChainsawDamageTimer += DT;
 
-    while (ChainsawTickTimer >= ChainsawTickInterval
-        && ChainsawHitCount < ChainsawMaxHits)
+    while (ChainsawDamageTimer >= ChainsawTickInterval && bChainsawActive)
     {
-        ChainsawTickTimer -= ChainsawTickInterval;
+        ChainsawDamageTimer -= ChainsawTickInterval;
 
         ProcessChainsawSwipePoint();
 
         ChainsawHitCount++;
     }
 }
-
 
 //=============================================================================
 // DAMAGE FACTOR
@@ -368,7 +378,6 @@ function float GetDamageFactor(
 
     return Super.GetDamageFactor(Victim, StartTrace, HitLocation);
 }
-
 
 //=============================================================================
 // SWIPE POINT PROCESSING
@@ -395,8 +404,6 @@ function ProcessSwipePoint(int PointIndex)
 
     PointAim = Rotator(Vector(SwipePoints[PointIndex].Offset) >> Aim);
 
-    // Temporarily select the appropriate surface hit effect.
-
     OriginalHitEffectClass = MeleeHitEffectClass;
 
     if (bChainsawActive)
@@ -408,8 +415,6 @@ function ProcessSwipePoint(int PointIndex)
         PointIndex == WallHitPoint,
         SwipePoints[PointIndex].Weight
     );
-
-    // Restore the original hit effect class.
 
     MeleeHitEffectClass = OriginalHitEffectClass;
 
@@ -426,10 +431,8 @@ function ProcessSwipePoint(int PointIndex)
     }
 }
 
-
 //=============================================================================
 // DAMAGE APPLICATION
-// Selects the correct impact sound for each melee type.
 //=============================================================================
 
 function ApplyMeleeDamage(
@@ -448,47 +451,18 @@ function ApplyMeleeDamage(
     if (Victim == None || Victim == Instigator)
         return;
 
-    //-------------------------------------------------------------------------
-    // IMPACT SOUND
-    //-------------------------------------------------------------------------
-
     if (bChainsawActive)
     {
-        // Powered chainsaw impact sound.
-
         if (ChainsawImpactSound != None)
-        {
-            Weapon.PlaySound(
-                ChainsawImpactSound,
-                SLOT_None,
-                MeleeHitVolume,,,,false
-            );
-        }
+            Weapon.PlaySound(ChainsawImpactSound, SLOT_None, MeleeHitVolume,,,,false);
     }
     else
     {
-        // Empty melee uses the standard KF axe flesh impact sound.
-
         if (MeleeHitSounds.Length > 0)
-        {
-            Weapon.PlaySound(
-                MeleeHitSounds[0],
-                SLOT_None,
-                MeleeHitVolume,,,,false
-            );
-        }
+            Weapon.PlaySound(MeleeHitSounds[0], SLOT_None, MeleeHitVolume,,,,false);
     }
 
-    //-------------------------------------------------------------------------
-    // DAMAGE
-    //-------------------------------------------------------------------------
-
-    DamageFactor = GetDamageFactor(
-        Victim,
-        TraceStart,
-        HitLocation
-    );
-
+    DamageFactor = GetDamageFactor(Victim, TraceStart, HitLocation);
     Damage = MeleeDamageMax * DamageFactor;
 
     HitPawn = KFPawn(Victim);
@@ -518,10 +492,6 @@ function ApplyMeleeDamage(
         );
     }
 
-    //-------------------------------------------------------------------------
-    // THIRD-PERSON HIT EFFECT
-    //-------------------------------------------------------------------------
-
     WeapAttach = KFWeaponAttachment(Weapon.ThirdPersonActor);
 
     if (WeapAttach != None)
@@ -533,7 +503,6 @@ function ApplyMeleeDamage(
         );
     }
 }
-
 
 //=============================================================================
 // DEFAULT PROPERTIES
@@ -547,8 +516,6 @@ defaultproperties
     SwipePoints(3)=(Weight=1,Offset=(Pitch=-500,Yaw=-500))
     SwipePoints(4)=(Weight=1,Offset=(Pitch=500,Yaw=-500))
 
-    ChainsawAmmoCost=10
-    ChainsawMaxHits=20
     ChainsawTickInterval=0.083125
     ChainsawDamage=10.0
 
@@ -561,10 +528,14 @@ defaultproperties
 
     ChainsawLoopSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Saw'
     ChainsawStopSound=Sound'BWKF_RSDS_SN.RSDS.Dark-SawClose'
-	ChainsawFireSound=Sound'BWKF_RSDS_SN.RSDS.Dark-SawOpen'
+    ChainsawFireSound=Sound'BWKF_RSDS_SN.RSDS.Dark-SawOpen'
 
     ChainsawPitchStart=64
     ChainsawPitchEnd=96
+
+    ChainsawPreLoopAnim="MeleeFirePreLoop"
+    ChainsawLoopAnim="MeleeLoop"
+    ChainsawEndAnim="MeleeEnd"
 
     MeleePrepAnim="MeleePrep"
     MeleeFireAnim="MeleeFire"

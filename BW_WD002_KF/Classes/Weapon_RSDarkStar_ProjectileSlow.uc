@@ -8,6 +8,7 @@
 class Weapon_RSDarkStar_ProjectileSlow extends BallisticProjectile;
 
 var float ScaleTime;
+var int ImpactEffectIndex;
 
 //-----------------------------------------------------------------------------
 // PostBeginPlay
@@ -107,55 +108,64 @@ simulated function ApplyDarkStarBurner(Actor Victim)
 
 simulated function ProcessTouch(Actor Other, Vector HitLocation)
 {
-	local Vector X;
+    local Vector X;
 
-	if (Other == None)
-		return;
+    if (Other == None)
+        return;
 
-	// Allow the projectile to pass through its owner and attached actors.
-	if
-	(
-		!bCanHitOwner &&
-		(
-			Other == Instigator ||
-			Other.Base == Instigator ||
-			Other == Owner
-		)
-	)
-	{
-		X = Normal(Velocity);
+    // Allow the projectile to pass through its owner and attached actors.
+    if
+    (
+        !bCanHitOwner &&
+        (
+            Other == Instigator ||
+            Other.Base == Instigator ||
+            Other == Owner
+        )
+    )
+    {
+        X = Normal(Velocity);
 
-		SetLocation
-		(
-			Location +
-			X *
-			(
-				Other.CollisionHeight * 2 * Abs(X.Z) +
-				Other.CollisionRadius * 2 * (1 - Abs(X.Z))
-			) *
-			1.2
-		);
+        SetLocation
+        (
+            Location +
+            X *
+            (
+                Other.CollisionHeight * 2 * Abs(X.Z) +
+                Other.CollisionRadius * 2 * (1 - Abs(X.Z))
+            ) *
+            1.2
+        );
 
-		return;
-	}
+        return;
+    }
 
-	if (Role == ROLE_Authority)
-	{
-		if (Instigator == None || Instigator.Controller == None)
-			Other.SetDelayedDamageInstigatorController(InstigatorController);
+    if (Role == ROLE_Authority)
+    {
+        if (Instigator == None || Instigator.Controller == None)
+            Other.SetDelayedDamageInstigatorController(InstigatorController);
 
-		ApplyDarkStarBurner(Other);
+        ApplyDarkStarBurner(Other);
 
-		Other.TakeDamage(
-			Damage * GetAgeDamageScale(),
-			Instigator,
-			HitLocation,
-			MomentumTransfer * Normal(Velocity),
-			MyDamageType
-		);
+        Other.TakeDamage(
+            Damage * GetAgeDamageScale(),
+            Instigator,
+            HitLocation,
+            MomentumTransfer * Normal(Velocity),
+            MyDamageType
+        );
 
-		Explode(HitLocation, Normal(HitLocation - Other.Location));
-	}
+        // Select the correct Zed impact effect.
+        if (Pawn(Other) != None)
+        {
+            if (Pawn(Other).Health <= 0)
+                ImpactEffectIndex = 2;
+            else
+                ImpactEffectIndex = 1;
+        }
+
+        Explode(HitLocation, Normal(HitLocation - Other.Location));
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -184,6 +194,8 @@ simulated singular function HitWall(Vector HitNormal, Actor Wall)
 
         MakeNoise(1.0);
     }
+
+	ImpactEffectIndex = 0;
 
     Explode(Location + ExploWallOut * HitNormal, HitNormal);
 
@@ -216,26 +228,18 @@ simulated function BlowUp(Vector HitLocation)
 
 simulated function Explode(Vector HitLocation, Vector HitNormal)
 {
-    local int Surf;
-    local Actor Wall;
-
     if (bDeleteMe || bExploded)
         return;
 
-    // Spawn the surface impact effect.
-    if (bCheckHitSurface)
+    // Spawn the correct Slow impact effect.
+    if (ImpactManager != None && Level.NetMode != NM_DedicatedServer)
     {
-        CheckSurface(HitLocation, HitNormal, Surf, Wall);
-
-        if (ImpactManager != None)
-        {
-            ImpactManager.static.StartSpawn(
-                HitLocation,
-                HitNormal,
-                Surf,
-                self
-            );
-        }
+        ImpactManager.static.StartSpawn(
+            HitLocation,
+            HitNormal,
+            ImpactEffectIndex,
+            self
+        );
     }
 
     if (ImpactSound != None)
@@ -252,7 +256,7 @@ simulated function Explode(Vector HitLocation, Vector HitNormal)
 
 defaultproperties
 {
-    Damage=70.000000
+    Damage=100.000000
     DamageRadius=128.000000
 	Speed=5000.000000
 	MaxSpeed=14000.000000
@@ -270,6 +274,7 @@ defaultproperties
 	LightRadius=12.000000
 	bDynamicLight=True
 	bTrueBallistics=False
+	ImpactEffectIndex=0
 	
 	AmbientSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire1FlyBy'
 	

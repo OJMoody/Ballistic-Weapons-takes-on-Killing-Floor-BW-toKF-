@@ -282,7 +282,7 @@ defaultproperties
 
     bSwitchToZeroCollision=True
 
-    Damage=130.000000
+    Damage=150.000000
     DamageRadius=256.000000
     MomentumTransfer=80000.000000
 

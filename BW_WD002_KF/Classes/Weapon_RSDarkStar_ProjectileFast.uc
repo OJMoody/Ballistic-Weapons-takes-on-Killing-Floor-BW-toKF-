@@ -7,7 +7,7 @@
 //=============================================================================
 
 class Weapon_RSDarkStar_ProjectileFast extends BallisticProjectile;
-
+var int ImpactEffectIndex;
 
 //=============================================================================
 // VARIABLES
@@ -66,53 +66,59 @@ simulated function float GetAgeDamageScale()
 
 simulated function ProcessTouch(Actor Other, Vector HitLocation)
 {
-	local Vector X;
+    local Vector X;
 
-	if (Other == None)
-		return;
+    if (Other == None)
+        return;
 
-	// Allow the projectile to pass through its owner and attached actors.
-	if
-	(
-		!bCanHitOwner &&
-		(
-			Other == Instigator ||
-			Other.Base == Instigator ||
-			Other == Owner
-		)
-	)
-	{
-		X = Normal(Velocity);
+    // Allow the projectile to pass through its owner and attached actors.
+    if
+    (
+        !bCanHitOwner &&
+        (
+            Other == Instigator ||
+            Other.Base == Instigator ||
+            Other == Owner
+        )
+    )
+    {
+        X = Normal(Velocity);
 
-		SetLocation
-		(
-			Location +
-			X *
-			(
-				Other.CollisionHeight * 2 * Abs(X.Z) +
-				Other.CollisionRadius * 2 * (1 - Abs(X.Z))
-			) *
-			1.2
-		);
+        SetLocation
+        (
+            Location +
+            X *
+            (
+                Other.CollisionHeight * 2 * Abs(X.Z) +
+                Other.CollisionRadius * 2 * (1 - Abs(X.Z))
+            ) *
+            1.2
+        );
 
-		return;
-	}
+        return;
+    }
 
-	if (Role == ROLE_Authority)
-	{
-		if (Instigator == None || Instigator.Controller == None)
-			Other.SetDelayedDamageInstigatorController(InstigatorController);
+    if (Role == ROLE_Authority)
+    {
+        if (Instigator == None || Instigator.Controller == None)
+            Other.SetDelayedDamageInstigatorController(InstigatorController);
 
-		Other.TakeDamage(
-			Damage * GetAgeDamageScale(),
-			Instigator,
-			HitLocation,
-			MomentumTransfer * Normal(Velocity),
-			MyDamageType
-		);
+        Other.TakeDamage(
+            Damage * GetAgeDamageScale(),
+            Instigator,
+            HitLocation,
+            MomentumTransfer * Normal(Velocity),
+            MyDamageType
+        );
 
-		Explode(HitLocation, Normal(HitLocation - Other.Location));
-	}
+        // Fast Bolts use effect 4 against Zeds.
+        if (Pawn(Other) != None)
+            ImpactEffectIndex = 4;
+        else
+            ImpactEffectIndex = 3;
+
+        Explode(HitLocation, Normal(HitLocation - Other.Location));
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -178,13 +184,13 @@ simulated function Explode(Vector HitLocation, Vector HitNormal)
     if (bDeleteMe || bExploded)
         return;
 
-    // Fast projectile always uses impact effect index 3.
+    // Spawn the correct Fast impact effect.
     if (ImpactManager != None && Level.NetMode != NM_DedicatedServer)
     {
         if (Instigator != None)
-            ImpactManager.static.StartSpawn(HitLocation, HitNormal, 3, Instigator);
+            ImpactManager.static.StartSpawn(HitLocation, HitNormal, ImpactEffectIndex, Instigator);
         else
-            ImpactManager.static.StartSpawn(HitLocation, HitNormal, 3, Level.GetLocalPlayerController());
+            ImpactManager.static.StartSpawn(HitLocation, HitNormal, ImpactEffectIndex, Level.GetLocalPlayerController());
     }
 
     if (ImpactSound != None)
@@ -217,6 +223,7 @@ defaultproperties
     TrailClass=Class'BW_WD002_KF.Weapon_RSDarkStar_TrailEmitterFast'
 
     bUsePositionalDamage=True
+	ImpactEffectIndex=3
 
     LightType=LT_Steady
     LightEffect=LE_NonIncidence
