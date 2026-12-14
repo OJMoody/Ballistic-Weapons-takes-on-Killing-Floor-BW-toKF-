@@ -237,6 +237,7 @@ simulated function DrawHudPassA(Canvas C)
 	if (BW.HUDChargeIcon != None)
 	{
 		DrawRechargeableAmmoHUD(C, BW);
+		DrawDarkStarSoulHUD(C);
 		return;
 	}
 
@@ -355,6 +356,7 @@ simulated function DrawHudPassA(Canvas C)
         ClipsIcon.WidgetTexture = OldReserveAmmoIcon;
         SecondaryClipsIcon.WidgetTexture = OldAltAmmoIcon;
 
+		DrawDarkStarSoulHUD(C);
         return;
     }
 
@@ -389,6 +391,7 @@ simulated function DrawHudPassA(Canvas C)
         ClipsIcon.WidgetTexture = OldReserveAmmoIcon;
         SecondaryClipsIcon.WidgetTexture = OldAltAmmoIcon;
 
+		DrawDarkStarSoulHUD(C);
         return;
     }
 
@@ -456,6 +459,7 @@ simulated function DrawHudPassA(Canvas C)
     AltAmmoDivider.Tints[1] = SecondaryClipsDigits.Tints[1];
 
     DrawSpriteWidget(C, AltAmmoDivider);
+	DrawDarkStarSoulHUD(C);
 }
 
 
@@ -868,6 +872,28 @@ simulated function DrawWeaponBattery(Canvas C)
 
     DrawSpriteWidget(C, BatteryIcon);
     DrawNumericWidget(C, BatteryDigits, DigitsSmall);
+}
+
+simulated function DrawDarkStarSoulHUD(Canvas C)
+{
+    local BallisticWeapon BW;
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (PawnOwner == None || PlayerOwner == None || PawnOwner.Weapon == None)
+        return;
+
+    BW = BallisticWeapon(PawnOwner.Weapon);
+    BWPRI = BW_PlayerReplicationInfo(PlayerOwner.PlayerReplicationInfo);
+
+    if (BW == None || BW.HUDDarkSoulIcon == None || BWPRI == None)
+        return;
+
+    FlashlightIcon.WidgetTexture = BW.HUDDarkSoulIcon;
+    FlashlightDigits.Value = BWPRI.DarkStarSoulCount;
+
+    DrawSpriteWidget(C, FlashlightBG);
+    DrawSpriteWidget(C, FlashlightIcon);
+    DrawNumericWidget(C, FlashlightDigits, DigitsSmall);
 }
 
 

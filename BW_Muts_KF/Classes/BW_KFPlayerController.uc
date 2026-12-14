@@ -36,6 +36,15 @@ var() config float ThirdPersonTransitionInvisiblePercent;
 var float ThirdPersonTransitionInvisibleTime;
 var bool bHideThirdPersonAtEndOfTransition;
 
+var bool bDarkRampageActivate;
+var Weapon_RSDarkStar_Horns DarkRampageHorns;
+var Weapon_RSDarkStar_RedOverlay DarkRampageRedOverlay;
+var Weapon_RSDarkStar_ImmolatingAura DarkRampageAura;
+
+//=============================================================================
+// SOUL SYSTEMS
+//=============================================================================
+
 replication
 {
     reliable if (bNetOwner && Role == ROLE_Authority)
@@ -49,6 +58,16 @@ replication
 		
 	reliable if (Role == ROLE_Authority)
 		ClientInstallWelderUseInteraction;
+		
+	reliable if (Role == ROLE_Authority)
+		bDarkRampageActivate;
+		
+	reliable if (Role < ROLE_Authority)
+		ServerActivateDevilWithin;
+		
+	reliable if (Role == ROLE_Authority)
+		ClientStartDarkRampageOverlay,
+		ClientStopDarkRampageOverlay;
 }
 
 function SetPawnClass(string inClass, string inCharacter)
@@ -59,6 +78,16 @@ function SetPawnClass(string inClass, string inCharacter)
     PawnSetupRecord = class'xUtil'.static.FindPlayerRecord(inCharacter);
     PlayerReplicationInfo.SetCharacterName(inCharacter);
 }
+
+simulated event PostBeginPlay()
+{
+    // Set the custom PRI before the inherited Controller.PostBeginPlay()
+    // creates the PlayerReplicationInfo.
+    PlayerReplicationInfoClass = class'BW_Core_KF.BW_PlayerReplicationInfo';
+
+    Super.PostBeginPlay();
+}
+
 
 //=============================================================================
 // BUY MENU
@@ -458,6 +487,258 @@ function bool IsBWThirdPersonCameraActive()
 
 
 //=============================================================================
+// DARK STAR SOUL SYSTEM
+//=============================================================================
+
+function AddDarkStarSoul()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Role != ROLE_Authority)
+        return;
+
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI == None || BWPRI.DarkStarSoulCount >= 100)
+        return;
+
+    BWPRI.DarkStarSoulCount =
+        Min(BWPRI.DarkStarSoulCount + 1, 100);
+
+    BWPRI.NetUpdateTime = Level.TimeSeconds - 1;
+}
+
+function ServerActivateDevilWithin()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+    local Weapon_RSDarkStar_Main DarkStar;
+
+    if (Role != ROLE_Authority || bDarkRampageActivate || Pawn == None)
+        return;
+
+    // Devil Within requires the Dark Star to be equipped.
+    DarkStar = Weapon_RSDarkStar_Main(Pawn.Weapon);
+
+    if (DarkStar == None)
+        return;
+
+    // Check that the player has accumulated 100 Souls.
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI == None || BWPRI.DarkStarSoulCount < 100)
+        return;
+
+    // Activate Dark Rampage.
+    bDarkRampageActivate = true;
+	BW_PlayerReplicationInfo(PlayerReplicationInfo).bDarkRampageActivate = true;
+	BW_KFPawn(Pawn).SetDarkStarMovementBonus(true);
+	SpawnDarkRampageHorns();
+	ClientStartDarkRampageOverlay();
+	StartDarkRampageAura();
+
+    // Play the weapon-owned activation sound.
+    DarkStar.PlayDevilWithinActivateSound();
+
+    // Drain one Soul every 0.5 seconds.
+    SetTimer(0.5, true);
+
+    NetUpdateTime = Level.TimeSeconds - 1;
+}
+
+
+event Timer()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Role != ROLE_Authority || !bDarkRampageActivate)
+        return;
+
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI == None)
+    {
+        EndDevilWithin();
+        return;
+    }
+
+    // Cancel Devil Within if the Dark Star is put away or dropped.
+    if (Pawn == None
+        || Pawn.PendingWeapon != None
+        || Pawn.Weapon == None
+        || Pawn.Weapon.bDeleteMe
+        || Weapon_RSDarkStar_Main(Pawn.Weapon) == None)
+    {
+        EndDevilWithin();
+        return;
+    }
+
+    // Drain one Soul.
+    BWPRI.DarkStarSoulCount = Max(0, BWPRI.DarkStarSoulCount - 2);
+
+    BWPRI.NetUpdateTime = Level.TimeSeconds - 1;
+
+    if (BWPRI.DarkStarSoulCount <= 0)
+        EndDevilWithin();
+}
+
+
+function EndDevilWithin()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Role != ROLE_Authority || !bDarkRampageActivate)
+        return;
+
+    // Deactivate Devil Within.
+    bDarkRampageActivate = false;
+	BW_PlayerReplicationInfo(PlayerReplicationInfo).bDarkRampageActivate = false;
+    DestroyDarkRampageHorns();
+    ClientStopDarkRampageOverlay();
+	StopDarkRampageAura();
+	
+	if (Pawn != None)
+		BW_KFPawn(Pawn).SetDarkStarMovementBonus(false);
+
+    // Stop the countdown.
+    SetTimer(0.0, false);
+
+    // Empty the Soul counter.
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI != None)
+    {
+        BWPRI.DarkStarSoulCount = 0;
+        BWPRI.NetUpdateTime = Level.TimeSeconds - 1;
+    }
+
+    NetUpdateTime = Level.TimeSeconds - 1;
+}
+
+
+//=============================================================================
+// DARK RAMPAGE HORNS
+//=============================================================================
+
+function SpawnDarkRampageHorns()
+{
+    if (Role != ROLE_Authority || Pawn == None)
+        return;
+
+    if (DarkRampageHorns != None)
+        return;
+
+    DarkRampageHorns = Spawn(
+        class'BW_WD002_KF.Weapon_RSDarkStar_Horns',
+        Pawn,
+        ,
+        Pawn.Location,
+        Pawn.Rotation
+    );
+
+    if (DarkRampageHorns != None)
+    {
+        Pawn.AttachToBone(DarkRampageHorns, 'CHR_Head');
+    }
+}
+
+function DestroyDarkRampageHorns()
+{
+    if (Role != ROLE_Authority)
+        return;
+
+    if (DarkRampageHorns != None)
+    {
+        DarkRampageHorns.Destroy();
+        DarkRampageHorns = None;
+    }
+}
+
+
+//=============================================================================
+// DARK RAMPAGE SCREEN OVERLAY
+//=============================================================================
+
+simulated function ClientStartDarkRampageOverlay()
+{
+    local Weapon_RSDarkStar_Main DarkStar;
+
+	DarkStar = Weapon_RSDarkStar_Main(Pawn.Weapon);
+
+	if (Pawn != None)
+		BW_KFPawn(Pawn).SetDarkStarMovementBonus(true);
+
+	if (DarkStar != None)
+		DarkStar.StartDevilWithinWeaponGlow();
+		
+	if (MyHUD == None)
+        return;
+
+    if (DarkRampageRedOverlay == None)
+    {
+        DarkRampageRedOverlay = Spawn(
+            class'BW_WD002_KF.Weapon_RSDarkStar_RedOverlay',
+            self
+        );
+
+        if (DarkRampageRedOverlay == None)
+            return;
+
+        MyHUD.AddHudOverlay(DarkRampageRedOverlay);
+    }
+
+    DarkRampageRedOverlay.BeginFadeIn();
+}
+
+simulated function ClientStopDarkRampageOverlay()
+{
+    local Weapon_RSDarkStar_Main DarkStar;
+
+	if (Pawn != None)
+		BW_KFPawn(Pawn).SetDarkStarMovementBonus(false);
+
+	if (Pawn != None)
+	{
+		DarkStar = Weapon_RSDarkStar_Main(Pawn.Weapon);
+
+		if (DarkStar != None)
+			DarkStar.StopDevilWithinWeaponGlow();
+	}
+	
+	if (DarkRampageRedOverlay != None)
+    {
+        DarkRampageRedOverlay.BeginFadeOut();
+        DarkRampageRedOverlay = None;
+    }
+}
+
+function StartDarkRampageAura()
+{
+    if (Role != ROLE_Authority || Pawn == None)
+        return;
+
+    if (DarkRampageAura != None)
+        return;
+
+    DarkRampageAura = Spawn(
+        class'BW_WD002_KF.Weapon_RSDarkStar_ImmolatingAura',
+        Pawn
+    );
+}
+
+function StopDarkRampageAura()
+{
+    if (Role != ROLE_Authority)
+        return;
+
+    if (DarkRampageAura != None)
+    {
+        DarkRampageAura.Destroy();
+        DarkRampageAura = None;
+    }
+}
+
+
+//=============================================================================
 // AUTOMATIC WD200 DOOR SELECTION
 //=============================================================================
 
@@ -520,7 +801,9 @@ function ServerTrySelectWD200()
 
 defaultproperties
 {
-    ThirdPersonCameraMode=TPCM_FirstPerson
+    PlayerReplicationInfoClass=class'BW_Core_KF.BW_PlayerReplicationInfo'
+	
+	ThirdPersonCameraMode=TPCM_FirstPerson
 
     ThirdPersonDistance=180.000000
     ThirdPersonHeight=12.000000

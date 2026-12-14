@@ -89,24 +89,28 @@ function GiveBWWelder(Pawn Other)
 
 function PreBeginPlay()
 {
-	Super.PreBeginPlay();
+    Super.PreBeginPlay();
 
-	// Random item pickups
-	class'KFRandomItemSpawn'.default.PickupClasses[0] = class'BW_WD001_KF.Weapon_M806DualPistol_Pickup';
-	class'KFRandomItemSpawn'.default.PickupClasses[1] = class'BW_WD001_KF.Weapon_MRT6Shotgun_Pickup';
-	class'KFRandomItemSpawn'.default.PickupClasses[2] = class'BW_WD001_KF.Weapon_M50Rifle_Pickup';
-	class'KFRandomItemSpawn'.default.PickupClasses[3] = class'BW_WD001_KF.Weapon_Wilson41_Pickup';
+    // Ensure the custom controller is selected before player controllers spawn.
+    KFGameType(Level.Game).PlayerControllerClass = class'BW_KFPlayerController';
+	
+	// Force the custom controller to use the custom PRI.
+	class'BW_KFPlayerController'.default.PlayerReplicationInfoClass =
+		class'BW_Core_KF.BW_PlayerReplicationInfo';
+
+    // Random item pickups
+    class'KFRandomItemSpawn'.default.PickupClasses[0] = class'BW_WD001_KF.Weapon_M806DualPistol_Pickup';
+    class'KFRandomItemSpawn'.default.PickupClasses[1] = class'BW_WD001_KF.Weapon_MRT6Shotgun_Pickup';
+    class'KFRandomItemSpawn'.default.PickupClasses[2] = class'BW_WD001_KF.Weapon_M50Rifle_Pickup';
+    class'KFRandomItemSpawn'.default.PickupClasses[3] = class'BW_WD001_KF.Weapon_Wilson41_Pickup';
+    class'KFRandomItemSpawn'.default.PickupClasses[4] = class'BW_WD002_KF.Weapon_MarlinRifle_Pickup';
+    class'KFRandomItemSpawn'.default.PickupClasses[5] = class'BW_WD001_KF.Weapon_BOGPistol_Pickup';
+    class'KFRandomItemSpawn'.default.PickupClasses[6] = class'BW_WD002_KF.Weapon_59MachinePistol_Pickup';
 	class'KFRandomItemSpawn'.default.PickupClasses[7] = class'BW_Core_KF.BWArmorPickup';
 
-	// TODO: Replace remaining vanilla random weapon pickups when suitable BW alternatives become available.
-	// Index 4: Winchester (Weight 2) class'KFRandomItemSpawn'.default.PickupClasses[4] = class'BW_WD001_KF.Weapon_XK2Submachinegun_Pickup';
-	class'KFRandomItemSpawn'.default.PickupClasses[5] = class'BW_WD001_KF.Weapon_BOGPistol_Pickup';
-	class'KFRandomItemSpawn'.default.PickupClasses[6] = class'BW_WD002_KF.Weapon_59MachinePistol_Pickup';
-
-	// Player equipment
-	class'BW_KFPawn'.default.RequiredEquipment[3] = "BW_WD000_KF.Tool_ICIS25_Main";
-	class'BW_KFPawn'.default.RequiredEquipment[4] = "";
-
+    // Player equipment
+    class'BW_KFPawn'.default.RequiredEquipment[3] = "BW_WD000_KF.Tool_ICIS25_Main";
+    class'BW_KFPawn'.default.RequiredEquipment[4] = "";
 }
 
 function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
@@ -191,11 +195,15 @@ static function string GetDescriptionText(string SettingName)
 function PostBeginPlay()
 {
     Super.PostBeginPlay();
-	
-	if (Role == ROLE_Authority)
-		bServerDisableStandardTraderWeapons = bDisableStandardTraderWeapons;
 
-    KFGameType(Level.Game).PlayerControllerClass = class'BW_KFPlayerController';
+    if (Role == ROLE_Authority)
+    {
+        bServerDisableStandardTraderWeapons = bDisableStandardTraderWeapons;
+
+        Level.Game.AddGameModifier(
+            Spawn(class'DarkStar_SoulGameRules')
+        );
+    }
 
     SetTimer(0.25, true);
 
@@ -546,8 +554,9 @@ defaultproperties
 	BWTraderWeapons(19)=(PickupClass=Class'BW_WD002_KF.Weapon_MarlinDualRifle_Pickup',TraderList=2)
 	BWTraderWeapons(20)=(PickupClass=Class'BW_WD002_KF.Weapon_MarlinEliteRifle_Pickup',TraderList=2)
 	BWTraderWeapons(21)=(PickupClass=Class'BW_WD002_KF.Weapon_M290Shotgun_Pickup',TraderList=1)
+	BWTraderWeapons(22)=(PickupClass=Class'BW_WD002_KF.Weapon_RSDarkStar_Pickup',TraderList=5)
 	
 	
 	
-	BWTraderWeapons(22)=(PickupClass=Class'BW_WD005_KF.Weapon_AH250Pistol_Pickup',TraderList=2)
+	BWTraderWeapons(23)=(PickupClass=Class'BW_WD005_KF.Weapon_AH250Pistol_Pickup',TraderList=2)
 }

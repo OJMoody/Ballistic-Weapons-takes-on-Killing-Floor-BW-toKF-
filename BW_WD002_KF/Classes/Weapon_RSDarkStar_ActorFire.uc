@@ -185,6 +185,16 @@ simulated function BurnRadius(
             if (Instigator == None || Instigator.Controller == None)
                 Victims.SetDelayedDamageInstigatorController(InstigatorController);
 
+			if (GasControl != None &&
+				Pawn(Victims) != None &&
+				InstigatedBy != None)
+			{
+				GasControl.MarkDarkStarVictim(
+					Pawn(Victims),
+					InstigatedBy
+				);
+			}
+
             class'BallisticDamageType'.static.GenericHurt(
                 Victims,
                 DamageScale * DamageAmount,
@@ -295,7 +305,7 @@ simulated function PhysicsVolumeChange(PhysicsVolume NewVolume)
 
 defaultproperties
 {
-    DamageType=Class'BW_WD001_KF.Weapon_RX22AFlamer_DTImmolation'
+    DamageType=Class'BW_WD002_KF.Weapon_RSDarkStar_DTImmolation'
     Damage=3
     Fuel=4.000000
     MaxFuel=4.000000

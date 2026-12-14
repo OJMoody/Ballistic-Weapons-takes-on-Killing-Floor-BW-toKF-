@@ -113,23 +113,32 @@ function DoFireEffect()
     Dist = VSize(HitLocation - FireStart);
 
     //=============================================================
-    // INSTANT-HIT DAMAGE
-    //=============================================================
+	// INSTANT-HIT DAMAGE
+	//=============================================================
 
-    if (Other != None && !Other.bWorldGeometry)
-    {
-        HitPawn = KFPawn(Other);
+	if (Other != None && !Other.bWorldGeometry)
+	{
+		// Register Dark Star attribution before damage is applied.
+		if (Pawn(Other) != None)
+		{
+			FireControl = GetFireControl();
 
-        if (HitPawn != None)
-        {
-            if (!HitPawn.bDeleteMe)
-                HitPawn.ProcessLocationalDamage(DamageMax, Instigator, HitLocation, Momentum * Dir, DamageType, HitPoints);
-        }
-        else if (!Other.IsA('HitScanBlockingVolume') && !Other.IsA('ExtendedZCollision'))
-        {
-            Other.TakeDamage(DamageMax, Instigator, HitLocation, Momentum * Dir, DamageType);
-        }
-    }
+			if (FireControl != None)
+				FireControl.MarkDarkStarVictim(Pawn(Other), Instigator);
+		}
+
+		HitPawn = KFPawn(Other);
+
+		if (HitPawn != None)
+		{
+			if (!HitPawn.bDeleteMe)
+				HitPawn.ProcessLocationalDamage(DamageMax, Instigator, HitLocation, Momentum * Dir, DamageType, HitPoints);
+		}
+		else if (!Other.IsA('HitScanBlockingVolume') && !Other.IsA('ExtendedZCollision'))
+		{
+			Other.TakeDamage(DamageMax, Instigator, HitLocation, Momentum * Dir, DamageType);
+		}
+	}
 
     //=============================================================
     // FLAME EFFECTS
@@ -198,9 +207,10 @@ simulated function InitEffects()
 
 function FlashMuzzleFlash()
 {
-    // Intentionally empty.
-    // The Dark Star flash is controlled continuously by StartDarkStarFlash
-    // and StopDarkStarFlash, not by individual shot triggers.
+    if (FlashEmitter == None)
+        return;
+
+    FlashEmitter.SpawnParticle(1);
 }
 
 
@@ -281,11 +291,15 @@ simulated function bool AllowFire()
 
 function StartDarkStarFlash()
 {
+    local int i;
+
     if (FlashEmitter == None || bDarkStarFlashActive)
         return;
 
-    class'BallisticEmitter'.static.ResumeParticles(FlashEmitter);
-    FlashEmitter.Trigger(Weapon, Instigator);
+    for (i = 0; i < FlashEmitter.Emitters.Length; i++)
+    {
+        FlashEmitter.Emitters[i].SpawnParticle(1);
+    }
 
     bDarkStarFlashActive = true;
 }

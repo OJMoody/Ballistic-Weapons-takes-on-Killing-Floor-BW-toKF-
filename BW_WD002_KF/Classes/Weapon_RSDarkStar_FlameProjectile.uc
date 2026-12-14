@@ -131,7 +131,7 @@ defaultproperties
     Speed=3000.000000
 
     Damage=8.000000
-    MyDamageType=Class'BW_WD001_KF.Weapon_RX22AFlamer_DTBurned'
+    MyDamageType=Class'BW_WD002_KF.Weapon_RSDarkStar_DTBurned'
 
 	bHidden=True
     RemoteRole=ROLE_None

@@ -16,10 +16,23 @@ simulated exec function ToggleFlashlight()
 {
     local Inventory Inv;
     local BallisticWeapon BWWeap;
-	local int BestPriority;
+    local BW_KFPlayerController BWPC;
+    local int BestPriority;
 
     if (Controller == None || PendingWeapon != None)
         return;
+
+    // Dark Star: use the flashlight key to activate Devil Within.
+    if (Weapon != None
+        && Weapon.Class == class'BW_WD002_KF.Weapon_RSDarkStar_Main')
+    {
+        BWPC = BW_KFPlayerController(Controller);
+
+        if (BWPC != None)
+            BWPC.ServerActivateDevilWithin();
+
+        return;
+    }
 
     // If the current weapon has a laser, toggle it normally.
     BWWeap = BallisticWeapon(Weapon);
@@ -1058,6 +1071,53 @@ function bool ServerBuyAmmo(Class<Ammunition> AClass, bool bOnlyClip)
 
     // Preserve the normal KF1 purchase path for every other ammunition type.
     return Super.ServerBuyAmmo(AClass, bOnlyClip);
+}
+
+
+//=============================================================================
+// DARK STAR MOVEMENT BONUS
+//=============================================================================
+
+simulated function SetDarkStarMovementBonus(bool bEnable)
+{
+    local KFWeapon KFWeap;
+    local KFPlayerReplicationInfo KFPRI;
+
+    KFWeap = KFWeapon(Weapon);
+
+    if (KFWeap == None ||
+        Weapon_RSDarkStar_Main(Weapon) == None)
+        return;
+
+    // Enable or disable the standard KF1 melee movement bonus.
+    KFWeap.bSpeedMeUp = bEnable;
+
+    // Start with the normal KF1 melee bonus.
+    BaseMeleeIncrease = default.BaseMeleeIncrease;
+
+    KFPRI = KFPlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (KFPRI != None && KFPRI.ClientVeteranSkill != None)
+    {
+        BaseMeleeIncrease +=
+            KFPRI.ClientVeteranSkill.Static.GetMeleeMovementSpeedModifier(KFPRI);
+    }
+
+    if (bEnable)
+    {
+        // Additional 0.1 offsets the Dark Star's weight penalty,
+        // bringing its movement bonus to 20% of base GroundSpeed.
+        BaseMeleeIncrease += 0.1;
+
+        InventorySpeedModifier =
+            (default.GroundSpeed * BaseMeleeIncrease)
+            - (KFWeap.Weight * 2);
+    }
+    else
+    {
+        // Return to normal movement speed.
+        InventorySpeedModifier = 0;
+    }
 }
 
 

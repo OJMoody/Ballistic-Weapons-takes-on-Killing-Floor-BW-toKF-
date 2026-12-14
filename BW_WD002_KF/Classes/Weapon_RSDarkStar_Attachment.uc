@@ -2,12 +2,61 @@ class Weapon_RSDarkStar_Attachment extends BallisticAttachment;
 
 var Weapon_RSDarkStar_Spray Flame;
 var float SprayLastUpdateTime;
-
-//=============================================================================
-// FLAME HIT EFFECT
-//=============================================================================
-
 var Weapon_RSDarkStar_FireHit FlameHitFX;
+
+
+//=============================================================================
+// MUZZLE FLASH
+//=============================================================================
+
+simulated function DoFlashEmitter()
+{
+    local class<Emitter> FlashClass;
+    local Weapon_RSDarkStar_Main DarkWeapon;
+
+    if (FiringMode == 1)
+        FlashClass = class'Weapon_RSDarkStar_FlashEmitterFlame';
+    else
+    {
+        DarkWeapon = Weapon_RSDarkStar_Main(Instigator.Weapon);
+
+        if (DarkWeapon != None && DarkWeapon.CurrentWeaponMode == 1)
+            FlashClass = class'Weapon_RSDarkStar_FlashEmitterFast';
+        else
+            FlashClass = class'Weapon_RSDarkStar_FlashEmitterSlow';
+    }
+
+    if (mMuzFlash3rd != None && mMuzFlash3rd.Class != FlashClass)
+    {
+        mMuzFlash3rd.Destroy();
+        mMuzFlash3rd = None;
+    }
+
+    if (mMuzFlash3rd == None)
+    {
+        mMuzFlash3rd = Spawn(FlashClass);
+
+        if (mMuzFlash3rd == None)
+            return;
+
+        AttachToBone(mMuzFlash3rd, 'tip');
+
+        if (mMuzFlashScale != 1.0 && BallisticEmitter(mMuzFlash3rd) != None)
+            BallisticEmitter(mMuzFlash3rd).ScaleEmitter(mMuzFlash3rd, mMuzFlashScale);
+    }
+
+    mMuzFlash3rd.SpawnParticle(1);
+}
+
+
+//=============================================================================
+// THIRD-PERSON MUZZLE POSITION
+//=============================================================================
+
+simulated function vector GetTracerStart()
+{
+    return GetBoneCoords('tip').Origin;
+}
 
 
 //=============================================================================
@@ -114,7 +163,21 @@ simulated event ThirdPersonEffects()
     Super.ThirdPersonEffects();
 
     if (FlashCount > 0)
+    {
         InstantFireEffects(FiringMode);
+    }
+    else
+    {
+        // Stop and remove the third-person muzzle flash.
+        if (mMuzFlash3rd != None)
+        {
+            mMuzFlash3rd.Kill();
+            mMuzFlash3rd = None;
+        }
+
+        // Stop any remaining flame spray.
+        StopSpray();
+    }
 }
 
 
@@ -140,8 +203,8 @@ defaultproperties
     Mesh=SkeletalMesh'BWKF_RSDS_A.DarkStar_TP_Mesh'
     DrawScale=0.300000
 
-    mMuzFlashClass=Class'BW_WD002_KF.Weapon_RSDarkStar_FlashEmitter'
-    mMuzFlashScale=0.400000
+    mMuzFlashClass=Class'BW_WD002_KF.Weapon_RSDarkStar_FlashEmitterSlow'
+    mMuzFlashScale=0.300000
 
     mTracerClass=None
     mShellCaseEmitterClass=None

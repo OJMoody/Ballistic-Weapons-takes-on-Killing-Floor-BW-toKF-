@@ -525,6 +525,7 @@ defaultproperties
     MeleeHitVolume=1.000000
 
     MeleeHitEffectClass=class'BW_Core_KF.BallisticMeleeWeaponHitEffectsSharp'
+	DamageType=Class'BW_WD002_KF.Weapon_RSDarkStar_MeleeDamageType'
 
     ChainsawLoopSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Saw'
     ChainsawStopSound=Sound'BWKF_RSDS_SN.RSDS.Dark-SawClose'

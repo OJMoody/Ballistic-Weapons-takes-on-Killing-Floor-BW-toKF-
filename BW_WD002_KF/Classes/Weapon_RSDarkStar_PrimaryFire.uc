@@ -36,13 +36,21 @@ simulated function bool AllowFire()
 function float GetFireSpeed()
 {
     local float BaseFireSpeed;
+    local BW_PlayerReplicationInfo BWPRI;
 
     BaseFireSpeed = Super.GetFireSpeed();
 
-    if (ModeFireRate <= 0.0)
-        return BaseFireSpeed;
+    if (ModeFireRate > 0.0)
+        BaseFireSpeed *= Default.FireRate / ModeFireRate;
 
-    return BaseFireSpeed * Default.FireRate / ModeFireRate;
+    if (Instigator != None)
+        BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+    // 10% faster fire rate during Devil Within.
+    if (BWPRI != None && BWPRI.bDarkRampageActivate)
+        BaseFireSpeed *= 1.1;
+
+    return BaseFireSpeed;
 }
 
 function PlayFiring()
@@ -57,8 +65,70 @@ function PlayFiring()
 
 simulated event ModeDoFire()
 {
-    // Ensure the correct ammo cost is available when
-    // WeaponFire.ModeDoFire() consumes Load.
+    local BallisticWeapon BW;
+    local BW_PlayerReplicationInfo BWPRI;
+    local Weapon_RSDarkStar_Main DarkStar;
+    local bool bHasSouls;
+
+    BW = BallisticWeapon(Weapon);
+    DarkStar = Weapon_RSDarkStar_Main(Weapon);
+
+    if (BW == None)
+        return;
+
+    if (Instigator == None)
+        return;
+
+    if (Instigator.Controller == None)
+        return;
+
+    // Firebomb resource cost.
+    if (!bAltFire)
+    {
+        if (BW.CurrentWeaponMode == 2)
+        {
+            if (BW.Role == ROLE_Authority)
+            {
+                // Do not charge anything if the shot cannot fire.
+                if (!AllowFire())
+                    return;
+
+                BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+                bHasSouls = false;
+
+                if (BWPRI != None)
+                {
+                    if (BWPRI.DarkStarSoulCount >= 5)
+                        bHasSouls = true;
+                }
+
+                if (bHasSouls)
+                {
+                    // Spend 5 Souls.
+                    BWPRI.DarkStarSoulCount -= 5;
+                    BWPRI.NetUpdateTime = Level.TimeSeconds - 1;
+                }
+                else
+                {
+                    // Insufficient Souls: deal 10 damage instead.
+                    Instigator.TakeDamage(
+                        10,
+                        None,
+                        Instigator.Location,
+                        vect(0,0,0),
+                        class'Weapon_RSDarkStar_DTSelfDamage'
+                    );
+
+                    // Play the self-damage sound alongside the Firebomb sound.
+                    if (DarkStar != None)
+                        DarkStar.PlayDevilWithinActivateSound();
+                }
+            }
+        }
+    }
+
+    // Preserve the existing magazine ammunition cost.
     Load = AmmoPerFire;
 
     Super.ModeDoFire();
@@ -155,6 +225,48 @@ simulated function DestroyEffects()
 
     bFlashEmitterScaled = false;
 }
+
+
+//=============================================================================
+// DEVIL WITHIN RECOIL
+//=============================================================================
+
+function HandleRecoil(float Rec)
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Instigator != None)
+        BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+    if (BWPRI != None && BWPRI.bDarkRampageActivate)
+        Rec *= 0.8;
+
+    Super.HandleRecoil(Rec);
+}
+
+
+//=============================================================================
+// THIRD-PERSON PROJECTILE SPAWN
+//=============================================================================
+
+function Projectile SpawnProjectile(Vector Start, Rotator Dir)
+{
+    local BallisticWeapon BW;
+    local Weapon_RSDarkStar_Attachment DarkAttachment;
+
+    BW = BallisticWeapon(Weapon);
+
+    if (BW != None && BW.bBWThirdPersonCamera)
+    {
+        DarkAttachment = Weapon_RSDarkStar_Attachment(BW.ThirdPersonActor);
+
+        if (DarkAttachment != None)
+            Start = DarkAttachment.GetTracerStart();
+    }
+
+    return Super.SpawnProjectile(Start, Dir);
+}
+
 
 defaultproperties
 {

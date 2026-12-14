@@ -341,6 +341,8 @@ var() Texture HUDWeaponBatteryIcon;
 var bool bShowHUDWeaponBattery;
 var int HUDWeaponBatteryValue;
 
+var() Texture HUDDarkSoulIcon;
+
 
 //=============================================================================
 // BRASS

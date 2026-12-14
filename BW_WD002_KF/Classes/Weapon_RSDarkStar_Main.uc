@@ -17,13 +17,16 @@ var() float ChainsawPanAcceleration;
 var() float ChainsawPanDeceleration;
 var() float ChainsawPanMaxSpeed;
 
+var() BUtil.FullSound DevilWithinActivateSound;
+var Weapon_RSDarkStar_RampageGlow RampageGlow;
+
 replication
 {
     reliable if (Role == ROLE_Authority)
         FireControl;
 
     reliable if (Role < ROLE_Authority)
-        ServerRequestChainsawEnd;
+        ServerRequestChainsawEnd, ServerRequestDarkStarReload;
 }
 
 simulated function Notify_StaffOpen()
@@ -34,6 +37,39 @@ simulated function Notify_StaffOpen()
 simulated function Notify_StaffClose()
 {
     class'BUtil'.static.PlayFullSound(self, StaffCloseSound, true);
+}
+
+simulated function StartDevilWithinWeaponGlow()
+{
+    if (Level.NetMode == NM_DedicatedServer
+        || !Instigator.IsLocallyControlled()
+        || RampageGlow != None)
+        return;
+
+    RampageGlow = Spawn(
+        class'BW_WD002_KF.Weapon_RSDarkStar_RampageGlow',
+        self
+    );
+
+    if (RampageGlow == None)
+        return;
+
+    class'BallisticEmitter'.static.ScaleEmitter(
+        RampageGlow,
+        DrawScale
+    );
+
+    RampageGlow.SetDrawScale(DrawScale);
+    AttachToBone(RampageGlow, 'tip');
+}
+
+simulated function StopDevilWithinWeaponGlow()
+{
+    if (RampageGlow != None)
+    {
+        RampageGlow.Destroy();
+        RampageGlow = None;
+    }
 }
 
 simulated function BringUp(optional Weapon PrevWeapon)
@@ -49,6 +85,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
         bSightFXScaled = true;
     }
 }
+
 
 //=============================================================================
 // TICK
@@ -172,6 +209,12 @@ simulated function BeginChainsawEnd()
         PlayAnim(MF.ChainsawEndAnim, 1.0, 0.0);
 }
 
+function ServerRequestDarkStarReload()
+{
+    if (Role == ROLE_Authority && MagAmmoRemaining < 1)
+        ReloadMeNow();
+}
+
 function ServerRequestChainsawEnd()
 {
     if (Role == ROLE_Authority)
@@ -255,6 +298,17 @@ simulated function bool StartFire(int Mode)
     if (HandleChainsawInteraction())
         return false;
 
+    // Alt-fire with an empty magazine requests a normal reload.
+    if (Mode == 1 && MagAmmoRemaining < 1)
+    {
+        if (Role < ROLE_Authority)
+            ServerRequestDarkStarReload();
+        else
+            ReloadMeNow();
+
+        return false;
+    }
+
     return Super.StartFire(Mode);
 }
 
@@ -309,11 +363,7 @@ simulated function PostNetBeginPlay()
     // Initialise the chainsaw texture panner.
     if (ChainsawPanner == None)
     {
-        ChainsawPanner = Weapon_RSDarkStar_ChainsawPanner(
-            Level.ObjectPool.AllocateObject(
-                class'Weapon_RSDarkStar_ChainsawPanner'
-            )
-        );
+        ChainsawPanner = Weapon_RSDarkStar_ChainsawPanner(Level.ObjectPool.AllocateObject(class'Weapon_RSDarkStar_ChainsawPanner'));
 
         if (ChainsawPanner != None)
         {
@@ -341,6 +391,11 @@ simulated function PostNetBeginPlay()
 function Weapon_RSDarkStar_FlameControl GetFireControl()
 {
     return FireControl;
+}
+
+simulated function PlayDevilWithinActivateSound()
+{
+    class'BUtil'.static.PlayFullSound(self, DevilWithinActivateSound, true);
 }
 
 //=============================================================================
@@ -411,9 +466,43 @@ simulated function bool PutDown()
     if (!Super.PutDown())
         return false;
 
+    StopDevilWithinWeaponGlow();
+
     AmbientSound = None;
 
     return true;
+}
+
+function DropFrom(vector StartLocation)
+{
+    StopDevilWithinWeaponGlow();
+
+    Super.DropFrom(StartLocation);
+}
+
+simulated event Destroyed()
+{
+    StopDevilWithinWeaponGlow();
+
+    Super.Destroyed();
+}
+
+simulated function ClientReload()
+{
+    local float SavedReloadAnimRate;
+    local BW_PlayerReplicationInfo BWPRI;
+
+    SavedReloadAnimRate = ReloadAnimRate;
+
+    if (Instigator != None)
+        BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+    if (BWPRI != None && BWPRI.bDarkRampageActivate)
+        ReloadAnimRate *= 1.25;
+
+    Super.ClientReload();
+
+    ReloadAnimRate = SavedReloadAnimRate;
 }
 
 //=============================================================================
@@ -475,7 +564,9 @@ simulated event RenderOverlays(Canvas C)
 
 defaultproperties
 {
-    ChainsawPanAcceleration=20.0
+    DevilWithinActivateSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-ImmolateIgnite',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	
+	ChainsawPanAcceleration=20.0
 	ChainsawPanDeceleration=10.0
 	ChainsawPanMaxSpeed=40.0
 
@@ -530,10 +621,12 @@ defaultproperties
     DrawScale=0.3
     SightFXClass=Class'BW_WD002_KF.Weapon_RSDarkStar_CoverGlow'
     SightFXBone="Crystal"
+	AmmoIcon=Texture'BWKF_RSDS_T.Icons.Hud_DarkCrystal'
+	HUDDarkSoulIcon=Texture'BWKF_RSDS_T.Icons.Hud_DarkSoul'
 
     bIsTier2Weapon=True
 	
-     Skins(2)=Shader'BWKF_RSDS_T.DarkStar.DarkStar-Shiny'
-     Skins(3)=Shader'BWKF_RSDS_T.DarkStar.DarkStarDiamond_SD'
-     Skins(4)=Texture'BWKF_Core_T.DarkStar.DarkStarChain'
+    Skins(2)=Shader'BWKF_RSDS_T.DarkStar.DarkStar-Shiny'
+    Skins(3)=Shader'BWKF_RSDS_T.DarkStar.DarkStarDiamond_SD'
+    Skins(4)=Texture'BWKF_Core_T.DarkStar.DarkStarChain'
 }

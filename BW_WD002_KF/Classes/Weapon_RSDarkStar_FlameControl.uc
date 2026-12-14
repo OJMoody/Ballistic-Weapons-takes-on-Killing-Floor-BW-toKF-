@@ -170,6 +170,43 @@ simulated function FireShot(
 
 
 //=============================================================================
+// DARK STAR KILL ATTRIBUTION
+//=============================================================================
+
+function MarkDarkStarVictim(Pawn Victim, Pawn InstigatedBy)
+{
+    local int i;
+    local Weapon_RSDarkStar_SoulMarker Marker;
+
+    if (KFMonster(Victim) == None || InstigatedBy == None)
+        return;
+
+    // Reuse an existing marker if this Zed is already marked.
+    for (i = 0; i < Victim.Attached.Length; i++)
+    {
+        Marker = Weapon_RSDarkStar_SoulMarker(Victim.Attached[i]);
+
+        if (Marker != None)
+        {
+            Marker.SetAttribution(InstigatedBy);
+            return;
+        }
+    }
+
+    // Otherwise attach a new marker.
+    Marker = Spawn(
+        class'Weapon_RSDarkStar_SoulMarker',
+        Victim,
+        ,
+        Victim.Location
+    );
+
+    if (Marker != None)
+        Marker.Initialize(Victim, InstigatedBy);
+}
+
+
+//=============================================================================
 // SINGE TRACKING
 //=============================================================================
 
@@ -180,6 +217,8 @@ function FireSinge(Pawn P, Pawn InstigatedBy)
 
     if (P == None)
         return;
+		
+	MarkDarkStarVictim(P, InstigatedBy);
 
     if (HasBurner(P, Patch))
     {
@@ -218,7 +257,7 @@ simulated function DoFlameHit(FlameHit Hit)
     local int i;
     local BW_FuelPatch Other;
 
-    BurnRadius(4, 256, class'BW_WD001_KF.Weapon_RX22AFlamer_DTBurned', 0, Hit.HitLoc, Hit.Instigator);
+    BurnRadius(4, 256, class'BW_WD002_KF.Weapon_RSDarkStar_DTBurned', 0, Hit.HitLoc, Hit.Instigator);
 
     if (NearFire(Hit.HitLoc, Other))
     {
@@ -300,11 +339,17 @@ function SpraySoak(Actor Other, Pawn InstigatedBy, optional float FuelAmount)
         FuelAmount = 1;
 
     if (HasBurner(Other, Patch))
-        Patch.AddFuel(FuelAmount);
-    else if (Pawn(Other) != None &&
-        (KFHumanPawn(Other) == None ||
-        Level.Game.ReduceDamage(10, KFHumanPawn(Other), InstigatedBy, Other.Location, Dummy, class'BW_WD001_KF.Weapon_RX22AFlamer_DTBurned') > 0))
-        MakeNewBurner(Other, 5, InstigatedBy);
+	{
+		MarkDarkStarVictim(Pawn(Other), InstigatedBy);
+		Patch.AddFuel(FuelAmount);
+	}
+	else if (Pawn(Other) != None &&
+		(KFHumanPawn(Other) == None ||
+		Level.Game.ReduceDamage(10, KFHumanPawn(Other), InstigatedBy, Other.Location, Dummy, class'Weapon_RSDarkStar_DTBurned') > 0))
+	{
+		MarkDarkStarVictim(Pawn(Other), InstigatedBy);
+		MakeNewBurner(Other, 5, InstigatedBy);
+	}
 }
 
 
@@ -392,14 +437,7 @@ event Tick(float DT)
 // RADIUS DAMAGE
 //=============================================================================
 
-simulated function BurnRadius(
-    float DamageAmount,
-    float DamageRadius,
-    class<DamageType> DamageType,
-    float Momentum,
-    vector HitLocation,
-    Pawn InstigatedBy,
-    optional Actor Victim)
+simulated function BurnRadius(float DamageAmount, float DamageRadius, class<DamageType> DamageType, float Momentum, vector HitLocation, Pawn InstigatedBy, optional Actor Victim)
 {
     local Actor Victims;
     local float DamageScale, Dist;
@@ -437,14 +475,10 @@ simulated function BurnRadius(
             if (Pawn(Victims) != None && FRand() - 0.4 < DamageScale)
                 FireSinge(Pawn(Victims), InstigatedBy);
 
-            class'BallisticDamageType'.static.GenericHurt(
-                Victims,
-                DamageScale * DamageAmount,
-                InstigatedBy,
-                Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * Dir,
-                DamageScale * Momentum * Dir,
-                DamageType
-            );
+			if (Pawn(Victims) != None)
+				MarkDarkStarVictim(Pawn(Victims), InstigatedBy);
+
+            class'BallisticDamageType'.static.GenericHurt(Victims, DamageScale * DamageAmount, InstigatedBy, Victims.Location - 0.5 * (Victims.CollisionHeight + Victims.CollisionRadius) * Dir, DamageScale * Momentum * Dir, DamageType);
         }
     }
 
