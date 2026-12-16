@@ -428,8 +428,8 @@ simulated function int GetTraderItemCost(class<Pickup> PickupClass)
 defaultproperties
 {
 	GroupName="KF-BW"
-	FriendlyName="[BWMod] Ballistic Weapons"
-	Description="Ballistic Weapons standard mutator. Replaces the starting 9mm pistol with the M806 Pistol."
+	FriendlyName="[BWMod] Ballistic Weapons - Standard Edition"
+	Description="Ballistic Weapons Standard Edition Mutator. This pack comes with a Selection of Ballistic Weapons that can be originally be found as part of the Official Ballistic Weapons V25 for UT2004 (With a few Extras) adapted to fit the Killing Floor Asthetic. This Mutator contains 56 Weapons, 5 Grenades/Utility and a Custom Stimpack and Welder themed to Ballistic Weapons. This pack Brings Weapon Drop 1 through 4 into one full mutator"
 	bAddToServerPackages=True
 	bAlwaysRelevant=True
 	RemoteRole=ROLE_SimulatedProxy
@@ -555,8 +555,5 @@ defaultproperties
 	BWTraderWeapons(20)=(PickupClass=Class'BW_WD002_KF.Weapon_MarlinEliteRifle_Pickup',TraderList=2)
 	BWTraderWeapons(21)=(PickupClass=Class'BW_WD002_KF.Weapon_M290Shotgun_Pickup',TraderList=1)
 	BWTraderWeapons(22)=(PickupClass=Class'BW_WD002_KF.Weapon_RSDarkStar_Pickup',TraderList=5)
-	
-	
 	BWTraderWeapons(23)=(PickupClass=Class'BW_WD003_KF.Weapon_M353Machinegun_Pickup',TraderList=3)
-	BWTraderWeapons(24)=(PickupClass=Class'BW_WD005_KF.Weapon_AH250Pistol_Pickup',TraderList=2)
 }

@@ -359,63 +359,72 @@ simulated function SpawnFirstPersonTracer(vector HitLocation)
 
 function DoTrace(Vector Start, Rotator Dir)
 {
-    local Vector X, Y, Z, End, HitLocation, HitNormal, ArcEnd;
-    local Actor Other;
-    local KFWeaponAttachment WeapAttach;
-    local array<int> HitPoints;
-    local KFPawn HitPawn;
+	local Vector X, Y, Z, End, HitLocation, HitNormal, ArcEnd;
+	local Actor Other;
+	local KFWeaponAttachment WeapAttach;
+	local array<int> HitPoints;
+	local KFPawn HitPawn;
 
-    MaxRange();
+	MaxRange();
 
-    Weapon.GetViewAxes(X, Y, Z);
+	Weapon.GetViewAxes(X, Y, Z);
 
-    if (Weapon.WeaponCentered())
-        ArcEnd = (Instigator.Location + Weapon.EffectOffset.X * X + 1.5 * Weapon.EffectOffset.Z * Z);
-    else
-        ArcEnd = (Instigator.Location + Instigator.CalcDrawOffset(Weapon) + Weapon.EffectOffset.X * X + Weapon.Hand * Weapon.EffectOffset.Y * Y + Weapon.EffectOffset.Z * Z);
+	if (Weapon.WeaponCentered())
+		ArcEnd = (Instigator.Location + Weapon.EffectOffset.X * X + 1.5 * Weapon.EffectOffset.Z * Z);
+	else
+		ArcEnd = (Instigator.Location + Instigator.CalcDrawOffset(Weapon) + Weapon.EffectOffset.X * X + Weapon.Hand * Weapon.EffectOffset.Y * Y + Weapon.EffectOffset.Z * Z);
 
-    X = Vector(Dir);
-    End = Start + TraceRange * X;
-    Other = Instigator.HitPointTrace(HitLocation, HitNormal, End, HitPoints, Start,, 1);
+	X = Vector(Dir);
+	End = Start + TraceRange * X;
+	Other = Instigator.HitPointTrace(HitLocation, HitNormal, End, HitPoints, Start,, 1);
 
-    WeapAttach = KFWeaponAttachment(Weapon.ThirdPersonActor);
+	if (Other != None && Other != Instigator && Other.Base != Instigator)
+	{
+		WeapAttach = KFWeaponAttachment(Weapon.ThirdPersonActor);
 
-    if (Other != None && Other != Instigator && Other.Base != Instigator)
-    {
-        if (!Other.bWorldGeometry)
-        {
-            HitPawn = KFPawn(Other);
+		if (!Other.bWorldGeometry)
+		{
+			if (!Other.IsA('Pawn') && !Other.IsA('HitScanBlockingVolume') && !Other.IsA('ExtendedZCollision'))
+			{
+				if (WeapAttach != None)
+				{
+					if (BallisticAttachment(WeapAttach) != None)
+						BallisticAttachment(WeapAttach).BallisticHitEffectClass = HitEffectClass;
 
-            if (HitPawn != None)
-            {
-                if (!HitPawn.bDeleteMe)
-                    HitPawn.ProcessLocationalDamage(DamageMax, Instigator, HitLocation, Momentum * X, DamageType, HitPoints);
-            }
-            else if (!Other.IsA('HitScanBlockingVolume') && !Other.IsA('ExtendedZCollision'))
-            {
-                Other.TakeDamage(DamageMax, Instigator, HitLocation, Momentum * X, DamageType);
-            }
-        }
-        else
-        {
-            HitLocation = HitLocation + 2.0 * HitNormal;
-        }
-    }
-    else
-    {
-        Other = None;
-        HitLocation = End;
-        HitNormal = Normal(Start - End);
-    }
+					WeapAttach.UpdateHit(Other, HitLocation, HitNormal);
+				}
+			}
 
-    // Update the attachment once for every shot, including misses.
-    if (WeapAttach != None)
-    {
-        if (BallisticAttachment(WeapAttach) != None)
-            BallisticAttachment(WeapAttach).BallisticHitEffectClass = HitEffectClass;
+			HitPawn = KFPawn(Other);
 
-        WeapAttach.UpdateHit(Other, HitLocation, HitNormal);
-    }
+			if (HitPawn != None)
+			{
+				if (!HitPawn.bDeleteMe)
+					HitPawn.ProcessLocationalDamage(DamageMax, Instigator, HitLocation, Momentum * X, DamageType, HitPoints);
+			}
+			else
+			{
+				Other.TakeDamage(DamageMax, Instigator, HitLocation, Momentum * X, DamageType);
+			}
+		}
+		else
+		{
+			HitLocation = HitLocation + 2.0 * HitNormal;
+
+			if (WeapAttach != None)
+			{
+				if (BallisticAttachment(WeapAttach) != None)
+					BallisticAttachment(WeapAttach).BallisticHitEffectClass = HitEffectClass;
+
+				WeapAttach.UpdateHit(Other, HitLocation, HitNormal);
+			}
+		}
+	}
+	else
+	{
+		HitLocation = End;
+		HitNormal = Normal(Start - End);
+	}
 }
 
 simulated event ModeDoFire()

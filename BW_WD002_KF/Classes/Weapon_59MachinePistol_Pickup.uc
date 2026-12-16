@@ -2,7 +2,7 @@ class Weapon_59MachinePistol_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	Weight=0.000000
+	Weight=5.000000
 	cost=400
 	AmmoCost=20
 	BuyClipSize=8

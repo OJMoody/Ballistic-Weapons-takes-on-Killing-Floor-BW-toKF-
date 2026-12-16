@@ -878,6 +878,8 @@ simulated function DrawDarkStarSoulHUD(Canvas C)
 {
     local BallisticWeapon BW;
     local BW_PlayerReplicationInfo BWPRI;
+    local Material OldFlashlightIcon;
+    local int OldFlashlightValue;
 
     if (PawnOwner == None || PlayerOwner == None || PawnOwner.Weapon == None)
         return;
@@ -888,12 +890,21 @@ simulated function DrawDarkStarSoulHUD(Canvas C)
     if (BW == None || BW.HUDDarkSoulIcon == None || BWPRI == None)
         return;
 
+    // Save the shared flashlight HUD widget.
+    OldFlashlightIcon = FlashlightIcon.WidgetTexture;
+    OldFlashlightValue = FlashlightDigits.Value;
+
+    // Temporarily use it for the Dark Star Soul display.
     FlashlightIcon.WidgetTexture = BW.HUDDarkSoulIcon;
     FlashlightDigits.Value = BWPRI.DarkStarSoulCount;
 
     DrawSpriteWidget(C, FlashlightBG);
     DrawSpriteWidget(C, FlashlightIcon);
     DrawNumericWidget(C, FlashlightDigits, DigitsSmall);
+
+    // Restore the normal flashlight/laser HUD.
+    FlashlightIcon.WidgetTexture = OldFlashlightIcon;
+    FlashlightDigits.Value = OldFlashlightValue;
 }
 
 

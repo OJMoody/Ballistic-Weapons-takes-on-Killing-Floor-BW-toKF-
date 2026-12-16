@@ -173,7 +173,6 @@ function bool IsDarkStarAuraDamageType(class<DamageType> DT)
 function ScoreKill(Controller Killer, Controller Killed)
 {
     local BW_KFPlayerController BWPC;
-    local Controller SoulKiller;
     local KFMonster KilledMonster;
     local DarkStar_Soul NewSoul;
     local bool bAuraKill;
@@ -190,26 +189,19 @@ function ScoreKill(Controller Killer, Controller Killed)
     );
 
     // Preserve the existing kill-counter behaviour.
-    if (!bAuraKill)
-    {
-        SoulKiller = Killer;
+    if (!bAuraKill &&
+		bPendingDarkStarSoul &&
+		PendingSoulVictim != None &&
+		Killed != None &&
+		PendingSoulVictim == Killed.Pawn &&
+		PendingSoulKiller != None &&
+		PendingSoulKiller.bIsPlayer)
+	{
+		BWPC = BW_KFPlayerController(PendingSoulKiller);
 
-        if ((SoulKiller == None || !SoulKiller.bIsPlayer) &&
-            KilledMonster != None &&
-            KilledMonster.LastDamagedBy != None)
-        {
-            SoulKiller = KilledMonster.LastDamagedBy.Controller;
-        }
-
-        if (SoulKiller != None && SoulKiller.bIsPlayer &&
-            KilledMonster != None)
-        {
-            BWPC = BW_KFPlayerController(SoulKiller);
-
-            if (BWPC != None)
-                BWPC.AddDarkStarSoul();
-        }
-    }
+		if (BWPC != None)
+			BWPC.AddDarkStarSoul();
+	}
 
     // Spawn a physical soul only for a confirmed non-aura Dark Star kill.
     if (!bAuraKill &&

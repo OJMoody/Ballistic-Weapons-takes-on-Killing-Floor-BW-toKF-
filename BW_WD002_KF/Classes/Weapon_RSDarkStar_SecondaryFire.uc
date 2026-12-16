@@ -6,7 +6,7 @@ class Weapon_RSDarkStar_SecondaryFire extends BallisticInstantFire;
 
 var bool bIgnited;
 var() Sound FireSoundLoop;
-var bool bDarkStarFlashEmitterAdjusted;
+var Emitter DarkStarAdjustedFlashEmitter;
 var bool bDarkStarFlashActive;
 
 
@@ -193,14 +193,15 @@ simulated function InitEffects()
         class'BallisticEmitter'.static.StopParticles(FlashEmitter);
         bDarkStarFlashActive = false;
 
-        if (!bDarkStarFlashEmitterAdjusted)
+        // Adjust each newly created emitter only once.
+        if (FlashEmitter != DarkStarAdjustedFlashEmitter)
         {
             FlashEmitter.SetRotation(FlashEmitter.Rotation + rot(0, 32768, 0));
 
             if (BallisticEmitter(FlashEmitter) != None)
                 BallisticEmitter(FlashEmitter).ScaleEmitter(FlashEmitter, 0.3);
 
-            bDarkStarFlashEmitterAdjusted = true;
+            DarkStarAdjustedFlashEmitter = FlashEmitter;
         }
     }
 }
@@ -339,6 +340,9 @@ simulated function StopFiring()
 simulated function DestroyEffects()
 {
     Super.DestroyEffects();
+
+    DarkStarAdjustedFlashEmitter = None;
+    bDarkStarFlashActive = false;
 }
 
 
