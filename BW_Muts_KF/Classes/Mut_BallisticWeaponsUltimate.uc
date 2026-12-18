@@ -1,6 +1,14 @@
 class Mut_BallisticWeaponsUltimate extends Mut_BallisticWeaponsExtended
     config(BW_Core_KF);
 
+function bool IsGrenadeClassAllowed(class<BallisticHandGrenade> GrenadeClass)
+{
+    if (GrenadeClass == class'BW_WD000_KF.Utility_NRXGrenade_Main')
+        return true;
+
+    return Super.IsGrenadeClassAllowed(GrenadeClass);
+}
+
 defaultproperties
 {
 	GroupName="KF-BW"

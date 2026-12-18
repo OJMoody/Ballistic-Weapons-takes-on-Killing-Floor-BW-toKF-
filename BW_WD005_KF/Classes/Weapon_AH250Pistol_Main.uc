@@ -313,28 +313,108 @@ simulated function DrawLaserSight(Canvas Canvas)
     local Vector HitNormal;
     local Vector Scale3D;
     local Vector Loc;
+    local Vector LaserDirection;
+    local Vector ScopeDrawOffset;
+    local Vector SightWorldOffset;
+    local Vector LaserDrawOffset;
+    local Vector CameraLocation;
+    local Vector SavedWeaponLocation;
+    local Vector ScopedWeaponLocation;
+    local Vector ZoomedOffset;
 
     local Coords LaserCoords;
     local Actor Other;
 
-    if (ClientState == WS_Hidden || !bLaserOn || Instigator == None || Instigator.Controller == None || Laser == None)
+    local PlayerController PC;
+    local Rotator CameraRotation;
+    local Rotator LaserDrawRotation;
+    local Rotator SavedWeaponRotation;
+
+    local bool bModelScopeADS;
+
+    if (ClientState == WS_Hidden || !bLaserOn || Instigator == None ||
+        Instigator.Controller == None || Laser == None)
         return;
 
+    PC = PlayerController(Instigator.Controller);
+
     //=========================================================================
-    // LASER BONE
+    // DETERMINE RENDERING MODE
+    //=========================================================================
+
+    bModelScopeADS =
+        bScoped &&
+        bAimingRifle &&
+        (KFScopeDetail == KF_ModelScope || KFScopeDetail == KF_ModelScopeHigh) &&
+        ScopeScriptedTexture != None &&
+        ScopeScriptedShader != None &&
+        !bBWThirdPersonCamera &&
+        PC != None;
+
+    //=========================================================================
+    // GET HIP-FIRE LASER POSITION
     //=========================================================================
 
     LaserCoords = GetBoneCoords('LAM');
 
     Loc = LaserCoords.Origin;
+    LaserDirection = LaserCoords.XAxis;
 
-    Start = Loc;
+    //=========================================================================
+    // RECONSTRUCT SCOPED WEAPON TRANSFORM
+    //=========================================================================
+
+    if (bModelScopeADS)
+    {
+        ZoomedOffset = Instigator.CalcZoomedDrawOffset(self);
+
+        if (KFScopeDetail == KF_ModelScopeHigh)
+            ScopeDrawOffset = ZoomedOffset + ScopeViewOffsetHigh;
+        else
+            ScopeDrawOffset = ZoomedOffset + ScopeViewOffset;
+
+        SightWorldOffset =
+            (SightOffset * SightOffsetAlpha) >> Instigator.GetViewRotation();
+
+        ScopeDrawOffset += SightWorldOffset;
+
+        CameraRotation = PC.Rotation;
+
+        Canvas.GetCameraLocation(CameraLocation, CameraRotation);
+
+        // Save normal weapon transform.
+        SavedWeaponLocation = Location;
+        SavedWeaponRotation = Rotation;
+
+        // Reconstruct scoped weapon transform.
+        ScopedWeaponLocation =
+            CameraLocation + (ScopeDrawOffset >> PC.Rotation);
+
+        SetLocation(ScopedWeaponLocation);
+        SetRotation(PC.Rotation + WeaponInertiaRotation);
+
+        // Obtain LAM under reconstructed scoped transform.
+        LaserCoords = GetBoneCoords('LAM');
+
+        Loc = LaserCoords.Origin;
+        LaserDirection = LaserCoords.XAxis;
+
+        // Convert LAM into DrawBoundActor offset space.
+        LaserDrawOffset =
+            ScopeDrawOffset -
+            ((LaserCoords.Origin - Location) << Rotation);
+
+        // Restore normal weapon transform.
+        SetLocation(SavedWeaponLocation);
+        SetRotation(SavedWeaponRotation);
+    }
 
     //=========================================================================
     // LASER AIM
     //=========================================================================
 
-    End = Start + Normal(LaserCoords.XAxis) * 5000;
+    Start = Loc;
+    End = Start + Normal(LaserDirection) * 5000;
 
     //=========================================================================
     // TRACE
@@ -371,10 +451,8 @@ simulated function DrawLaserSight(Canvas Canvas)
     }
 
     //=========================================================================
-    // LASER BEAM
+    // LASER BEAM FOV CONVERSION
     //=========================================================================
-
-    Laser.SetLocation(Loc);
 
     HitLocation = ConvertFOVs(
         HitLocation,
@@ -383,22 +461,55 @@ simulated function DrawLaserSight(Canvas Canvas)
         400
     );
 
-    Laser.SetRotation(
-        Rotator(HitLocation - Loc)
-    );
-
     Scale3D.X = VSize(HitLocation - Loc) / 128;
-    Scale3D.Y = 1.000000;
-    Scale3D.Z = 1.000000;
+    Scale3D.Y = 1.0;
+    Scale3D.Z = 1.0;
 
     Laser.SetDrawScale3D(Scale3D);
 
-    Canvas.DrawActor(
-        Laser,
-        false,
-        false,
-        DisplayFOV
-    );
+    //=========================================================================
+    // HIP-FIRE RENDERING
+    //=========================================================================
+
+    if (!bModelScopeADS)
+    {
+        Laser.SetLocation(Loc);
+        Laser.SetRotation(Rotator(HitLocation - Loc));
+
+        Laser.bHidden = false;
+
+        Canvas.DrawActor(
+            Laser,
+            false,
+            false,
+            DisplayFOV
+        );
+
+        Laser.bHidden = true;
+    }
+
+    //=========================================================================
+    // MODEL-SCOPE ADS RENDERING
+    //=========================================================================
+
+    else
+    {
+        LaserDrawRotation = Rotator(HitLocation - Loc) - PC.Rotation;
+
+        Laser.bHidden = false;
+
+        Canvas.DrawBoundActor(
+            Laser,
+            false,
+            false,
+            DisplayFOV,
+            PC.Rotation,
+            LaserDrawRotation,
+            LaserDrawOffset
+        );
+
+        Laser.bHidden = true;
+    }
 }
 
 
@@ -408,6 +519,9 @@ simulated function DrawLaserSight(Canvas Canvas)
 
 simulated event RenderOverlays(Canvas Canvas)
 {
+    if (Laser != None)
+        Laser.bHidden = true;
+
     Super.RenderOverlays(Canvas);
 
     if (!IsInState('Lowered') && !bBWThirdPersonCamera)
@@ -474,7 +588,7 @@ defaultproperties
     SellValue=100
 	bPlusOne=True
 
-    PlayerIronSightFOV=65
+    PlayerIronSightFOV=35
     ZoomTime=0.25
     FastZoomOutTime=0.2
     bHasAimingMode=True

@@ -6,6 +6,7 @@ var array< class<BallisticHandGrenade> > GrenadeClasses;
 var int PendingGrenadeIndex;
 var bool bGrenadeSelectionConfirmed;
 var int GrenadeSelectionConfirmedWave;
+var array< class<BallisticHandGrenade> > AllGrenadeClasses;
 
 function ShowPanel(bool bShow)
 {
@@ -105,6 +106,74 @@ function DoBuy()
         LastBuyable = None;
 
         UpdateBuySellButtons();
+    }
+}
+
+function RebuildGrenadeClasses()
+{
+    local int i;
+    local Mut_BallisticWeapons BWMutator;
+
+    GrenadeClasses.Remove(0, GrenadeClasses.Length);
+
+    foreach PlayerOwner().DynamicActors(class'Mut_BallisticWeapons', BWMutator)
+        break;
+
+    if (BWMutator == None)
+        return;
+
+    for (i = 0; i < AllGrenadeClasses.Length; i++)
+    {
+        if (AllGrenadeClasses[i] == None)
+            continue;
+
+        if (BWMutator.IsGrenadeClassAllowed(AllGrenadeClasses[i]))
+        {
+            GrenadeClasses[GrenadeClasses.Length] = AllGrenadeClasses[i];
+        }
+    }
+
+    if (PendingGrenadeClass != None)
+    {
+        PendingGrenadeIndex = FindGrenadeIndex(PendingGrenadeClass);
+
+        if (PendingGrenadeIndex < 0 && GrenadeClasses.Length > 0)
+        {
+            PendingGrenadeIndex = 0;
+            PendingGrenadeClass = GrenadeClasses[0];
+        }
+    }
+    else if (GrenadeClasses.Length > 0)
+    {
+        PendingGrenadeIndex = 0;
+        PendingGrenadeClass = GrenadeClasses[0];
+    }
+}
+
+function FilterGrenadeClasses(Mut_BallisticWeapons BWMutator)
+{
+    local int i;
+
+    if (BWMutator == None)
+        return;
+
+    // Remove grenades that are unavailable in this edition.
+    for (i = GrenadeClasses.Length - 1; i >= 0; i--)
+    {
+        if (!BWMutator.IsGrenadeClassAllowed(GrenadeClasses[i]))
+            GrenadeClasses.Remove(i, 1);
+    }
+
+    // Make sure the pending selection is still valid.
+    if (PendingGrenadeClass != None)
+    {
+        PendingGrenadeIndex = FindGrenadeIndex(PendingGrenadeClass);
+
+        if (PendingGrenadeIndex < 0)
+        {
+            PendingGrenadeClass = GetCurrentGrenadeClass();
+            PendingGrenadeIndex = FindGrenadeIndex(PendingGrenadeClass);
+        }
     }
 }
 
@@ -276,6 +345,8 @@ event Opened(GUIComponent Sender)
             BWMutator.SetupBWTrader(KFLRules);
     }
 
+    RebuildGrenadeClasses();
+
     Super.Opened(Sender);
 }
 
@@ -425,9 +496,9 @@ defaultproperties
     End Object
     InvSelect=InventoryBox
 	
-	GrenadeClasses(0)=Class'BW_WD000_KF.Utility_NRP57Grenade_Main'
-    GrenadeClasses(1)=Class'BW_WD000_KF.Utility_FP7Grenade_Main'
-    GrenadeClasses(2)=Class'BW_WD000_KF.Utility_G28Aerosol_Main'
-    GrenadeClasses(3)=Class'BW_WD000_KF.Utility_NRXGrenade_Main'
-    GrenadeClasses(4)=Class'BW_WD000_KF.Utility_T10Grenade_Main'
+	AllGrenadeClasses(0)=Class'BW_WD000_KF.Utility_NRP57Grenade_Main'
+	AllGrenadeClasses(1)=Class'BW_WD000_KF.Utility_FP7Grenade_Main'
+	AllGrenadeClasses(2)=Class'BW_WD000_KF.Utility_G28Aerosol_Main'
+	AllGrenadeClasses(3)=Class'BW_WD000_KF.Utility_NRXGrenade_Main'
+	AllGrenadeClasses(4)=Class'BW_WD000_KF.Utility_T10Grenade_Main'
 }

@@ -508,7 +508,7 @@ defaultproperties
     Weight=8.000000
 	bPlusOne=True
 
-    PlayerIronSightFOV=65
+    PlayerIronSightFOV=35
     ZoomTime=0.25
     FastZoomOutTime=0.2
     bHasAimingMode=True

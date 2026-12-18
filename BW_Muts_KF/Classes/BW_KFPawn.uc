@@ -389,7 +389,13 @@ function ServerSelectGrenadeClass(class<BallisticHandGrenade> NewGrenadeClass)
     local int SavedAmmo;
     local bool bWasEquipped;
 
-    if (Role != ROLE_Authority || !CanBuyNow() || NewGrenadeClass == None)
+    if (Role != ROLE_Authority || !CanBuyNow())
+        return;
+
+    if (NewGrenadeClass == None)
+        return;
+
+    if (!IsGrenadeClassAllowed(NewGrenadeClass))
         return;
 
     // Find the existing grenade.
@@ -401,7 +407,10 @@ function ServerSelectGrenadeClass(class<BallisticHandGrenade> NewGrenadeClass)
             break;
     }
 
-    if (OldGrenade == None || OldGrenade.Class == NewGrenadeClass)
+    if (OldGrenade == None)
+        return;
+
+    if (OldGrenade.Class == NewGrenadeClass)
         return;
 
     OldAmmo = OldGrenade.GetGrenadeAmmo();
@@ -419,8 +428,8 @@ function ServerSelectGrenadeClass(class<BallisticHandGrenade> NewGrenadeClass)
         return;
 
     NewGrenade.GiveTo(Self);
-	
-	InitializeGrenadeAmmo(NewGrenade);
+
+    InitializeGrenadeAmmo(NewGrenade);
 
     if (NewGrenade.Owner != Self)
     {
@@ -439,19 +448,19 @@ function ServerSelectGrenadeClass(class<BallisticHandGrenade> NewGrenadeClass)
     // Replace the initial ammo amount with the saved amount.
     NewAmmo.AmmoAmount = SavedAmmo;
 
-	// Clear references to the grenade being removed.
-	for (Inv = Inventory; Inv != None; Inv = Inv.Inventory)
-	{
-		if (Weapon(Inv) != None && Weapon(Inv).OldWeapon == OldGrenade)
-			Weapon(Inv).OldWeapon = None;
-	}
+    // Clear references to the grenade being removed.
+    for (Inv = Inventory; Inv != None; Inv = Inv.Inventory)
+    {
+        if (Weapon(Inv) != None && Weapon(Inv).OldWeapon == OldGrenade)
+            Weapon(Inv).OldWeapon = None;
+    }
 
     // Remove the old grenade through the normal inventory path.
     OldGrenade.Destroy();
 
     // If the grenade was equipped, force the replacement to be selected.
     if (bWasEquipped && NewAmmo.AmmoAmount > 0)
-		ClientForceChangeWeapon(NewGrenade);
+        ClientForceChangeWeapon(NewGrenade);
 }
 
 
@@ -809,20 +818,27 @@ function ThrowGrenade()
 
 function AddDefaultInventory()
 {
-    local KFPlayerReplicationInfo KFPRI;
     local Inventory Inv;
     local BallisticHandGrenade Grenade;
+    local KFPlayerReplicationInfo PlayerKFPRI;
 
-    KFPRI = KFPlayerReplicationInfo(PlayerReplicationInfo);
+    PlayerKFPRI = KFPlayerReplicationInfo(PlayerReplicationInfo);
 
     DefaultGrenadeClass = class'BW_WD000_KF.Utility_NRP57Grenade_Main';
 
-    if (KFPRI != None && KFPRI.ClientVeteranSkill == class'KFVetBerserker')
-        DefaultGrenadeClass = class'BW_WD000_KF.Utility_T10Grenade_Main';
-    else if (KFPRI != None && KFPRI.ClientVeteranSkill == class'KFVetFirebug')
-        DefaultGrenadeClass = class'BW_WD000_KF.Utility_FP7Grenade_Main';
-    else if (KFPRI != None && KFPRI.ClientVeteranSkill == class'KFVetFieldMedic')
-        DefaultGrenadeClass = class'BW_WD000_KF.Utility_G28Aerosol_Main';
+    if (PlayerKFPRI != None)
+    {
+        if (PlayerKFPRI.ClientVeteranSkill == class'KFVetBerserker')
+            DefaultGrenadeClass = class'BW_WD000_KF.Utility_T10Grenade_Main';
+        else if (PlayerKFPRI.ClientVeteranSkill == class'KFVetFirebug')
+            DefaultGrenadeClass = class'BW_WD000_KF.Utility_FP7Grenade_Main';
+        else if (PlayerKFPRI.ClientVeteranSkill == class'KFVetFieldMedic')
+            DefaultGrenadeClass = class'BW_WD000_KF.Utility_G28Aerosol_Main';
+    }
+
+    // Fall back to NRP57 if the selected grenade is unavailable.
+    if (!IsGrenadeClassAllowed(DefaultGrenadeClass))
+        DefaultGrenadeClass = class'BW_WD000_KF.Utility_NRP57Grenade_Main';
 
     RequiredEquipment[2] = string(DefaultGrenadeClass);
 
@@ -835,6 +851,19 @@ function AddDefaultInventory()
         if (Grenade != None)
             InitializeGrenadeAmmo(Grenade);
     }
+}
+
+function bool IsGrenadeClassAllowed(class<BallisticHandGrenade> GrenadeClass)
+{
+    local Mut_BallisticWeapons BWMutator;
+
+    if (GrenadeClass == None)
+        return false;
+
+    foreach DynamicActors(class'Mut_BallisticWeapons', BWMutator)
+        return BWMutator.IsGrenadeClassAllowed(GrenadeClass);
+
+    return true;
 }
 
 function bool ServerBuyAmmo(Class<Ammunition> AClass, bool bOnlyClip)

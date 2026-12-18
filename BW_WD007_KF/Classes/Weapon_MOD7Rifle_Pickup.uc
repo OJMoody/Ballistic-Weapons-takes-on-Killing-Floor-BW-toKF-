@@ -18,7 +18,7 @@ defaultproperties
 	InventoryType=Class'BW_WD007_KF.Weapon_MOD7Rifle_Main'
 	PickupMessage="You got the Redwood Mod-7X Evolution"
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_Marlin_SM.Pickups.Marlin_MainPickup_SM'
+	StaticMesh=StaticMesh'BWKF_MOD7_SM.Pickups.MOD7_MainPickup_SM'
 	DrawScale=1.000000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000

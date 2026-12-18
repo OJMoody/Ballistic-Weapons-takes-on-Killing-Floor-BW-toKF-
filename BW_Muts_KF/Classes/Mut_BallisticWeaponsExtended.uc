@@ -1,6 +1,14 @@
 class Mut_BallisticWeaponsExtended extends Mut_BallisticWeapons
     config(BW_Core_KF);
 
+function bool IsGrenadeClassAllowed(class<BallisticHandGrenade> GrenadeClass)
+{
+    if (GrenadeClass == class'BW_WD000_KF.Utility_G28Aerosol_Main')
+        return true;
+
+    return Super.IsGrenadeClassAllowed(GrenadeClass);
+}
+
 defaultproperties
 {
 	GroupName="KF-BW"
@@ -12,4 +20,5 @@ defaultproperties
 	bNetNotify=True
 
 	BWTraderWeapons(56)=(PickupClass=Class'BW_WD005_KF.Weapon_AH250Pistol_Pickup',TraderList=2)
+	BWTraderWeapons(57)=(PickupClass=Class'BW_WD007_KF.Weapon_MOD7Rifle_Pickup',TraderList=2)
 }

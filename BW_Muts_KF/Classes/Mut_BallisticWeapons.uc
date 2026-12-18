@@ -425,6 +425,14 @@ simulated function int GetTraderItemCost(class<Pickup> PickupClass)
 	return WeaponPickupClass.default.Cost;
 }
 
+function bool IsGrenadeClassAllowed(class<BallisticHandGrenade> GrenadeClass)
+{
+    if (GrenadeClass == class'BW_WD000_KF.Utility_G28Aerosol_Main' || GrenadeClass == class'BW_WD000_KF.Utility_NRXGrenade_Main')
+        return false;
+
+    return true;
+}
+
 defaultproperties
 {
 	GroupName="KF-BW"

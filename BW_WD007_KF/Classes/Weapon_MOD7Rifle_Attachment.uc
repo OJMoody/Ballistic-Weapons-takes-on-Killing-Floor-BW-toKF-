@@ -1,5 +1,198 @@
 class Weapon_Mod7Rifle_Attachment extends BallisticAttachment;
 
+//=============================================================================
+// LASER
+//=============================================================================
+
+var bool bLaserOn;
+var bool bOldLaserOn;
+
+var BallisticLaserActor_TPStandard Laser;
+var Rotator LaserRot;
+
+var Weapon_MOD7Rifle_Main myWeap;
+
+
+//=============================================================================
+// REPLICATION
+//=============================================================================
+
+replication
+{
+    reliable if (Role == ROLE_Authority)
+        bLaserOn;
+
+    unreliable if (Role == ROLE_Authority)
+        LaserRot;
+}
+
+
+//=============================================================================
+// INITIALIZATION
+//=============================================================================
+
+function InitFor(Inventory I)
+{
+    Super.InitFor(I);
+
+    if (Weapon_MOD7Rifle_Main(I) != None)
+        myWeap = Weapon_MOD7Rifle_Main(I);
+}
+
+//=============================================================================
+// THIRD PERSON FIRE
+//=============================================================================
+
+simulated function ThirdPersonEffects()
+{
+	Super.ThirdPersonEffects();
+}
+
+//=============================================================================
+// LASER
+//=============================================================================
+
+simulated function Tick(float DT)
+{
+    local Vector HitLocation;
+    local Vector Start;
+    local Vector End;
+    local Vector HitNormal;
+    local Vector Scale3D;
+    local Vector Loc;
+
+    local Rotator X;
+    local Actor Other;
+
+    Super.Tick(DT);
+
+    //=========================================================================
+    // SERVER AIM DIRECTION
+    //=========================================================================
+
+    if (bLaserOn &&
+        Role == ROLE_Authority &&
+        Instigator != None)
+    {
+        LaserRot =
+            Instigator.GetViewRotation();
+    }
+
+    //=========================================================================
+    // DEDICATED SERVER
+    //=========================================================================
+
+    if (Level.NetMode == NM_DedicatedServer)
+        return;
+
+    //=========================================================================
+    // CREATE LASER
+    //=========================================================================
+
+    if (Laser == None)
+    {
+        Laser = Spawn(class'BallisticLaserActor_TPStandard',,,Location);
+    }
+
+    if (bLaserOn != bOldLaserOn)
+        bOldLaserOn = bLaserOn;
+
+    //=========================================================================
+    // HIDE LASER WHEN NOT REQUIRED
+    //=========================================================================
+
+	if (!bLaserOn || Instigator == None || (Instigator.IsFirstPerson() && (myWeap == None || !myWeap.bBWThirdPersonCamera)) || Instigator.DrivenVehicle != None)
+	{
+		if (Laser != None)
+			Laser.bHidden = true;
+
+		return;
+	}
+
+    if (Laser.bHidden)
+        Laser.bHidden = false;
+
+    //=========================================================================
+    // TRACE START
+    //=========================================================================
+
+    if (Instigator != None)
+    {
+        Start =
+            Instigator.Location +
+            Instigator.EyePosition();
+    }
+    else
+    {
+        Start = Location;
+    }
+
+    X = LaserRot;
+
+    //=========================================================================
+    // LASER ORIGIN
+    //=========================================================================
+
+    Loc =
+        GetBoneCoords('laserPoint').Origin;
+
+    //=========================================================================
+    // TRACE END
+    //=========================================================================
+
+    End =
+        Start +
+        Vector(X) *
+        5000;
+
+    //=========================================================================
+    // TRACE
+    //=========================================================================
+
+    Other = Trace(
+        HitLocation,
+        HitNormal,
+        End,
+        Start,
+        true
+    );
+
+    if (Other == None)
+        HitLocation = End;
+
+    //=========================================================================
+    // DRAW LASER
+    //=========================================================================
+
+    Laser.SetLocation(Loc);
+
+    Laser.SetRotation(
+        Rotator(HitLocation - Loc)
+    );
+
+    Scale3D.X =
+        VSize(HitLocation - Loc) /
+        128;
+
+    Scale3D.Y = 1.000000;
+    Scale3D.Z = 1.000000;
+
+    Laser.SetDrawScale3D(Scale3D);
+}
+
+
+//=============================================================================
+// CLEANUP
+//=============================================================================
+
+simulated function Destroyed()
+{
+    if (Laser != None)
+        Laser.Destroy();
+
+    Super.Destroyed();
+}
+
 
 //=============================================================================
 // DEFAULT PROPERTIES
@@ -7,7 +200,7 @@ class Weapon_Mod7Rifle_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_Marlin_A.Marlin_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_MOD7_A.MOD7X_TP_Mesh'
 	DrawScale=1.000000
 
     mMuzFlashClass=Class'BW_WD007_KF.Weapon_Mod7Rifle_FlashEmitter'
