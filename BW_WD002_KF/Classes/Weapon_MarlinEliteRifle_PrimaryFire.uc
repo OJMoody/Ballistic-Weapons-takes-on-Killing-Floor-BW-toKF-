@@ -58,7 +58,7 @@ simulated function PlayFiring()
 
 function DoTrace(Vector Start, Rotator Dir)
 {
-    local Vector X,Y,Z, End, HitLocation, HitNormal, ArcEnd;
+    local Vector X, Y, Z, End, HitLocation, HitNormal, ArcEnd;
     local Actor Other;
     local KFWeaponAttachment WeapAttach;
     local array<int> HitPoints;
@@ -76,6 +76,7 @@ function DoTrace(Vector Start, Rotator Dir)
 
     X = Vector(Dir);
     End = Start + TraceRange * X;
+
     Other = Instigator.HitPointTrace(HitLocation, HitNormal, End, HitPoints, Start,, 1);
 
     if (Other != None && Other != Instigator && Other.Base != Instigator)
@@ -84,27 +85,16 @@ function DoTrace(Vector Start, Rotator Dir)
 
         if (!Other.bWorldGeometry)
         {
-            if (Other.IsA('Pawn'))
+            // REGISTER HIT WITH WEAPON ATTACHMENT
+            if (WeapAttach != None && !Other.IsA('HitScanBlockingVolume'))
             {
-                if (WeapAttach != None)
-                {
-                    if (BallisticAttachment(WeapAttach) != None)
-                        BallisticAttachment(WeapAttach).BallisticHitEffectClass = HitEffectClass;
+                if (BallisticAttachment(WeapAttach) != None)
+                    BallisticAttachment(WeapAttach).BallisticHitEffectClass = HitEffectClass;
 
-                    WeapAttach.UpdateHit(Other, HitLocation, HitNormal);
-                }
-            }
-            else if (!Other.IsA('HitScanBlockingVolume') && !Other.IsA('ExtendedZCollision'))
-            {
-                if (WeapAttach != None)
-                {
-                    if (BallisticAttachment(WeapAttach) != None)
-                        BallisticAttachment(WeapAttach).BallisticHitEffectClass = HitEffectClass;
-
-                    WeapAttach.UpdateHit(Other, HitLocation, HitNormal);
-                }
+                WeapAttach.UpdateHit(Other, HitLocation, HitNormal);
             }
 
+            // APPLY DAMAGE
             HitPawn = KFPawn(Other);
 
             if (HitPawn != None)
@@ -115,6 +105,7 @@ function DoTrace(Vector Start, Rotator Dir)
             else
                 Other.TakeDamage(DamageMax, Instigator, HitLocation, Momentum * X, DamageType);
 
+            // GAUSS SHOT EFFECTS
             HitMonster = KFMonster(Other);
 
             if (bGaussShot && Weapon.Role == ROLE_Authority && HitMonster != None)
@@ -134,6 +125,7 @@ function DoTrace(Vector Start, Rotator Dir)
         }
         else
         {
+            // WORLD GEOMETRY HIT
             HitLocation = HitLocation + 2.0 * HitNormal;
 
             if (WeapAttach != None)
@@ -147,6 +139,7 @@ function DoTrace(Vector Start, Rotator Dir)
     }
     else
     {
+        // MISS
         HitLocation = End;
         HitNormal = Normal(Start - End);
     }

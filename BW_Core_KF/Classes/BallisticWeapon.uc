@@ -101,6 +101,7 @@ var() name SightIronsAnim;
 var bool bBWThirdPersonCamera;
 var() vector SightOffset;
 var float SightOffsetAlpha;
+var() rotator SightRotation;
 
 
 //=============================================================================
@@ -468,16 +469,18 @@ simulated function ResetDualFireAnimationChannels()
 
 simulated event PostBeginPlay()
 {
-	bHasScope = bScoped;
-	
-	 if (bScoped)
-        KFScopeDetail = KF_ModelScopeHigh;
-	
-	Super.PostBeginPlay();
-	
-	if (bScoped)
+    bHasScope = bScoped;
+
+    Super.PostBeginPlay();
+
+    if (bScoped)
     {
-        KFScopeDetail = KF_ModelScopeHigh;
+        // Read the player's actual saved scope-detail setting.
+        KFScopeDetail = class'KFMod.KFWeapon'.default.KFScopeDetail;
+
+        // Promote standard model scope to high detail.
+        if (KFScopeDetail == KF_ModelScope)
+            KFScopeDetail = KF_ModelScopeHigh;
 
         if (Level.NetMode != NM_DedicatedServer)
         {
@@ -485,41 +488,41 @@ simulated event PostBeginPlay()
             AdjustIngameScope();
         }
     }
-	
-	SetupDualFireAnimationChannels();
 
-	//=========================================================================
-	// FIRE MODES
-	//=========================================================================
+    SetupDualFireAnimationChannels();
 
-	if (FireMode[0] != None)
-	{
-		FireMode[0].Weapon = self;
-		FireMode[0].Instigator = Instigator;
-	}
+    //=========================================================================
+    // FIRE MODES
+    //=========================================================================
 
-	if (FireMode[1] != None)
-	{
-		FireMode[1].Weapon = self;
-		FireMode[1].Instigator = Instigator;
-	}
+    if (FireMode[0] != None)
+    {
+        FireMode[0].Weapon = self;
+        FireMode[0].Instigator = Instigator;
+    }
 
-	//=========================================================================
-	// MELEE FIRE MODE
-	//=========================================================================
+    if (FireMode[1] != None)
+    {
+        FireMode[1].Weapon = self;
+        FireMode[1].Instigator = Instigator;
+    }
 
-	if (MeleeFireClass != None)
-	{
-		MeleeFireMode = new MeleeFireClass;
-		MeleeFireMode.ThisModeNum = 2;
-		MeleeFireMode.Weapon = self;
-		MeleeFireMode.Instigator = Instigator;
-		MeleeFireMode.Level = Level;
-		MeleeFireMode.Owner = self;
+    //=========================================================================
+    // MELEE FIRE MODE
+    //=========================================================================
 
-		MeleeFireMode.FireAnim = MeleeFireAnim;
-		MeleeFireMode.PreFireAnim = MeleePrepAnim;
-	}
+    if (MeleeFireClass != None)
+    {
+        MeleeFireMode = new MeleeFireClass;
+        MeleeFireMode.ThisModeNum = 2;
+        MeleeFireMode.Weapon = self;
+        MeleeFireMode.Instigator = Instigator;
+        MeleeFireMode.Level = Level;
+        MeleeFireMode.Owner = self;
+
+        MeleeFireMode.FireAnim = MeleeFireAnim;
+        MeleeFireMode.PreFireAnim = MeleePrepAnim;
+    }
 }
 
 simulated event PostNetReceive()
@@ -3775,7 +3778,13 @@ simulated event RenderOverlays(Canvas Canvas)
 	WeaponDrawLocation += SightWorldOffset;
 
     BaseRotation = ViewRotation + ZoomRotInterp;
-    FinalRotation = BaseRotation + WeaponInertiaRotation;
+
+	// Blend sight rotation with the existing ADS transition.
+	BaseRotation.Pitch += int(SightRotation.Pitch * SightOffsetAlpha);
+	BaseRotation.Yaw   += int(SightRotation.Yaw   * SightOffsetAlpha);
+	BaseRotation.Roll  += int(SightRotation.Roll  * SightOffsetAlpha);
+
+	FinalRotation = BaseRotation + WeaponInertiaRotation;
 
     //=============================================================================
     // WEAPON INERTIA PIVOT
