@@ -18,6 +18,7 @@ defaultproperties
 	PickupSound=none // can't ever drop this weapon
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_A909_SM.Pickups.A909_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_A909_SM.Pickups.A909_MainAtelier_SM'
 	CollisionHeight=5.000000
 	CorrespondingPerkIndex=4
 }

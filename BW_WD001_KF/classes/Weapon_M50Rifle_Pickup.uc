@@ -6,6 +6,7 @@ defaultproperties
 	InventoryType=Class'BW_WD001_KF.Weapon_M50Rifle_Main'
 	PickupSound=Sound'BWKF_M50_SN.M50.M50Pullout'
 	StaticMesh=StaticMesh'BWKF_M50_SM.Pickups.M50_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_M50_SM.Pickups.M50_MainAtelier_SM'
 	
 	Weight=7.000000
 	cost=700

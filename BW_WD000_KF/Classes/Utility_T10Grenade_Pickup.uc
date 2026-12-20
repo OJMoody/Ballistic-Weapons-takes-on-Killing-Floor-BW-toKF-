@@ -11,6 +11,7 @@ defaultproperties
     SpeedValue=60
     RangeValue=0
 	StaticMesh=StaticMesh'BWKF_T10_SM.T10_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_T10_SM.T10_MainPickup_SM'
     Description="T10 Toxic Grenade"
     ItemName="T10 Toxic Grenade"
     ItemShortName="T10 Grenade"
@@ -22,4 +23,5 @@ defaultproperties
     PickupForce="AssaultRiflePickup"
     CollisionHeight=5.000000
     CorrespondingPerkIndex=4
+	AtelierMeshScale=0.500000
 }

@@ -18,7 +18,9 @@ defaultproperties
 	PickupMessage="You got the M353 Machinegun"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_M353_SM.Pickups.M353_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_M353_SM.Pickups.M353_MainAtelier_SM'
 	DrawScale=0.500000
+	AtelierMeshScale=0.500000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_M353_SN.M353.M353-Pullout'

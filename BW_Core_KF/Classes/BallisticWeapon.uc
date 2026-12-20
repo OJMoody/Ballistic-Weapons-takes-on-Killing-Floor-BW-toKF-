@@ -6,6 +6,13 @@ class BallisticWeapon extends KFWeapon
 	Config(BW_Core_KF);
 
 //=============================================================================
+// ATELIER
+//=============================================================================
+
+var() bool bHasAtelier;
+
+
+//=============================================================================
 // FIRE MODES
 //=============================================================================
 
@@ -4373,6 +4380,7 @@ defaultproperties
 	ScopeTextureSizeHigh=1024
 	
 	FPBrassScale=1.100000
+	bHasAtelier=True
 	
 	SkinRefs(0)=Texture'BWKF_Core_T.Misc.Invisible-Tex'
     SkinRefs(1)=Texture'BWKF_Core_T.Misc.Invisible-Tex'

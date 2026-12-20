@@ -11,6 +11,7 @@ defaultproperties
     SpeedValue=60
     RangeValue=0
 	StaticMesh=StaticMesh'BWKF_FP7_SM.FP7_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_FP7_SM.FP7_MainAtelier_SM'
     Description="FP7 Incendiary Grenade"
     ItemName="FP7 Incendiary Grenade"
     ItemShortName="FP7 Grenade"

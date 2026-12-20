@@ -6,6 +6,7 @@ defaultproperties
 	InventoryType=Class'BW_WD001_KF.Weapon_RX22AFlamer_Main'
 	PickupSound=Sound'BWKF_RX22A_SN.RX22A.RX22A-Pullout'
 	StaticMesh=StaticMesh'BWKF_RX22A_SM.Pickups.RX22A_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_RX22A_SM.Pickups.RX22A_MainAtelier_SM'
 	
 	Weight=11.000000
 	cost=1100
@@ -25,4 +26,5 @@ defaultproperties
 	EquipmentCategoryID=5
 	CorrespondingPerkIndex=5
 	DrawScale=0.350000
+	AtelierMeshScale=0.350000
 }

@@ -18,7 +18,9 @@ defaultproperties
 	PickupMessage="You got the Fifty-9 Machine Pistol"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_59M_SM.Pickups.UZI_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_59M_SM.Pickups.UZI_MainAtelier_SM'
 	DrawScale=0.400000
+	AtelierMeshScale=0.400000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_59M_SN.UZI.UZI-Pullout'

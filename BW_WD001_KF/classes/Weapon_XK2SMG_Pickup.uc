@@ -6,6 +6,7 @@ defaultproperties
 	InventoryType=Class'BW_WD001_KF.Weapon_XK2SMG_Main'
 	PickupSound=Sound'BWKF_XK2_SN.XK2.XK2-Pullout'
 	StaticMesh=StaticMesh'BWKF_XK2_SM.Pickups.XK2_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_XK2_SM.Pickups.XK2_MainAtelier_SM'
 	
 	Weight=5.000000
 	cost=700
@@ -25,5 +26,4 @@ defaultproperties
 	CollisionHeight=5.000000
 	EquipmentCategoryID=3
 	CorrespondingPerkIndex=0
-	DrawScale=1.000000
 }

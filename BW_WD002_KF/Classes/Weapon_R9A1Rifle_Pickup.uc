@@ -36,7 +36,9 @@ defaultproperties
 	PickupMessage="You got the R9A1 Rangers Rifle"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_R9A1_SM.Pickups.R9A1_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_R9A1_SM.Pickups.R9A1_MainAtelier_SM'
 	DrawScale=0.200000
+	AtelierMeshScale=0.200000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_R9A1_SN.R9A1.USSR-Pullout'

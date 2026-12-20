@@ -18,6 +18,7 @@ defaultproperties
 	PickupMessage="You got the Dual Redwood 6000 'Deermaster'"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_Marlin_SM.Pickups.Marlin_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_Marlin_SM.Pickups.Marlin_MainAtelier_SM'
 	DrawScale=1.000000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000

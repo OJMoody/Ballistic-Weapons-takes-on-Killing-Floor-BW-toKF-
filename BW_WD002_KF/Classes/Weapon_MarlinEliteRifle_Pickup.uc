@@ -18,6 +18,7 @@ defaultproperties
 	PickupMessage="You got the Redwood 6000 'ThunderStag'"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_Marlin_SM.Pickups.MarlinElite_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_Marlin_SM.Pickups.MarlinElite_MainAtelier_SM'
 	DrawScale=1.000000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000

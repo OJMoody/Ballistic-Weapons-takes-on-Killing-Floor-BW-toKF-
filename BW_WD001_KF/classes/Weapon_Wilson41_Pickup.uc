@@ -46,6 +46,8 @@ defaultproperties
 	PickupMessage="You got the Wilson 41-DB LeMat Revolver"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_Wilson_SM.Wilson41_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_Wilson_SM.Wilson41_MainAtelier_SM'
+	AtelierMeshScale=2.000000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_M806_SN.M806Pullout'

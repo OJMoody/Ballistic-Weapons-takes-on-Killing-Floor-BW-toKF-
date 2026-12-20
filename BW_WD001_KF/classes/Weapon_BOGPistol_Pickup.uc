@@ -39,9 +39,11 @@ defaultproperties
 	PickupMessage="You got the BORT-85 MP Grenade Pistol"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_BOGP_SM.BOGP_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_BOGP_SM.BOGP_MainAtelier_SM'
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_M806_SN.M806Pullout'
 	EquipmentCategoryID=1
 	CorrespondingPerkIndex=7
+	AtelierMeshScale=2.000000
 }

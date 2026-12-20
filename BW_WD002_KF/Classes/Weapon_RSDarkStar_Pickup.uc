@@ -18,7 +18,9 @@ defaultproperties
 	PickupMessage="You got the Dark Star"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_RSDS_SM.Pickups.DarkStar_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_RSDS_SM.Pickups.DarkStar_MainAtelier_SM'
 	DrawScale=0.300000
+	AtelierMeshScale=0.300000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Pullout'

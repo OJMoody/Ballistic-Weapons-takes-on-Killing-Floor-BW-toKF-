@@ -1,2 +1,2 @@
-class BallisticWeaponPickup extends KFWeaponPickup
+class BallisticWeaponPickup extends BallisticPickup
 	placeable;

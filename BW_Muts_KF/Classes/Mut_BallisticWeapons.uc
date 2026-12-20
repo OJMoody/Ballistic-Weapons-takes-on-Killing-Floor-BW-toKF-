@@ -564,11 +564,11 @@ defaultproperties
 	BWTraderWeapons(21)=(PickupClass=Class'BW_WD002_KF.Weapon_M290Shotgun_Pickup',TraderList=1)
 	BWTraderWeapons(22)=(PickupClass=Class'BW_WD002_KF.Weapon_RSDarkStar_Pickup',TraderList=5)
 	BWTraderWeapons(23)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Pickup',TraderList=0)
-	BWTraderWeapons(24)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Pickup',TraderList=5)
-	BWTraderWeapons(25)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Pickup',TraderList=6)
+	BWTraderWeapons(24)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Pickup',TraderList=2)
+	BWTraderWeapons(25)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Pickup',TraderList=5)
 	BWTraderWeapons(26)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=0)
-	BWTraderWeapons(27)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=5)
-	BWTraderWeapons(28)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=6)
+	BWTraderWeapons(27)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=2)
+	BWTraderWeapons(28)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=5)
 	
 	BWTraderWeapons(29)=(PickupClass=Class'BW_WD003_KF.Weapon_M353Machinegun_Pickup',TraderList=3)
 }

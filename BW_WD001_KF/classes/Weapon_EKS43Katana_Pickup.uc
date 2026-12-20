@@ -18,6 +18,7 @@ defaultproperties
 	PickupSound=Sound'BWKF_EKS43_SN.EKS43.EKS-Pullout'
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_EKS43_SM.Pickups.EKS_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_EKS43_SM.Pickups.EKS_MainAtelier_SM'
 	CollisionHeight=5.000000
 	CorrespondingPerkIndex=4
 }

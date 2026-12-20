@@ -6,7 +6,9 @@ defaultproperties
 	InventoryType=Class'BW_WD002_KF.Weapon_M290Shotgun_Main'
 	PickupSound=Sound'BWKF_M290_SN.M290.M290Pullout'
 	StaticMesh=StaticMesh'BWKF_M290_SM.M290_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_M290_SM.M290_MainAtelier_SM'
 	DrawScale=0.150000
+	AtelierMeshScale=0.150000
 	
 	Weight=12.000000
 	cost=1200

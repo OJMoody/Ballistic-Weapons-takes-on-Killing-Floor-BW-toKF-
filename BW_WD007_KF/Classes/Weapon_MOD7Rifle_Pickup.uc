@@ -19,6 +19,7 @@ defaultproperties
 	PickupMessage="You got the Redwood Mod-7X Evolution"
 	PickupForce="AssaultRiflePickup"
 	StaticMesh=StaticMesh'BWKF_MOD7_SM.Pickups.MOD7_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_MOD7_SM.Pickups.MOD7_MainAtelier_SM'
 	DrawScale=1.000000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000

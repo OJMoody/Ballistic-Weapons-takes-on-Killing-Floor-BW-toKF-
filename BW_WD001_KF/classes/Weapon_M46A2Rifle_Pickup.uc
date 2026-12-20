@@ -6,6 +6,7 @@ defaultproperties
 	InventoryType=Class'BW_WD001_KF.Weapon_M46A2Rifle_Main'
 	PickupSound=Sound'BWKF_M46_SN.M46.OA-AR_Pullout'
 	StaticMesh=StaticMesh'BWKF_M46_SM.Pickups.M46A2_WeaponPickup_Main'
+	AtelierMesh=StaticMesh'BWKF_M46_SM.Pickups.M46A2_MainAtelier_SM'
 	
 	Weight=8.000000
 	cost=900
@@ -26,4 +27,5 @@ defaultproperties
 	EquipmentCategoryID=4
 	CorrespondingPerkIndex=3
 	DrawScale=0.500000
+	AtelierMeshScale=0.400000
 }
