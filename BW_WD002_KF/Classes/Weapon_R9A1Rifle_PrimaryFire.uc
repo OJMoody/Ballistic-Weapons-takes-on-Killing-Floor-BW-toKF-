@@ -271,8 +271,8 @@ defaultproperties
     FireForce="AssaultRifleFire"
     FireRate=0.3
     RecoilRate=0.1
-    maxVerticalRecoilAngle=700
-    maxHorizontalRecoilAngle=100
+    maxVerticalRecoilAngle=900
+    maxHorizontalRecoilAngle=200
     TweenTime=0.025
     AmmoClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Ammo'
     AmmoPerFire=1

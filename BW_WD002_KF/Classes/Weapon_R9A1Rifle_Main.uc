@@ -99,6 +99,7 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
     if (Instigator != None && Instigator.IsLocallyControlled())
         SetBoneScale(2, 0.0, 'RDS');
+        SetBoneScale(3, 0.0, 'Irons');
 }
 
 simulated event PostBeginPlay()

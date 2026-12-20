@@ -82,7 +82,7 @@ defaultproperties
     DecayInterval=0.35
 
     RemoteRole=ROLE_SimulatedProxy
-    //AmbientSound=Sound'GeneralAmbience.firefx9'
+    AmbientSound=Sound'BWKF_Core_SN.Explosions.firefx9'
     SoundVolume=15
     SoundRadius=256.0
 	
