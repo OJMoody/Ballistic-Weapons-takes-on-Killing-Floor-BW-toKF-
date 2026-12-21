@@ -11,6 +11,23 @@ var int SelectedWeaponIndex;
 
 var bool bUpdatingWeaponList;
 
+// GUI row index -> AtelierWeapons index.
+// -1 means the row is equipment, a grenade or a heading.
+var array<int> AtelierRowWeaponIndices;
+
+
+//=============================================================================
+// ATELIER - INVENTORY GROUPS
+//=============================================================================
+
+struct AtelierGroupEntry
+{
+    var class<BallisticWeapon> WeaponClass;
+    var byte InventoryGroup;
+};
+
+var array<AtelierGroupEntry> AtelierGroupOverrides;
+
 
 //=============================================================================
 // 3D WEAPON PREVIEW
@@ -67,6 +84,9 @@ var automated GUILabel WeaponDescriptionLabel;
 var automated GUILabel WeaponListLabel;
 var automated GUIImage WeaponListBackground;
 var automated GUIImage PreviewFrame;
+var automated GUIImage WeaponDescriptionBackground;
+var automated GUIImage AtelierDescriptionBackground;
+var automated GUIScrollTextBox AtelierDescriptionText;
 
 
 //=============================================================================
@@ -117,6 +137,34 @@ function ShowPanel(bool bShow)
         RebuildWeaponList();
         PopulateWeaponList();
         SelectWeapon(0);
+
+        if (AtelierDescriptionText != None)
+        {
+            AtelierDescriptionText.SetContent(
+                "Welcome to my Atelier, survivor! In a world torn apart by the Zed outbreak, your weapon is more than just a means of survival, it's your lifeline. Make it your own with custom paintjobs, inspect every detail of its craftsmanship, study its statistics, and upgrade its performance to give you the edge when the Zeds come knocking. Fine-tune your loadout preferences and inventory groups to suit your fighting style, and uncover the details, history and stories behind the weapons in your collection. Every weapon has a story, every survivor has a style, and every little advantage could be the difference between making it through another night... or becoming part of the horde."
+            );
+        }
+
+        if (WeaponList != None
+            && WeaponListBackground != None
+            && Controller != None)
+        {
+            WeaponList.SetPosition(
+                WeaponListBackground.WinLeft
+                    + 7.0 / float(Controller.ResX),
+
+                WeaponListBackground.WinTop
+                    + 55.0 / float(Controller.ResY),
+
+                WeaponListBackground.WinWidth
+                    - 15.0 / float(Controller.ResX),
+
+                WeaponListBackground.WinHeight
+                    - 45.0 / float(Controller.ResY),
+
+                true
+            );
+        }
     }
     else
     {
@@ -138,7 +186,26 @@ function bool PreviewKeyEvent(
     if (Controller == None || PreviewBackground == None)
         return false;
 
-    // Only process input while the mouse is over the preview.
+    //=============================================================
+    // MIDDLE MOUSE RELEASE
+    // Always process release, even when mouse is outside preview.
+    //=============================================================
+
+    if (Key == 4 && State == 3)
+    {
+        bPreviewMiddleDown = false;
+        bPreviewMousePositionValid = false;
+
+        LastPreviewInteractionTime =
+            PlayerOwner().Level.TimeSeconds;
+
+        return true;
+    }
+
+    //=============================================================
+    // CHECK MOUSE POSITION
+    //=============================================================
+
     if (Controller.MouseX < PreviewBackground.ActualLeft()
         || Controller.MouseX > PreviewBackground.ActualLeft()
             + PreviewBackground.ActualWidth()
@@ -147,31 +214,26 @@ function bool PreviewKeyEvent(
             + PreviewBackground.ActualHeight())
         return false;
 
-    // Middle mouse button
-    if (Key == 4)
+    //=============================================================
+    // MIDDLE MOUSE PRESS
+    //=============================================================
+
+    if (Key == 4 && State == 1)
     {
-        if (State == 1)
-        {
-            bPreviewMiddleDown = true;
-            bPreviewMousePositionValid = false;
-            bPreviewManualControl = true;
+        bPreviewMiddleDown = true;
+        bPreviewMousePositionValid = false;
+        bPreviewManualControl = true;
 
-            LastPreviewInteractionTime =
-                PlayerOwner().Level.TimeSeconds;
-        }
-        else if (State == 3)
-        {
-            bPreviewMiddleDown = false;
-            bPreviewMousePositionValid = false;
-
-            LastPreviewInteractionTime =
-                PlayerOwner().Level.TimeSeconds;
-        }
+        LastPreviewInteractionTime =
+            PlayerOwner().Level.TimeSeconds;
 
         return true;
     }
 
-    // Mouse wheel up
+    //=============================================================
+    // MOUSE WHEEL UP
+    //=============================================================
+
     if (Key == 236 && State == 1)
     {
         PreviewDistance -= PreviewZoomStep;
@@ -181,7 +243,10 @@ function bool PreviewKeyEvent(
         return true;
     }
 
-    // Mouse wheel down
+    //=============================================================
+    // MOUSE WHEEL DOWN
+    //=============================================================
+
     if (Key == 237 && State == 1)
     {
         PreviewDistance += PreviewZoomStep;
@@ -246,6 +311,26 @@ function RegisterPreviewInteraction()
 // BUILD WEAPON LIST
 //=============================================================================
 
+function bool IsAtelierEquipment(class<BallisticWeapon> WeaponClass)
+{
+    if (WeaponClass == None)
+        return false;
+
+    // Stim
+    if (WeaponClass == class'BW_WD000_KF.Tool_ICIS25_Main')
+        return true;
+
+    // Welder
+    if (WeaponClass == class'BW_WD000_KF.Tool_WD200_Main')
+        return true;
+
+    // Grenades
+    if (class<BallisticHandGrenade>(WeaponClass) != None)
+        return true;
+
+    return false;
+}
+
 function RebuildWeaponList()
 {
     local Inventory Inv;
@@ -292,23 +377,115 @@ function RebuildWeaponList()
 function PopulateWeaponList()
 {
     local int i;
+    local BW_AtelierWeaponList AtelierList;
+    local bool bEquipmentHeadingAdded;
 
     if (WeaponList == None || WeaponList.List == None)
         return;
 
+    AtelierList = BW_AtelierWeaponList(WeaponList.List);
+
+    if (AtelierList == None)
+        return;
+
     bUpdatingWeaponList = true;
 
-    WeaponList.List.Clear();
+    AtelierList.ClearAtelierItems();
+
+    AtelierRowWeaponIndices.Remove(
+        0,
+        AtelierRowWeaponIndices.Length);
+
+    AtelierList.OnGroupChanged = AtelierGroupChanged;
+
+    //=========================================================
+    // WEAPONS
+    //=========================================================
 
     for (i = 0; i < AtelierWeapons.Length; i++)
     {
         if (AtelierWeapons[i] == None)
             continue;
 
-        WeaponList.List.Add(AtelierWeapons[i].default.ItemName);
+        if (IsAtelierEquipment(AtelierWeapons[i]))
+            continue;
+
+        if (AtelierRowWeaponIndices.Length == 0)
+        {
+            AtelierList.AddAtelierSection("WEAPONS");
+
+            AtelierRowWeaponIndices[
+                AtelierRowWeaponIndices.Length] = -1;
+        }
+
+        AtelierList.AddAtelierItem(
+            AtelierWeapons[i],
+            GetWeaponGroup(AtelierWeapons[i]));
+
+        AtelierRowWeaponIndices[
+            AtelierRowWeaponIndices.Length] = i;
+    }
+
+    //=========================================================
+    // EQUIPMENT
+    //=========================================================
+
+    for (i = 0; i < AtelierWeapons.Length; i++)
+    {
+        if (AtelierWeapons[i] == None)
+            continue;
+
+        if (!IsAtelierEquipment(AtelierWeapons[i]))
+            continue;
+
+        if (!bEquipmentHeadingAdded)
+        {
+            AtelierList.AddAtelierSection("EQUIPMENT");
+
+            AtelierRowWeaponIndices[
+                AtelierRowWeaponIndices.Length] = -1;
+
+            bEquipmentHeadingAdded = true;
+        }
+
+        AtelierList.AddAtelierItem(
+            AtelierWeapons[i],
+            GetWeaponGroup(AtelierWeapons[i]));
+
+        AtelierRowWeaponIndices[
+            AtelierRowWeaponIndices.Length] = i;
     }
 
     bUpdatingWeaponList = false;
+}
+
+
+//=============================================================================
+// ATELIER - GROUP ARROW CHANGED
+//=============================================================================
+
+function AtelierGroupChanged(int ItemIndex, byte NewGroup)
+{
+    local int WeaponIndex;
+
+    if (ItemIndex < 0
+        || ItemIndex >= AtelierRowWeaponIndices.Length)
+        return;
+
+    WeaponIndex = AtelierRowWeaponIndices[ItemIndex];
+
+    if (WeaponIndex < 0
+        || WeaponIndex >= AtelierWeapons.Length)
+        return;
+
+    if (AtelierWeapons[WeaponIndex] == None)
+        return;
+
+    SelectWeapon(WeaponIndex);
+
+    SetWeaponGroup(
+        AtelierWeapons[WeaponIndex],
+        NewGroup);
 }
 
 
@@ -528,6 +705,7 @@ function DrawWeaponPreview(Canvas C)
     }
     else if (bPreviewMiddleDown)
     {
+        // Detect release even if the mouse is outside the preview.
         bPreviewMiddleDown = false;
         bPreviewMousePositionValid = false;
 
@@ -660,6 +838,10 @@ function DrawWeaponPreview(Canvas C)
 
     PreviewActor.SetRotation(R);
 
+    //=============================================================
+    // POSITION PREVIEW
+    //=============================================================
+
     PreviewActor.SetLocation(
         CamPos
         + X * PreviewDistance
@@ -671,6 +853,16 @@ function DrawWeaponPreview(Canvas C)
     // DRAW PREVIEW
     //=============================================================
 
+	log("ATELIER ACTOR:"
+    @ "DrawType="$PreviewActor.DrawType
+    @ "Style="$PreviewActor.Style
+    @ "bUnlit="$PreviewActor.bUnlit
+    @ "ScaleGlow="$PreviewActor.ScaleGlow
+    @ "DrawScale="$PreviewActor.DrawScale
+    @ "Texture="$PreviewActor.Texture
+    @ "StaticMesh="$PreviewActor.StaticMesh
+    @ "Skins="$PreviewActor.Skins.Length);
+
     C.DrawActorClipped(
         PreviewActor,
         false,
@@ -680,6 +872,137 @@ function DrawWeaponPreview(Canvas C)
         PreviewBackground.ActualHeight(),
         true,
         65.0);
+}
+
+
+//=============================================================================
+// ATELIER - INVENTORY GROUPS
+//=============================================================================
+
+function int FindGroupOverride(class<BallisticWeapon> WeaponClass)
+{
+    local int i;
+
+    for (i = 0; i < AtelierGroupOverrides.Length; i++)
+    {
+        if (AtelierGroupOverrides[i].WeaponClass == WeaponClass)
+            return i;
+    }
+
+    return -1;
+}
+
+function byte GetWeaponGroup(class<BallisticWeapon> WeaponClass)
+{
+    local int i;
+
+    if (WeaponClass == None)
+        return 1;
+
+    i = FindGroupOverride(WeaponClass);
+
+    if (i != -1)
+        return Clamp(AtelierGroupOverrides[i].InventoryGroup, 1, 5);
+
+    return Clamp(WeaponClass.default.InventoryGroup, 1, 5);
+}
+
+function SetWeaponGroup(
+    class<BallisticWeapon> WeaponClass,
+    byte NewGroup)
+{
+    local int i;
+    local int ListIndex;
+    local Inventory Inv;
+    local BallisticWeapon BW;
+    local BW_AtelierWeaponList AtelierList;
+
+    if (WeaponClass == None)
+        return;
+
+    NewGroup = Clamp(NewGroup, 1, 5);
+
+    i = FindGroupOverride(WeaponClass);
+
+    if (i == -1)
+    {
+        i = AtelierGroupOverrides.Length;
+
+        AtelierGroupOverrides.Length = i + 1;
+        AtelierGroupOverrides[i].WeaponClass = WeaponClass;
+    }
+
+    AtelierGroupOverrides[i].InventoryGroup = NewGroup;
+
+    // Update the displayed inventory group.
+    if (WeaponList != None && WeaponList.List != None)
+    {
+        AtelierList = BW_AtelierWeaponList(WeaponList.List);
+
+        if (AtelierList != None)
+        {
+            for (ListIndex = 0;
+                 ListIndex < AtelierRowWeaponIndices.Length;
+                 ListIndex++)
+            {
+                if (AtelierRowWeaponIndices[ListIndex] != -1
+                    && AtelierWeapons[
+                        AtelierRowWeaponIndices[ListIndex]] == WeaponClass)
+                {
+                    AtelierList.UpdateWeaponGroup(ListIndex, NewGroup);
+                    break;
+                }
+            }
+        }
+    }
+
+    // Apply the group to the currently owned weapon.
+    if (PlayerOwner() == None || PlayerOwner().Pawn == None)
+        return;
+
+    for (Inv = PlayerOwner().Pawn.Inventory;
+         Inv != None;
+         Inv = Inv.Inventory)
+    {
+        BW = BallisticWeapon(Inv);
+
+        if (BW != None && BW.Class == WeaponClass)
+            BW.InventoryGroup = NewGroup;
+    }
+}
+
+function PreviousWeaponGroup()
+{
+    local int NewGroup;
+
+    if (SelectedWeapon == None)
+        return;
+
+    NewGroup = GetWeaponGroup(SelectedWeapon) - 1;
+
+    if (NewGroup < 1)
+        NewGroup = 5;
+    else if (NewGroup > 5)
+        NewGroup = 1;
+
+    SetWeaponGroup(SelectedWeapon, NewGroup);
+}
+
+function NextWeaponGroup()
+{
+    local int NewGroup;
+
+    if (SelectedWeapon == None)
+        return;
+
+    NewGroup = GetWeaponGroup(SelectedWeapon) + 1;
+
+    if (NewGroup < 1)
+        NewGroup = 5;
+    else if (NewGroup > 5)
+        NewGroup = 1;
+
+    SetWeaponGroup(SelectedWeapon, NewGroup);
 }
 
 
@@ -707,13 +1030,32 @@ function int FindAtelierWeapon(class<BallisticWeapon> WeaponClass)
 
 function WeaponListChanged(GUIComponent Sender)
 {
+    local int ListIndex;
+    local int WeaponIndex;
+
     if (bUpdatingWeaponList)
         return;
 
     if (WeaponList == None || WeaponList.List == None)
         return;
 
-    SelectWeapon(WeaponList.List.Index);
+    ListIndex = WeaponList.List.Index;
+
+    if (ListIndex < 0
+        || ListIndex >= AtelierRowWeaponIndices.Length)
+        return;
+
+    WeaponIndex = AtelierRowWeaponIndices[ListIndex];
+
+    if (WeaponIndex == -1)
+    {
+        if (SelectedWeaponIndex != -1)
+            SelectWeapon(SelectedWeaponIndex);
+
+        return;
+    }
+
+    SelectWeapon(WeaponIndex);
 }
 
 
@@ -723,6 +1065,9 @@ function WeaponListChanged(GUIComponent Sender)
 
 function SelectWeapon(int NewIndex)
 {
+    local int i;
+    local int ListIndex;
+
     if (AtelierWeapons.Length == 0)
     {
         SelectedWeapon = None;
@@ -744,11 +1089,25 @@ function SelectWeapon(int NewIndex)
     // Reset preview zoom for the newly selected weapon.
     PreviewDistance = 50;
 
-    if (WeaponList != None && WeaponList.List != None)
+    // Find the corresponding GUI row.
+    ListIndex = -1;
+
+    for (i = 0; i < AtelierRowWeaponIndices.Length; i++)
+    {
+        if (AtelierRowWeaponIndices[i] == SelectedWeaponIndex)
+        {
+            ListIndex = i;
+            break;
+        }
+    }
+
+    if (WeaponList != None
+        && WeaponList.List != None
+        && ListIndex != -1)
     {
         bUpdatingWeaponList = true;
 
-        WeaponList.List.SetIndex(SelectedWeaponIndex);
+        WeaponList.List.SetIndex(ListIndex);
 
         bUpdatingWeaponList = false;
     }
@@ -825,10 +1184,6 @@ event Free()
 }
 
 
-//=============================================================================
-// DEFAULT PROPERTIES
-//=============================================================================
-
 defaultproperties
 {
     SelectedWeaponIndex=-1
@@ -837,79 +1192,158 @@ defaultproperties
 
     PreviewRotateSensitivity=48
     PreviewPanSensitivity=0.12
-    PreviewZoomStep=20
+    PreviewZoomStep=5
+
+    //=============================================================
+    // WEAPON LIST TITLE
+    //=============================================================
 
     Begin Object Class=GUILabel Name=AtelierListTitle
-        Caption="Purchased Weapons"
-        WinLeft=0.02
-        WinTop=0.04
-        WinWidth=0.28
-        WinHeight=0.05
-    End Object
-    WeaponListLabel=AtelierListTitle
+		Caption="Weapon Inventory"
+		WinLeft=0.000394
+		WinTop=0.004750
+		WinWidth=0.162886
+		WinHeight=35.0
+		TextColor=(B=158,G=176,R=175)
+	End Object
+	WeaponListLabel=AtelierListTitle
+
+    //=============================================================
+    // WEAPON LIST
+    //=============================================================
 
     Begin Object Class=GUIListBox Name=AtelierWeaponList
         DefaultListClass="BW_Muts_KF.BW_AtelierWeaponList"
-        WinLeft=0.035
-        WinTop=0.13
-        WinWidth=0.25
-        WinHeight=0.70
+        WinLeft=0.000108
+        WinTop=0.070841
+        WinWidth=0.328204
+        WinHeight=0.521856
         bSorted=False
         bInitializeList=False
         bVisibleWhenEmpty=True
     End Object
     WeaponList=AtelierWeaponList
 
+    //=============================================================
+    // WEAPON LIST BACKGROUND
+    //=============================================================
+
     Begin Object Class=GUIImage Name=AtelierListBG
         Image=Texture'KF_InterfaceArt_tex.Menu.Thick_border_Transparent'
         ImageStyle=ISTY_Stretched
-        WinLeft=0.015
-        WinTop=0.025
-        WinWidth=0.29
-        WinHeight=0.82
+        WinLeft=-0.00450
+        WinTop=-0.003371
+        WinWidth=0.336905
+        WinHeight=0.752000
     End Object
     WeaponListBackground=AtelierListBG
 
-    Begin Object Class=GUIImage Name=AtelierPreviewFrame
-        Image=Texture'KF_InterfaceArt_tex.Menu.Med_border_Transparent'
-        ImageStyle=ISTY_Stretched
-        WinLeft=0.44375
-        WinTop=0.222222
-        WinWidth=0.3125
-        WinHeight=0.555556
-    End Object
-    PreviewFrame=AtelierPreviewFrame
+    //=============================================================
+    // WEAPON NAME
+    //=============================================================
 
     Begin Object Class=GUILabel Name=AtelierWeaponName
         Caption="No weapon selected"
-        WinLeft=0.33
-        WinTop=0.04
-        WinWidth=0.64
-        WinHeight=0.06
+        WinLeft=0.33400
+        WinTop=0.70000
+        WinWidth=0.331023
+        WinHeight=0.05000
         TextColor=(B=158,G=176,R=175)
         TextFont="UT2SmallFont"
         FontScale=FNS_Medium
     End Object
     WeaponNameLabel=AtelierWeaponName
 
-    Begin Object Class=GUILabel Name=AtelierWeaponDescription
-        Caption=""
-        WinLeft=0.33
-        WinTop=0.12
-        WinWidth=0.64
-        WinHeight=0.10
+    //=============================================================
+    // WEAPON DESCRIPTION BACKGROUND
+    //=============================================================
+
+    Begin Object Class=GUIImage Name=AtelierDescriptionFrame
+        Image=Texture'KF_InterfaceArt_tex.Menu.Med_border_Transparent'
+        ImageStyle=ISTY_Stretched
+        WinLeft=0.33400
+        WinTop=0.76000
+        WinWidth=0.331023
+        WinHeight=0.12000
     End Object
-    WeaponDescriptionLabel=AtelierWeaponDescription
+    WeaponDescriptionBackground=AtelierDescriptionFrame
+
+    //=============================================================
+    // WEAPON DESCRIPTION
+    //=============================================================
+
+    Begin Object Class=GUILabel Name=AtelierWeaponDescriptionText
+        Caption=""
+        WinLeft=0.34500
+        WinTop=0.78000
+        WinWidth=0.30900
+        WinHeight=0.08000
+        TextColor=(B=158,G=176,R=175)
+        TextFont="UT2SmallFont"
+        FontScale=FNS_Medium
+    End Object
+    WeaponDescriptionLabel=AtelierWeaponDescriptionText
+
+	//=============================================================
+    // WEAPON PREVIEW FRAME
+    //=============================================================
+
+    Begin Object Class=GUIImage Name=AtelierPreviewFrame
+        Image=Texture'KF_InterfaceArt_tex.Menu.Med_border_Transparent'
+        ImageStyle=ISTY_Stretched
+        RenderWeight=0.05
+        WinLeft=0.33400
+        WinTop=0.10100
+        WinWidth=0.331023
+        WinHeight=0.588486
+    End Object
+    PreviewFrame=AtelierPreviewFrame
+
+    //=============================================================
+    // WEAPON PREVIEW BACKGROUND
+    //=============================================================
 
     Begin Object Class=GUIImage Name=AtelierPreviewBG
-        WinLeft=0.459375
-        WinTop=0.232639
-        WinWidth=0.2875
-        WinHeight=0.534722
-        bAcceptsInput=True
-        bNeverFocus=False
-        bCaptureMouse=True
-        bTabStop=True
+        RenderWeight=0.10
+        WinLeft=0.350551
+        WinTop=0.112031
+        WinWidth=0.297921
+        WinHeight=0.566403
     End Object
     PreviewBackground=AtelierPreviewBG
+
+    //=============================================================
+    // ATELIER DESCRIPTION BACKGROUND
+    //=============================================================
+
+    Begin Object Class=GUIImage Name=AtelierInfoBG
+        Image=Texture'KF_InterfaceArt_tex.Menu.Thin_border'
+        ImageStyle=ISTY_Stretched
+        WinLeft=-0.00450
+        WinTop=0.748629
+        WinWidth=0.336905
+        WinHeight=0.175577
+    End Object
+    AtelierDescriptionBackground=AtelierInfoBG
+
+    //=============================================================
+    // ATELIER DESCRIPTION TEXT
+    //=============================================================
+
+    Begin Object Class=GUIScrollTextBox Name=AtelierInfoText
+        WinLeft=0.004946
+        WinTop=0.758629
+        WinWidth=0.317000
+        WinHeight=0.155577
+        bNoTeletype=True
+        bScaleToParent=True
+        bBoundToParent=True
+        CharDelay=0.005
+        EOLDelay=0.0075
+        RepeatDelay=0
+        bVisibleWhenEmpty=False
+        FontScale=FNS_Medium
+        StyleName="TraderNoBackground"
+    End Object
+    AtelierDescriptionText=AtelierInfoText
 }

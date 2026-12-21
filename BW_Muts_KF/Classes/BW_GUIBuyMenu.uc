@@ -6,12 +6,56 @@ function bool ButtonClicked(GUIComponent Sender)
 {
     if (Sender == AtelierTabButton)
     {
+        SetAtelierWeightLayout(true);
         HandleParameters(PanelCaption[2], "OhHi!");
         return true;
     }
 
+    if (Sender == StoreTabButton || Sender == PerkTabButton)
+    {
+        SetAtelierWeightLayout(false);
+    }
+
     return Super.ButtonClicked(Sender);
 }
+
+function SetAtelierWeightLayout(bool bAtelier)
+{
+    if (WeightBG != None)
+    {
+        if (bAtelier)
+        {
+            WeightBG.SetPosition(-0.004500, 0.934206, 0.336905, 0.065828, true);
+        }
+        else
+        {
+            WeightBG.SetPosition(0.001000, 0.934206, 0.663086, 0.065828, true);
+        }
+    }
+
+    if (WeightIconBG != None)
+    {
+        WeightIconBG.SetPosition(0.006055, 0.942416, 0.041484, 0.054461, true);
+    }
+
+    if (WeightIcon != None)
+    {
+        WeightIcon.SetPosition(0.009961, 0.946166, 0.033672, 0.048992, true);
+    }
+
+    if (WeightBar != None)
+    {
+        if (bAtelier)
+        {
+            WeightBar.SetPosition(0.055266, 0.945302, 0.277139, 0.053896, true);
+        }
+        else
+        {
+            WeightBar.SetPosition(0.055266, 0.945302, 0.443888, 0.053896, true);
+        }
+    }
+}
+
 
 defaultproperties
 {
