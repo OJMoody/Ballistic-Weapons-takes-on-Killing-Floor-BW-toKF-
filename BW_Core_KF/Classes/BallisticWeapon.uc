@@ -42,7 +42,6 @@ var bool bAltLoadPlaying;
 var() name AltFireAnimation;
 var bool bAltFirePlaying;
 
-var() bool BUseBWHands;
 var() Material BWSleeveTexture;
 var() Material InvisibleSleeveTexture;
 
@@ -106,6 +105,8 @@ var() name SightHipAnim;
 var() name SightIronsAnim;
 
 var bool bBWThirdPersonCamera;
+var vector BWThirdPersonAimPoint;
+var bool bBWThirdPersonAimPointValid;
 var() vector SightOffset;
 var float SightOffsetAlpha;
 var() rotator SightRotation;
@@ -348,6 +349,10 @@ var() Texture HUDChargeIcon;
 var() Texture HUDWeaponBatteryIcon;
 var bool bShowHUDWeaponBattery;
 var int HUDWeaponBatteryValue;
+
+var() Texture HUDWeaponHeatIcon;
+var bool bShowHUDWeaponHeat;
+var int HUDWeaponHeatValue;
 
 var() Texture HUDDarkSoulIcon;
 
@@ -655,19 +660,26 @@ simulated function HandleSleeveSwapping()
 {
     local XPawn XP;
     local class<KFSpeciesType> KFSpecies;
+    local BW_PlayerReplicationInfo BWPRI;
+    local bool bUseHands;
 
-    if( !Instigator.IsHumanControlled() || !Instigator.IsLocallyControlled() )
+    if (!Instigator.IsHumanControlled() || !Instigator.IsLocallyControlled())
         return;
 
     XP = XPawn(Instigator);
 
-    if( XP == none )
+    if (XP == None)
         return;
+
+    BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+    if (BWPRI != None)
+        bUseHands = BWPRI.bUseBWHands;
 
     Skins[0] = InvisibleSleeveTexture;
     Skins[1] = InvisibleSleeveTexture;
 
-    if( BUseBWHands )
+    if (bUseHands)
     {
         SleeveNum = 0;
         Skins[0] = BWSleeveTexture;
@@ -678,7 +690,7 @@ simulated function HandleSleeveSwapping()
 
         KFSpecies = class<KFSpeciesType>(XP.Species);
 
-        if( KFSpecies != none )
+        if (KFSpecies != None)
             Skins[1] = KFSpecies.default.SleeveTexture;
     }
 }
@@ -4278,7 +4290,6 @@ defaultproperties
 	bAltLoadEnabled=False
 
 	SleeveNum=500
-    BUseBWHands=False
     BWSleeveTexture=Shader'BWKF_Core_T.HandRig.Hands-Shiny'
 	InvisibleSleeveTexture=Texture'BWKF_Core_T.Misc.Invisible'
 	

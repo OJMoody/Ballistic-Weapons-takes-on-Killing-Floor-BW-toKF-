@@ -2,6 +2,7 @@ class BW_PlayerReplicationInfo extends KFPlayerReplicationInfo;
 
 var int DarkStarSoulCount;
 var bool bDarkRampageActivate;
+var bool bUseBWHands;
 
 replication
 {

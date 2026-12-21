@@ -1,9 +1,9 @@
 class Mut_BallisticWeapons extends Mutator
     config(BW_Core_KF);
 
-var() config bool bUseBWHands;
 var() config byte CameraPerspective;
 var bool bServerDisableStandardTraderWeapons;
+var() config bool bEnableClassicBehindView;
 
 struct BWTraderWeapon
 {
@@ -39,6 +39,7 @@ function ModifyPlayer(Pawn Other)
 
 	if (BWPC != None)
 	{
+		BWPC.bEnableClassicBehindView = bEnableClassicBehindView;
 		BWPC.SetCameraPerspective(CameraPerspective);
 		BWPC.ClientInstallWelderUseInteraction();
 	}
@@ -115,13 +116,6 @@ function PreBeginPlay()
 
 function bool CheckReplacement(Actor Other, out byte bSuperRelevant)
 {
-	local BallisticWeapon BW;
-
-	BW = BallisticWeapon(Other);
-
-	if (BW != None)
-		BW.BUseBWHands = bUseBWHands;
-
 	if (Other.Class == class'Vest')
 	{
 		ReplaceWith(Other, "BW_Core_KF.BWArmorPickup");
@@ -148,15 +142,6 @@ static function FillPlayInfo(PlayInfo PlayInfo)
 	Super.FillPlayInfo(PlayInfo);
 
 	PlayInfo.AddSetting(
-		"BW Hands",
-		"bUseBWHands",
-		"Use Ballistic Weapons hands",
-		0,
-		0,
-		"Check"
-	);
-
-	PlayInfo.AddSetting(
 		"BW Trader",
 		"bDisableStandardTraderWeapons",
 		"Disable standard KF trader weapons",
@@ -172,21 +157,30 @@ static function FillPlayInfo(PlayInfo PlayInfo)
 		1,
 		"Select",
 		"0;First Person Only;1;Third Person Only;2;First and Third Person"
-);
+	);
+
+	PlayInfo.AddSetting(
+		"Camera",
+		"bEnableClassicBehindView",
+		"Enable Classic Behindview",
+		0,
+		1,
+		"Check"
+	);
 }
 
 static function string GetDescriptionText(string SettingName)
 {
 	switch (SettingName)
 	{
-		case "bUseBWHands":
-			return "Use the Ballistic Weapons hand and sleeve system instead of the standard Killing Floor hands.";
-
 		case "bDisableStandardTraderWeapons":
 			return "Removes the configured standard Killing Floor weapons from the trader.";
 		
 		case "CameraPerspective":
 			return "Controls which camera perspectives players can use. First Person Only disables third person, Third Person Only forces third person, and First and Third Person allows both.";
+			
+		case "bEnableClassicBehindView":
+			return "Enables the classic Unreal Behindview camera and disables the Ballistic Weapons shoulder cameras. First Person remains available. Mainly for debugging";
 	}
 
 	return Super.GetDescriptionText(SettingName);
@@ -442,8 +436,8 @@ defaultproperties
 	bAlwaysRelevant=True
 	RemoteRole=ROLE_SimulatedProxy
 	bNetNotify=True
+	bEnableClassicBehindView=False
 
-	bUseBWHands=True
 	bDisableStandardTraderWeapons=True
 	CameraPerspective=2
 
@@ -571,4 +565,5 @@ defaultproperties
 	BWTraderWeapons(28)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=5)
 	
 	BWTraderWeapons(29)=(PickupClass=Class'BW_WD003_KF.Weapon_M353Machinegun_Pickup',TraderList=3)
+	BWTraderWeapons(30)=(PickupClass=Class'BW_WD004_KF.Weapon_GRS9Pistol_Pickup',TraderList=5)
 }

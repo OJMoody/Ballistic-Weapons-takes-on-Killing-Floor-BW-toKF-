@@ -1,6 +1,14 @@
 class BW_KFPlayerController extends KFPlayerController;
 
 //=============================================================================
+// Preferences
+//=============================================================================
+
+var() config bool bUseBWHands;
+var bool bEnableClassicBehindView;
+
+
+//=============================================================================
 // THIRD-PERSON CAMERA
 //=============================================================================
 
@@ -68,6 +76,9 @@ replication
 	reliable if (Role == ROLE_Authority)
 		ClientStartDarkRampageOverlay,
 		ClientStopDarkRampageOverlay;
+		
+	reliable if (bNetOwner && Role == ROLE_Authority)
+		bEnableClassicBehindView;
 }
 
 function SetPawnClass(string inClass, string inCharacter)
@@ -81,11 +92,18 @@ function SetPawnClass(string inClass, string inCharacter)
 
 simulated event PostBeginPlay()
 {
+    local BW_PlayerReplicationInfo BWPRI;
+
     // Set the custom PRI before the inherited Controller.PostBeginPlay()
     // creates the PlayerReplicationInfo.
     PlayerReplicationInfoClass = class'BW_Core_KF.BW_PlayerReplicationInfo';
 
     Super.PostBeginPlay();
+
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI != None)
+        BWPRI.bUseBWHands = bUseBWHands;
 }
 
 
@@ -107,6 +125,23 @@ function ShowBuyMenu(string wlTag, float maxweight)
 
 exec function ToggleBehindView()
 {
+    if (CameraPerspective == 0)
+        return;
+
+    if (bEnableClassicBehindView)
+    {
+        if (CameraPerspective == 1)
+        {
+            bBehindView = true;
+            LastPlayerCalcView = -1.0;
+            return;
+        }
+
+        Super.ToggleBehindView();
+        LastPlayerCalcView = -1.0;
+        return;
+    }
+
     CycleThirdPersonCamera();
 }
 
@@ -117,6 +152,9 @@ function CycleThirdPersonCamera()
 
     // First Person Only: prevent all perspective switching.
     if (CameraPerspective == 0)
+        return;
+	
+	if (bEnableClassicBehindView)
         return;
 
     bWasThirdPerson = (ThirdPersonCameraMode != TPCM_FirstPerson);
@@ -203,10 +241,24 @@ function SetCameraPerspective(byte NewPerspective)
 
 simulated function ApplyCameraPerspective()
 {
-    if (CameraPerspective == 1)
-        ThirdPersonCameraMode = TPCM_RightShoulder;
-    else
+    if (bEnableClassicBehindView)
+    {
         ThirdPersonCameraMode = TPCM_FirstPerson;
+
+        if (CameraPerspective == 1)
+            bBehindView = true;
+        else if (CameraPerspective == 0)
+            bBehindView = false;
+    }
+    else
+    {
+        bBehindView = false;
+
+        if (CameraPerspective == 1)
+            ThirdPersonCameraMode = TPCM_RightShoulder;
+        else
+            ThirdPersonCameraMode = TPCM_FirstPerson;
+    }
 
     LastPlayerCalcView = -1.0;
 }
@@ -258,6 +310,56 @@ function CalcBWThirdPersonView(out vector CameraLocation, out rotator CameraRota
 
 
 //=============================================================================
+// THIRD-PERSON CAMERA AIM POINT
+//=============================================================================
+
+function bool GetBWThirdPersonAimPoint(float TraceRange, out vector AimPoint)
+{
+    local vector TraceEnd;
+    local vector HitLocation;
+    local vector HitNormal;
+    local Actor HitActor;
+
+    if (Pawn == None || ThirdPersonCameraMode == TPCM_FirstPerson || CalcViewActor == None)
+        return false;
+
+    // Trace from the final custom camera position along its viewing direction.
+    TraceEnd = CalcViewLocation + vector(CalcViewRotation) * TraceRange;
+
+    HitActor = Trace(HitLocation, HitNormal, TraceEnd, CalcViewLocation, true);
+
+    if (HitActor != None)
+        AimPoint = HitLocation;
+    else
+        AimPoint = TraceEnd;
+
+    return true;
+}
+
+function UpdateBWThirdPersonAimPoint()
+{
+    local BallisticWeapon BW;
+    local vector AimPoint;
+
+    BW = BallisticWeapon(Pawn.Weapon);
+
+    if (BW == None)
+        return;
+
+    BW.bBWThirdPersonAimPointValid = false;
+
+    if (ThirdPersonCameraMode == TPCM_FirstPerson || Pawn == None)
+        return;
+
+    if (GetBWThirdPersonAimPoint(10000.0, AimPoint))
+    {
+        BW.BWThirdPersonAimPoint = AimPoint;
+        BW.bBWThirdPersonAimPointValid = true;
+    }
+}
+
+
+//=============================================================================
 // THIRD-PERSON PAWN VISIBILITY
 //=============================================================================
 
@@ -281,6 +383,19 @@ function UpdateThirdPersonPawnVisibility()
 
     if (P == None)
         return;
+		
+	// Classic Unreal Behindview visibility.
+	if (bEnableClassicBehindView)
+	{
+		P.bOwnerNoSee = !bBehindView || bOriginalOwnerNoSee;
+
+		BW = BallisticWeapon(P.Weapon);
+
+		if (BW != None)
+			BW.bBWThirdPersonCamera = false;
+
+		return;
+	}
 
     // Remember the pawn's original visibility setting.
     if (!bHasSavedOwnerNoSee)
@@ -370,10 +485,23 @@ event PlayerCalcView(out actor ViewActor, out vector CameraLocation, out rotator
 
     // Dedicated server does not need a rendered camera.
     if (Level.NetMode == NM_DedicatedServer)
-	{
-		Super.PlayerCalcView(ViewActor, CameraLocation, CameraRotation);
-		return;
-	}
+    {
+        Super.PlayerCalcView(ViewActor, CameraLocation, CameraRotation);
+        return;
+    }
+
+    // Classic Unreal Behindview.
+    // Let the engine handle the native camera completely.
+    if (bEnableClassicBehindView)
+    {
+        ThirdPersonCameraMode = TPCM_FirstPerson;
+
+        UpdateThirdPersonPawnVisibility();
+
+        Super.PlayerCalcView(ViewActor, CameraLocation, CameraRotation);
+
+        return;
+    }
 
     // Enforce Third Person Only.
     if (CameraPerspective == 1 &&
@@ -392,6 +520,9 @@ event PlayerCalcView(out actor ViewActor, out vector CameraLocation, out rotator
         ViewActor = CalcViewActor;
         CameraLocation = CalcViewLocation;
         CameraRotation = CalcViewRotation;
+
+        UpdateBWThirdPersonAimPoint();
+
         return;
     }
 
@@ -477,6 +608,8 @@ event PlayerCalcView(out actor ViewActor, out vector CameraLocation, out rotator
     }
 
     CacheCalcView(ViewActor, CameraLocation, CameraRotation);
+
+    UpdateBWThirdPersonAimPoint();
 }
 
 
@@ -797,11 +930,38 @@ function ServerTrySelectWD200()
     }
 }
 
+function ShowMidGameMenu(bool bPause)
+{
+    if (HUDKillingFloor(MyHud).bDisplayInventory)
+    {
+        HUDKillingFloor(MyHud).HideInventory();
+    }
+    else
+    {
+        // Pause if not already paused.
+        if (Level.Pauser == None && Level.NetMode == NM_StandAlone)
+            SetPause(true);
+
+        if (Level.NetMode != NM_DedicatedServer)
+            StopForceFeedback();
+
+        // Preserve demo playback behaviour.
+        if (bDemoOwner)
+            ClientOpenMenu(DemoMenuClass);
+        else
+            ClientOpenMenu("BW_Muts_KF.BW_KFInvasionLoginMenu");
+    }
+}
+
 //=============================================================================
 
 defaultproperties
 {
     PlayerReplicationInfoClass=class'BW_Core_KF.BW_PlayerReplicationInfo'
+	
+	bUseBWHands=True
+	bEnableClassicBehindView=True
+	MidGameMenuClass="BW_Muts_KF.BW_KFInvasionLoginMenu"
 	
 	ThirdPersonCameraMode=TPCM_FirstPerson
 

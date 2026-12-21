@@ -169,6 +169,7 @@ simulated function DrawHudPassA(Canvas C)
 
 	DrawWeaponBattery(C);
 	DrawHUDWeaponBattery(C);
+	DrawHUDWeaponHeat(C);
 
     Grenade = None;
     bMoveLaserHUD = false;
@@ -833,9 +834,12 @@ simulated function DrawHUDWeaponBattery(Canvas C)
 
     BatteryIcon.WidgetTexture = BW.HUDWeaponBatteryIcon;
 
-    BatteryBG.PosX += 0.0;
-	BatteryIcon.PosX += 0.0;
-	BatteryDigits.PosX += 0.0;
+    if (BW.bShowHUDWeaponHeat)
+	{
+		BatteryBG.PosX -= 0.07;
+		BatteryIcon.PosX -= 0.07;
+		BatteryDigits.PosX -= 0.07;
+	}
 
     BatteryDigits.Value = BW.HUDWeaponBatteryValue;
 
@@ -844,6 +848,35 @@ simulated function DrawHUDWeaponBattery(Canvas C)
 
     DrawSpriteWidget(C, BatteryIcon);
     DrawNumericWidget(C, BatteryDigits, DigitsSmall);
+}
+
+simulated function DrawHUDWeaponHeat(Canvas C)
+{
+    local BallisticWeapon BW;
+    local SpriteWidget HeatBG;
+    local SpriteWidget HeatIcon;
+    local NumericWidget HeatDigits;
+
+    if (PawnOwner == None || PawnOwner.Weapon == None)
+        return;
+
+    BW = BallisticWeapon(PawnOwner.Weapon);
+
+    if (BW == None || !BW.bShowHUDWeaponHeat || BW.HUDWeaponHeatIcon == None)
+        return;
+
+    HeatBG = FlashlightBG;
+    HeatIcon = FlashlightIcon;
+    HeatDigits = FlashlightDigits;
+
+    HeatIcon.WidgetTexture = BW.HUDWeaponHeatIcon;
+    HeatDigits.Value = BW.HUDWeaponHeatValue;
+
+    if (!bLightHud)
+        DrawSpriteWidget(C, HeatBG);
+
+    DrawSpriteWidget(C, HeatIcon);
+    DrawNumericWidget(C, HeatDigits, DigitsSmall);
 }
 
 simulated function DrawWeaponBattery(Canvas C)

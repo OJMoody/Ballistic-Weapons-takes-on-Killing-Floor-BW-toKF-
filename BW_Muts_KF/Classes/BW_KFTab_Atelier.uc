@@ -853,16 +853,6 @@ function DrawWeaponPreview(Canvas C)
     // DRAW PREVIEW
     //=============================================================
 
-	log("ATELIER ACTOR:"
-    @ "DrawType="$PreviewActor.DrawType
-    @ "Style="$PreviewActor.Style
-    @ "bUnlit="$PreviewActor.bUnlit
-    @ "ScaleGlow="$PreviewActor.ScaleGlow
-    @ "DrawScale="$PreviewActor.DrawScale
-    @ "Texture="$PreviewActor.Texture
-    @ "StaticMesh="$PreviewActor.StaticMesh
-    @ "Skins="$PreviewActor.Skins.Length);
-
     C.DrawActorClipped(
         PreviewActor,
         false,
