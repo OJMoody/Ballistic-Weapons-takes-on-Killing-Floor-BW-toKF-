@@ -1,5 +1,11 @@
 class Weapon_GRS9Pistol_Main extends BallisticWeapon;
 
+//=============================================================================
+// GRS9 AMBIENT FX
+//=============================================================================
+
+var Weapon_GRS9Pistol_AmbientFX AmbientFX;
+
 
 //=============================================================================
 // GRS9 SECONDARY FIRE
@@ -37,6 +43,68 @@ simulated function UpdateGRS9HUD()
 		HUDWeaponBatteryValue = 0;
 
 	HUDWeaponHeatValue = int(FClamp(GRS9Fire.GRS9Heat * 100.0, 0.0, 100.0));
+}
+
+simulated function UpdateGRS9AmbientFX()
+{
+	local Weapon_GRS9Pistol_SecondaryFire GRS9Fire;
+
+	if (AmbientFX == None)
+		return;
+
+	GRS9Fire = GetGRS9SecondaryFire();
+
+	if (GRS9Fire == None)
+		return;
+
+	AmbientFX.SetReadyIndicator(!GRS9Fire.IsFiring() && !GRS9Fire.bGRS9HeatCooling && GRS9Fire.GRS9Battery > 0.0);
+
+	if (GRS9Fire.IsFiring())
+	{
+		AmbientFX.SetRedIndicator(2);
+		AmbientFX.SetFireGlow(True);
+	}
+	else if (GRS9Fire.GRS9Battery < GRS9Fire.GRS9BatteryCapacity)
+	{
+		AmbientFX.SetRedIndicator(1);
+		AmbientFX.SetFireGlow(False);
+	}
+	else
+	{
+		AmbientFX.SetRedIndicator(0);
+		AmbientFX.SetFireGlow(False);
+	}
+}
+
+
+//=============================================================================
+// AMBIENT FX TUNING
+//=============================================================================
+
+simulated function RefreshGRS9AmbientFX()
+{
+	if (AmbientFX != None)
+	{
+		AmbientFX.Destroy();
+		AmbientFX = None;
+	}
+
+	if (Instigator == None || !Instigator.IsLocallyControlled())
+		return;
+
+	AmbientFX = Spawn(class'Weapon_GRS9Pistol_AmbientFX');
+
+	if (AmbientFX != None)
+	{
+		AmbientFX.bHidden = True;
+
+		class'BallisticEmitter'.static.ScaleEmitter(AmbientFX, DrawScale * 0.15);
+
+		if (Hand < 0)
+			AmbientFX.InvertY();
+
+		UpdateGRS9AmbientFX();
+	}
 }
 
 
@@ -88,6 +156,7 @@ simulated function WeaponTick(float dt)
 		GRS9Fire.UpdateGRS9Laser(dt);
 
 	UpdateGRS9HUD();
+	UpdateGRS9AmbientFX();
 }
 
 
@@ -162,6 +231,9 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	bShowHUDWeaponBattery = True;
 	bShowHUDWeaponHeat = True;
 
+	RefreshGRS9AmbientFX();
+
+	UpdateGRS9AmbientFX();
 	UpdateGRS9HUD();
 	UpdateGRS9AnimationSet();
 }
@@ -189,6 +261,12 @@ simulated function bool PutDown()
 	{
 		bShowHUDWeaponBattery = False;
 		bShowHUDWeaponHeat = False;
+
+		if (AmbientFX != None)
+		{
+			AmbientFX.Destroy();
+			AmbientFX = None;
+		}
 	}
 
 	return bPutDown;
@@ -201,14 +279,31 @@ simulated function bool PutDown()
 
 simulated event RenderOverlays(Canvas C)
 {
-    local Weapon_GRS9Pistol_SecondaryFire GRS9Fire;
+	local Weapon_GRS9Pistol_SecondaryFire GRS9Fire;
+	local Coords AmbientCoords;
+	local Rotator AmbientRot;
 
-    Super.RenderOverlays(C);
+	Super.RenderOverlays(C);
 
-    GRS9Fire = GetGRS9SecondaryFire();
+	GRS9Fire = GetGRS9SecondaryFire();
 
-    if (GRS9Fire != None)
-        GRS9Fire.DrawGRS9Laser(C);
+	if (GRS9Fire != None)
+		GRS9Fire.DrawGRS9Laser(C);
+
+	if (AmbientFX != None && ClientState != WS_Hidden && !IsInState('Lowered'))
+	{
+		AmbientCoords = GetBoneCoords('tip2');
+
+		if (Hand < 0)
+			AmbientRot = OrthoRotation(AmbientCoords.XAxis, -AmbientCoords.YAxis, AmbientCoords.ZAxis);
+		else
+			AmbientRot = OrthoRotation(AmbientCoords.XAxis, AmbientCoords.YAxis, AmbientCoords.ZAxis);
+
+		AmbientFX.SetLocation(AmbientCoords.Origin);
+		AmbientFX.SetRotation(AmbientRot);
+
+		C.DrawActor(AmbientFX, False, False, DisplayFOV);
+	}
 }
 
 
@@ -235,6 +330,17 @@ simulated function vector ConvertFOVs(vector InVec, float InFOV, float OutFOV, f
 	OutVec = OutVec >> ViewRot;
 
 	return OutVec + ViewLoc;
+}
+
+simulated function Destroyed()
+{
+	if (AmbientFX != None)
+	{
+		AmbientFX.Destroy();
+		AmbientFX = None;
+	}
+
+	Super.Destroyed();
 }
 
 

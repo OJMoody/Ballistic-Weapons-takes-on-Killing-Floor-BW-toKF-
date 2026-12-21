@@ -25,5 +25,5 @@ defaultproperties
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_GRS9_SN.GRS9.Glk-Pullout'
 	EquipmentCategoryID=5
-	CorrespondingPerkIndex=0
+	CorrespondingPerkIndex=5
 }
