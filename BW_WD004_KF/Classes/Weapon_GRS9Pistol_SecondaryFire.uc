@@ -162,13 +162,14 @@ simulated function bool AllowFire()
 
 simulated function bool CanStartGRS9Laser()
 {
-	if (GRS9Battery < GRS9MinimumBattery)
-		return false;
+    if (GRS9Battery < GRS9MinimumBattery)
+        return false;
 
-	if (bGRS9LaserHeld || bGRS9LaserCharging || bGRS9LaserActive || bGRS9LaserReversing)
-		return false;
+    if (bGRS9LaserHeld || bGRS9LaserCharging ||
+        bGRS9LaserActive || bGRS9LaserReversing)
+        return false;
 
-	return true;
+    return true;
 }
 
 
@@ -178,33 +179,41 @@ simulated function bool CanStartGRS9Laser()
 
 simulated function StartGRS9Laser()
 {
-	local Weapon_GRS9Pistol_Main GRS9;
+    local Weapon_GRS9Pistol_Main GRS9;
 
-	GRS9 = Weapon_GRS9Pistol_Main(Weapon);
+    GRS9 = Weapon_GRS9Pistol_Main(Weapon);
 
-	if (GRS9 == None || !CanStartGRS9Laser())
-		return;
+    if (GRS9 == None || !CanStartGRS9Laser())
+        return;
 
-	bGRS9LaserHeld = true;
-	bGRS9LaserCharging = true;
-	bGRS9LaserActive = false;
+    bGRS9LaserHeld = true;
+    bGRS9LaserCharging = true;
+    bGRS9LaserActive = false;
 
-	GRS9Heat = 0.0;
-	GRS9NextImpactTime = 0.0;
-	GRS9DamageAccumulator = 0.0;
+    GRS9Heat = 0.0;
+    GRS9NextImpactTime = 0.0;
+    GRS9DamageAccumulator = 0.0;
 
-	if (GRS9.CurrentWeaponMode == 2)
-	{
-		GRS9ChargeDuration = GRS9OverchargeTime;
-		GRS9.PlayAnim('LoopLongStart', 1.0, 0.0);
-	}
-	else
-	{
-		GRS9ChargeDuration = GRS9QuickChargeTime;
-		GRS9.PlayAnim('LoopStart', 1.0, 0.0);
-	}
+    if (GRS9.CurrentWeaponMode == 2)
+    {
+        GRS9ChargeDuration = GRS9OverchargeTime;
 
-	GRS9.AmbientSound = GRS9ChargeSound;
+        if (GRS9.IsMagazineEmpty())
+            GRS9.PlayAnim('LoopLongStartOpen', 1.0, 0.0);
+        else
+            GRS9.PlayAnim('LoopLongStart', 1.0, 0.0);
+    }
+    else
+    {
+        GRS9ChargeDuration = GRS9QuickChargeTime;
+
+        if (GRS9.IsMagazineEmpty())
+            GRS9.PlayAnim('LoopStartOpen', 1.0, 0.0);
+        else
+            GRS9.PlayAnim('LoopStart', 1.0, 0.0);
+    }
+
+    GRS9.AmbientSound = GRS9ChargeSound;
 }
 
 
@@ -243,7 +252,10 @@ simulated function StopGRS9Laser()
 	bGRS9LaserActive = false;
 	GRS9.AmbientSound = None;
 
-	GRS9.PlayAnim('LoopEnd', 1.0, 0.0);
+	if (GRS9.IsMagazineEmpty())
+		GRS9.PlayAnim('LoopEndOpen', 1.0, 0.0);
+	else
+		GRS9.PlayAnim('LoopEnd', 1.0, 0.0);
 }
 
 
@@ -264,9 +276,12 @@ simulated function StartGRS9LaserReverse()
 
 	GRS9.GetAnimParams(0, AnimName, AnimFrame, AnimRate);
 
-	if (AnimName != 'LoopStart' && AnimName != 'LoopLongStart')
+	if (AnimName != 'LoopStart' &&
+		AnimName != 'LoopLongStart' &&
+		AnimName != 'LoopStartOpen' &&
+		AnimName != 'LoopLongStartOpen')
 		return;
-
+		
 	GRS9ReverseDuration = 1.0;
 
 	bGRS9LaserHeld = false;
@@ -301,7 +316,10 @@ simulated function bool GRS9AnimEnd(int Channel)
 
 	GRS9.GetAnimParams(0, AnimName, Frame, Rate);
 
-	if (AnimName == 'LoopStart' || AnimName == 'LoopLongStart')
+	if (AnimName == 'LoopStart' ||
+		AnimName == 'LoopLongStart' ||
+		AnimName == 'LoopStartOpen' ||
+		AnimName == 'LoopLongStartOpen')
 	{
 		if (bGRS9LaserHeld && bGRS9LaserCharging)
 		{
@@ -313,7 +331,10 @@ simulated function bool GRS9AnimEnd(int Channel)
 			
 			UpdateGRS9AttachmentLaser(true);
 
-			GRS9.LoopAnim('LoopFire', 1.0, 0.0);
+			if (GRS9.IsMagazineEmpty())
+				GRS9.LoopAnim('LoopFireOpen', 1.0, 0.0);
+			else
+				GRS9.LoopAnim('LoopFire', 1.0, 0.0);
 
 			GRS9.AmbientSound = GRS9LaserBurnSound;
 
@@ -324,7 +345,7 @@ simulated function bool GRS9AnimEnd(int Channel)
 		}
 	}
 
-	if (AnimName == 'LoopEnd')
+	if (AnimName == 'LoopEnd' || AnimName == 'LoopEndOpen')
 	{
 		bGRS9LaserHeld = false;
 		bGRS9LaserCharging = false;

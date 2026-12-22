@@ -5,6 +5,7 @@ class BW_KFPlayerController extends KFPlayerController;
 //=============================================================================
 
 var() config bool bUseBWHands;
+var() config bool bAutoSwitchOnEmpty;
 var bool bEnableClassicBehindView;
 
 
@@ -953,13 +954,20 @@ function ShowMidGameMenu(bool bPause)
     }
 }
 
+function SwitchToBestWeapon()
+{
+    if (!bAutoSwitchOnEmpty && Pawn != None && Pawn.Weapon != None)
+        return;
+
+    Super.SwitchToBestWeapon();
+}
+
 //=============================================================================
 
 defaultproperties
 {
     PlayerReplicationInfoClass=class'BW_Core_KF.BW_PlayerReplicationInfo'
 	
-	bUseBWHands=True
 	bEnableClassicBehindView=True
 	MidGameMenuClass="BW_Muts_KF.BW_KFInvasionLoginMenu"
 	
@@ -974,4 +982,9 @@ defaultproperties
 	ThirdPersonTransitionInvisiblePercent=15.000000
 	
 	CameraPerspective=2
+	
+	
+	// Preference Defaults
+	bUseBWHands=True
+	bAutoSwitchOnEmpty=False
 }
