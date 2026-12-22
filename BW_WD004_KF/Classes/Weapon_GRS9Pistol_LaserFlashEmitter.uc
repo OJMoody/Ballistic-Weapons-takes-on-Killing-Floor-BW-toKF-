@@ -17,16 +17,15 @@ defaultproperties
          AutomaticInitialSpawning=False
          TriggerDisabled=False
          ColorScale(0)=(Color=(B=255,G=255,R=255,A=255))
-         ColorScale(1)=(RelativeTime=0.260714,Color=(B=255,A=255))
+         ColorScale(1)=(RelativeTime=0.260714,Color=(R=255,A=255))
          ColorScale(2)=(RelativeTime=1.000000,Color=(A=255))
-         ColorMultiplierRange=(X=(Min=0.000000,Max=0.000000),Y=(Min=0.300000,Max=0.300000))
          FadeOutStartTime=0.056000
          FadeInEndTime=0.004000
          CoordinateSystem=PTCS_Relative
          MaxParticles=2
          StartLocationOffset=(X=10.000000)
          StartSizeRange=(X=(Min=80.000000,Max=80.000000),Y=(Min=80.000000,Max=80.000000),Z=(Min=80.000000,Max=80.000000))
-         Texture=Texture'BWKF_Core_T.Particles.FlareA1'
+         Texture=Texture'BWKF_Core_T.Particles.FlareB2'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.400000,Max=0.400000)
          SpawnOnTriggerRange=(Min=1.000000,Max=1.000000)
@@ -42,10 +41,9 @@ defaultproperties
          RespawnDeadParticles=False
          AutomaticInitialSpawning=False
          TriggerDisabled=False
-         ColorScale(0)=(Color=(B=255,G=192,R=192,A=255))
-         ColorScale(1)=(RelativeTime=0.332143,Color=(B=255,A=255))
-         ColorScale(2)=(RelativeTime=1.000000,Color=(B=255,A=255))
-         ColorMultiplierRange=(X=(Min=0.000000,Max=0.000000),Y=(Min=0.300000,Max=0.300000))
+         ColorScale(0)=(Color=(B=192,G=192,R=255,A=255))
+         ColorScale(1)=(RelativeTime=0.332143,Color=(R=255,A=255))
+         ColorScale(2)=(RelativeTime=1.000000,Color=(R=255,A=255))
          Opacity=0.460000
          FadeOutStartTime=0.147000
          FadeInEndTime=0.045000
@@ -62,5 +60,4 @@ defaultproperties
      End Object
      Emitters(1)=SpriteEmitter'Weapon_GRS9Pistol_LaserFlashEmitter.SpriteEmitter10'
 
-     bNoDelete=False
 }

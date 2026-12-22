@@ -39,7 +39,8 @@ var() float GRS9OverchargeImpactScale;
 var float GRS9DamageAccumulator;
 
 var() class<Emitter> GRS9LaserFlashEmitterClass;
-var Emitter GRS9LaserFlashEmitter;
+var float GRS9NextFlashTime;
+var() float GRS9FlashInterval;
 
 
 //=============================================================================
@@ -88,49 +89,36 @@ simulated function StopFiring()
 
 
 //=============================================================================
-// INITIALISE LASER FLASH
-//=============================================================================
-
-simulated function InitEffects()
-{
-	Super.InitEffects();
-
-	if (Weapon == None || GRS9LaserFlashEmitterClass == None)
-		return;
-
-	if (GRS9LaserFlashEmitter == None)
-	{
-		GRS9LaserFlashEmitter = Weapon.Spawn(GRS9LaserFlashEmitterClass, Weapon);
-
-		if (GRS9LaserFlashEmitter != None)
-			Weapon.AttachToBone(GRS9LaserFlashEmitter, GRS9LaserBone);
-	}
-}
-
-
-//=============================================================================
 // TRIGGER LASER FLASH
 //=============================================================================
 
 simulated function TriggerGRS9LaserFlash()
 {
 	local Weapon_GRS9Pistol_Attachment GRS9Attachment;
+	local Emitter Flash;
+
+	if (Weapon == None || !bGRS9LaserActive)
+		return;
 
 	// First-person flash.
-	if (GRS9LaserFlashEmitter == None)
-		InitEffects();
+	if (GRS9LaserFlashEmitterClass != None)
+	{
+		Flash = Weapon.Spawn(GRS9LaserFlashEmitterClass, Weapon);
 
-	if (GRS9LaserFlashEmitter != None)
-		GRS9LaserFlashEmitter.Trigger(Weapon, Instigator);
+		if (Flash != None)
+		{
+			class'BallisticEmitter'.static.ScaleEmitter(Flash, Weapon.DrawScale * 0.15);
+			Weapon.AttachToBone(Flash, GRS9LaserBone);
+			Flash.Trigger(Weapon, Instigator);
+			Flash.LifeSpan = 0.5;
+		}
+	}
 
 	// Third-person flash.
-	if (Weapon != None)
-	{
-		GRS9Attachment = Weapon_GRS9Pistol_Attachment(Weapon.ThirdPersonActor);
+	GRS9Attachment = Weapon_GRS9Pistol_Attachment(Weapon.ThirdPersonActor);
 
-		if (GRS9Attachment != None)
-			GRS9Attachment.TriggerGRS9LaserFlash();
-	}
+	if (GRS9Attachment != None)
+		GRS9Attachment.TriggerGRS9LaserFlash();
 }
 
 
@@ -160,7 +148,7 @@ simulated function bool AllowFire()
 
 	if (!CanStartGRS9Laser())
 		return false;
-		
+
 	if (bGRS9HeatCooling)
 		return false;
 
@@ -324,7 +312,6 @@ simulated function bool GRS9AnimEnd(int Channel)
 			GRS9Heat = 1.0;
 			
 			UpdateGRS9AttachmentLaser(true);
-			TriggerGRS9LaserFlash();
 
 			GRS9.LoopAnim('LoopFire', 1.0, 0.0);
 
@@ -394,6 +381,17 @@ simulated function UpdateGRS9Laser(float dt)
 
 		if (GRS9Battery <= 0.0)
 			StopGRS9Laser();
+			
+		//=========================================================
+		// LASER MUZZLE FLASH
+		//=========================================================
+
+		if (GRS9.Level.TimeSeconds >= GRS9NextFlashTime)
+		{
+			TriggerGRS9LaserFlash();
+
+			GRS9NextFlashTime = GRS9.Level.TimeSeconds + GRS9FlashInterval;
+		}
 	}
 
 	//=========================================================
@@ -724,6 +722,7 @@ simulated function DestroyGRS9Laser()
 
 defaultproperties
 {
+	GRS9FlashInterval=0.100000
 	FireRate=0.020000
 	AmmoPerFire=0
 	bWaitForRelease=True

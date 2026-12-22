@@ -5,6 +5,7 @@ class Weapon_GRS9Pistol_Main extends BallisticWeapon;
 //=============================================================================
 
 var Weapon_GRS9Pistol_AmbientFX AmbientFX;
+var Weapon_GRS9Pistol_LaserGlowFX LaserGlowFX;
 
 
 //=============================================================================
@@ -155,6 +156,9 @@ simulated function WeaponTick(float dt)
 	if (GRS9Fire != None)
 		GRS9Fire.UpdateGRS9Laser(dt);
 
+	if (GRS9Fire == None || !GRS9Fire.bGRS9LaserCharging || bBWThirdPersonCamera)
+		DestroyGRS9LaserGlowFX();
+
 	UpdateGRS9HUD();
 	UpdateGRS9AmbientFX();
 }
@@ -267,11 +271,12 @@ simulated function bool PutDown()
 			AmbientFX.Destroy();
 			AmbientFX = None;
 		}
+
+		DestroyGRS9LaserGlowFX();
 	}
 
 	return bPutDown;
 }
-
 
 //=============================================================================
 // FIRST PERSON RENDERING
@@ -290,7 +295,7 @@ simulated event RenderOverlays(Canvas C)
 	if (GRS9Fire != None)
 		GRS9Fire.DrawGRS9Laser(C);
 
-	if (AmbientFX != None && ClientState != WS_Hidden && !IsInState('Lowered'))
+	if (!bBWThirdPersonCamera && ClientState != WS_Hidden && !IsInState('Lowered'))
 	{
 		AmbientCoords = GetBoneCoords('tip2');
 
@@ -299,10 +304,50 @@ simulated event RenderOverlays(Canvas C)
 		else
 			AmbientRot = OrthoRotation(AmbientCoords.XAxis, AmbientCoords.YAxis, AmbientCoords.ZAxis);
 
-		AmbientFX.SetLocation(AmbientCoords.Origin);
-		AmbientFX.SetRotation(AmbientRot);
+		//=========================================================
+		// AMBIENT FX
+		//=========================================================
 
-		C.DrawActor(AmbientFX, False, False, DisplayFOV);
+		if (AmbientFX != None)
+		{
+			AmbientFX.SetLocation(AmbientCoords.Origin);
+			AmbientFX.SetRotation(AmbientRot);
+
+			C.DrawActor(AmbientFX, False, False, DisplayFOV);
+		}
+
+		//=========================================================
+		// LASER CHARGE GLOW FX
+		//=========================================================
+
+		if (GRS9Fire != None && GRS9Fire.bGRS9LaserCharging)
+		{
+			if (LaserGlowFX == None)
+			{
+				LaserGlowFX = Spawn(class'Weapon_GRS9Pistol_LaserGlowFX');
+
+				if (LaserGlowFX != None)
+				{
+					LaserGlowFX.bHidden = True;
+
+					if (CurrentWeaponMode == 2)
+						class'BallisticEmitter'.static.ScaleEmitter(LaserGlowFX, DrawScale * 0.5);
+					else
+						class'BallisticEmitter'.static.ScaleEmitter(LaserGlowFX, DrawScale * 0.3);
+
+					if (Hand < 0)
+						LaserGlowFX.InvertY();
+				}
+			}
+
+			if (LaserGlowFX != None)
+			{
+				LaserGlowFX.SetLocation(AmbientCoords.Origin);
+				LaserGlowFX.SetRotation(AmbientRot);
+
+				C.DrawActor(LaserGlowFX, False, False, DisplayFOV);
+			}
+		}
 	}
 }
 
@@ -332,6 +377,20 @@ simulated function vector ConvertFOVs(vector InVec, float InFOV, float OutFOV, f
 	return OutVec + ViewLoc;
 }
 
+
+//=============================================================================
+// GRS9 LASER GLOW FX
+//=============================================================================
+
+simulated function DestroyGRS9LaserGlowFX()
+{
+	if (LaserGlowFX != None)
+	{
+		LaserGlowFX.Destroy();
+		LaserGlowFX = None;
+	}
+}
+
 simulated function Destroyed()
 {
 	if (AmbientFX != None)
@@ -339,6 +398,8 @@ simulated function Destroyed()
 		AmbientFX.Destroy();
 		AmbientFX = None;
 	}
+
+	DestroyGRS9LaserGlowFX();
 
 	Super.Destroyed();
 }

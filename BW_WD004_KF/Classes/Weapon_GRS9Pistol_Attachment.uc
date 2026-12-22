@@ -15,6 +15,7 @@ var() float GRS9OverchargeLaserWidth;
 var Actor GRS9LaserActor;
 var bool bGRS9LaserActive;
 var byte GRS9LaserMode;
+var() float GRS9LaserFlashScale;
 
 
 replication
@@ -53,7 +54,10 @@ simulated function InitGRS9LaserFlash()
 	LaserFlashEmitter = Spawn(LaserFlashEmitterClass);
 
 	if (LaserFlashEmitter != None)
+	{
+		class'BallisticEmitter'.static.ScaleEmitter(LaserFlashEmitter, DrawScale * GRS9LaserFlashScale);
 		AttachToBone(LaserFlashEmitter, 'tip2');
+	}
 }
 
 
@@ -260,6 +264,7 @@ defaultproperties
 	GRS9LaserRange=10000.000000
 	GRS9LaserWidth=2.000000
 	GRS9OverchargeLaserWidth=5.000000
+	GRS9LaserFlashScale=0.150000
 	
 	Mesh=SkeletalMesh'BWKF_GRS9_A.GRS9_TP_Mesh'
 	DrawScale=1.200000
