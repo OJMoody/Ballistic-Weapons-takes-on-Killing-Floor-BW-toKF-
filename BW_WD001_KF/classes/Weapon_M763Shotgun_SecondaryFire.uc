@@ -26,6 +26,7 @@ function DoGasSpray()
     local int Iterations;
     local Weapon_M763Shotgun_Main M763;
     local Weapon_M763Shotgun_GasCloudControl VisualGC;
+	local Weapon_M763Shotgun_Attachment M763Attachment;
 
     if (Weapon == None || Instigator == None)
         return;
@@ -72,6 +73,14 @@ function DoGasSpray()
     }
 
     M763.GC.SpawnColliders(StartTrace, LastHitLoc);
+	
+	if (Weapon.Role == ROLE_Authority)
+	{
+		M763Attachment = Weapon_M763Shotgun_Attachment(Weapon.ThirdPersonActor);
+
+		if (M763Attachment != None)
+			M763Attachment.SetGasTraceEnd(LastHitLoc);
+	}
 
     VisualGC = Spawn(class'Weapon_M763Shotgun_GasCloudControl',,, StartTrace);
 

@@ -4,6 +4,11 @@ class Weapon_R9A1Rifle_SecondaryFire extends KFFire;
 // ALTERNATIVE SIGHT ADS
 //=============================================================================
 
+simulated function bool AllowFire()
+{
+    return true;
+}
+
 simulated event ModeDoFire()
 {
     local Weapon_R9A1Rifle_Main R9A1;

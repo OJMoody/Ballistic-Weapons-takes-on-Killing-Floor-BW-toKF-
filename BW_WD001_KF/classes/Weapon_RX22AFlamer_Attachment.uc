@@ -48,14 +48,28 @@ simulated function InstantFireEffects(byte Mode)
 {
     local vector TipLocation;
     local rotator AimRotation;
-	
-	if (Level.NetMode == NM_DedicatedServer || Instigator == None)
+    local PlayerController PC;
+    local Weapon_RX22AFlamer_Main FlamerWeapon;
+    local bool bHideFirstPerson;
+
+    if (Level.NetMode == NM_DedicatedServer || Instigator == None)
         return;
-	
-	SprayLastUpdateTime = Level.TimeSeconds;
+
+    FlamerWeapon = Weapon_RX22AFlamer_Main(Instigator.Weapon);
+
+    if (FlamerWeapon == None)
+        return;
+
+    SprayLastUpdateTime = Level.TimeSeconds;
 
     TipLocation = GetTracerStart();
     AimRotation = Instigator.GetViewRotation();
+
+    PC = PlayerController(Instigator.Controller);
+
+    bHideFirstPerson = Instigator.IsLocallyControlled()
+        && !FlamerWeapon.bBWThirdPersonCamera
+        && (PC == None || !PC.bBehindView);
 
     if (Mode == 0)
     {
@@ -71,12 +85,12 @@ simulated function InstantFireEffects(byte Mode)
 
         if (Flame != None)
         {
-            Flame.bHidden = !Weapon_RX22AFlamer_Main(Instigator.Weapon).bBWThirdPersonCamera;
+            Flame.bHidden = bHideFirstPerson;
             Flame.SetLocation(TipLocation);
             Flame.SetRotation(AimRotation);
             Flame.SetFlameRange(VSize(mHitLocation - Flame.Location));
 
-            Weapon_RX22AFlamer_Main(Instigator.Weapon).Flame = Flame;
+            FlamerWeapon.Flame = Flame;
         }
     }
     else if (Mode == 1)
@@ -93,12 +107,12 @@ simulated function InstantFireEffects(byte Mode)
 
         if (GasSpray != None)
         {
-            GasSpray.bHidden = !Weapon_RX22AFlamer_Main(Instigator.Weapon).bBWThirdPersonCamera;
+            GasSpray.bHidden = bHideFirstPerson;
             GasSpray.SetLocation(TipLocation);
             GasSpray.SetRotation(AimRotation);
             GasSpray.SetFlameRange(VSize(mHitLocation - GasSpray.Location));
 
-            Weapon_RX22AFlamer_Main(Instigator.Weapon).GasSpray = GasSpray;
+            FlamerWeapon.GasSpray = GasSpray;
         }
     }
 }

@@ -25,5 +25,5 @@ defaultproperties
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Pullout'
 	EquipmentCategoryID=5
-	CorrespondingPerkIndex=0
+	CorrespondingPerkIndex=5
 }

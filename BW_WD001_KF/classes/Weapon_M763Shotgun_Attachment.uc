@@ -1,5 +1,79 @@
 class Weapon_M763Shotgun_Attachment extends BallisticAttachment;
 
+var vector GasTraceEnd;
+var byte GasTraceCount;
+var byte OldGasTraceCount;
+
+replication
+{
+    reliable if (Role == ROLE_Authority)
+        GasTraceEnd, GasTraceCount;
+}
+
+//=============================================================================
+// GAS TRACE
+//=============================================================================
+
+function SetGasTraceEnd(vector End)
+{
+    GasTraceEnd = End;
+
+    if (Role == ROLE_Authority)
+        GasTraceCount++;
+
+    // Spawn immediately for the local firing player.
+    if (Instigator != None && Instigator.IsLocallyControlled())
+        SpawnGasTrace(End);
+}
+
+simulated function PostNetReceive()
+{
+    Super.PostNetReceive();
+
+    if (OldGasTraceCount != GasTraceCount)
+    {
+        OldGasTraceCount = GasTraceCount;
+
+        // The local player already spawned their own tracer.
+        if (Instigator == None || !Instigator.IsLocallyControlled())
+            SpawnGasTrace(GasTraceEnd);
+    }
+}
+
+simulated function SpawnGasTrace(vector End)
+{
+    local Weapon_M763Shotgun_GasTraceEmitter Tracer;
+    local BallisticWeapon BW;
+    local vector SpawnLoc;
+    local float Dist;
+
+    if (Level.NetMode == NM_DedicatedServer || !bDoFiringEffects || Instigator == None)
+        return;
+
+    if (Instigator.IsLocallyControlled() && Instigator.IsFirstPerson())
+    {
+        BW = BallisticWeapon(Instigator.Weapon);
+
+        if (BW == None)
+            return;
+
+        SpawnLoc = BW.GetEffectStart();
+    }
+    else
+        SpawnLoc = GetTracerStart();
+
+    Dist = VSize(End - SpawnLoc);
+
+    if (Dist <= mTracerMinDistance)
+        return;
+
+    Tracer = Spawn(class'Weapon_M763Shotgun_GasTraceEmitter', self,, SpawnLoc, Rotator(End - SpawnLoc));
+
+    if (Tracer != None)
+        Tracer.Initialize(Dist);
+}
+
+
 //=============================================================================
 // DEFAULT PROPERTIES
 //=============================================================================

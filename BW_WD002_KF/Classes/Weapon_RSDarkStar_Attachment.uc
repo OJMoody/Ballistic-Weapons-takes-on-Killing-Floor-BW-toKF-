@@ -103,6 +103,7 @@ simulated function InstantFireEffects(byte Mode)
     local vector TipLocation;
     local rotator AimRotation;
     local Weapon_RSDarkStar_Main DarkWeapon;
+    local PlayerController PC;
 
     if (Mode != 1 || Level.NetMode == NM_DedicatedServer || Instigator == None)
         return;
@@ -122,7 +123,17 @@ simulated function InstantFireEffects(byte Mode)
 
     if (Flame != None)
     {
-        Flame.bHidden = !DarkWeapon.bBWThirdPersonCamera;
+        PC = PlayerController(Instigator.Controller);
+
+        Flame.bHidden = false;
+
+        // Hide the world-space flame only in first person.
+        if (Instigator.IsLocallyControlled() && !DarkWeapon.bBWThirdPersonCamera)
+        {
+            if (PC == None || !PC.bBehindView)
+                Flame.bHidden = true;
+        }
+
         Flame.SetLocation(TipLocation);
         Flame.SetRotation(AimRotation);
         Flame.SetFlameRange(VSize(mHitLocation - Flame.Location));

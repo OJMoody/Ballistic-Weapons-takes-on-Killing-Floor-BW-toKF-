@@ -130,7 +130,7 @@ simulated function AdjustIngameScope()
 
 simulated function ToggleR9Sight()
 {
-    if (bIsReloading || bReloadResumePlaying ||
+	if (bIsReloading || bReloadResumePlaying ||
         bBallisticAltReload || ClientState != WS_ReadyToFire)
         return;
 

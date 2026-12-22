@@ -87,6 +87,8 @@ simulated function HitWall(vector HitNormal, actor Wall)
 
 simulated function Explode(vector HitLocation, vector HitNormal)
 {
+	local int Surf;
+	
 	bHasExploded = True;
 
 	if( bDud )
@@ -98,10 +100,10 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 
 	PlaySound(SoundGroup'BWKF_BOGP_SN.BOGP_Explosion',,2.0);
 
-	if ( EffectIsRelevant(Location,false) )
+	if (EffectIsRelevant(Location, false))
 	{
-		Spawn(class'KFMod.KFNadeLExplosion',,,HitLocation + HitNormal*20,rotator(HitNormal));
-		Spawn(ExplosionDecal,self,,HitLocation, rotator(-HitNormal));
+		CheckSurface(HitLocation, HitNormal, Surf);
+		class'BW_Core_KF.IM_Grenade'.static.StartSpawn(HitLocation, HitNormal, Surf, self);
 	}
 
 	BlowUp(HitLocation);
