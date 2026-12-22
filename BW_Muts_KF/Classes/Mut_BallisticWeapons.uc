@@ -563,7 +563,8 @@ defaultproperties
 	BWTraderWeapons(26)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=0)
 	BWTraderWeapons(27)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=2)
 	BWTraderWeapons(28)=(PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup',TraderList=5)
+	BWTraderWeapons(29)=(PickupClass=Class'BW_WD002_KF.Weapon_XMV850Minigun_Pickup',TraderList=3)
 	
-	BWTraderWeapons(29)=(PickupClass=Class'BW_WD003_KF.Weapon_M353Machinegun_Pickup',TraderList=3)
-	BWTraderWeapons(30)=(PickupClass=Class'BW_WD004_KF.Weapon_GRS9Pistol_Pickup',TraderList=5)
+	BWTraderWeapons(30)=(PickupClass=Class'BW_WD003_KF.Weapon_M353Machinegun_Pickup',TraderList=3)
+	BWTraderWeapons(31)=(PickupClass=Class'BW_WD004_KF.Weapon_GRS9Pistol_Pickup',TraderList=5)
 }
