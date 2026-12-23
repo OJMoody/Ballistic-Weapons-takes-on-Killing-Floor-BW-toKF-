@@ -13,6 +13,11 @@ var() Emitter LaserDot;
 
 var bool bNextFireLeft;
 
+
+//=============================================================================
+// AIMING
+//=============================================================================
+
 simulated function ZoomIn(bool bAnimateTransition)
 {
 	if (bLaserToggleInProgress)
@@ -49,122 +54,137 @@ simulated function ZoomOut(bool bAnimateTransition)
 		PlayAnim(SightHipAnim, AnimSpeed, 0.1);
 }
 
+
+//=============================================================================
+// DUAL TO SINGLE CONVERSION
+//=============================================================================
+
 function Weapon_M806Pistol_Main ConvertToSingle()
 {
-    local Weapon_M806Pistol_Main SingleWeapon;
+	local Weapon_M806Pistol_Main SingleWeapon;
 
-    if (Instigator == None)
-        return None;
+	if (Instigator == None)
+		return None;
 
-    SingleWeapon = Spawn(Class'Weapon_M806Pistol_Main');
+	SingleWeapon = Spawn(Class'Weapon_M806Pistol_Main');
 
-    if (SingleWeapon == None)
-        return None;
+	if (SingleWeapon == None)
+		return None;
 
-    SingleWeapon.GiveTo(Instigator);
+	SingleWeapon.GiveTo(Instigator);
 
-    SingleWeapon.Ammo[0].AmmoAmount = AmmoAmount(0) / 2;
-    SingleWeapon.MagAmmoRemaining = MagAmmoRemaining / 2;
+	SingleWeapon.Ammo[0].AmmoAmount = AmmoAmount(0) / 2;
+	SingleWeapon.MagAmmoRemaining = MagAmmoRemaining / 2;
 
-    return SingleWeapon;
+	return SingleWeapon;
 }
+
+
+//=============================================================================
+// DROP WEAPON
+//=============================================================================
 
 function DropFrom(vector StartLocation)
 {
-    local int m;
-    local Pickup Pickup;
-    local Inventory I;
-    local int AmmoThrown, OtherAmmo;
+	local int m;
+	local Pickup Pickup;
+	local Inventory I;
+	local int AmmoThrown, OtherAmmo;
 
-    if (!bCanThrow)
-        return;
+	if (!bCanThrow)
+		return;
 
-    AmmoThrown = AmmoAmount(0);
-    ClientWeaponThrown();
+	AmmoThrown = AmmoAmount(0);
+	ClientWeaponThrown();
 
-    for (m = 0; m < NUM_FIRE_MODES; m++)
-    {
-        if (FireMode[m].bIsFiring)
-            StopFire(m);
-    }
+	for (m = 0; m < NUM_FIRE_MODES; m++)
+	{
+		if (FireMode[m].bIsFiring)
+			StopFire(m);
+	}
 
-    if (Instigator != None)
-        DetachFromPawn(Instigator);
+	if (Instigator != None)
+		DetachFromPawn(Instigator);
 
-    if (Instigator.Health > 0)
-    {
-        OtherAmmo = AmmoThrown / 2;
-        AmmoThrown -= OtherAmmo;
+	if (Instigator.Health > 0)
+	{
+		OtherAmmo = AmmoThrown / 2;
+		AmmoThrown -= OtherAmmo;
 
-        I = Spawn(Class'Weapon_M806Pistol_Main');
+		I = Spawn(Class'Weapon_M806Pistol_Main');
 
-        if (I != None)
-        {
-            I.GiveTo(Instigator);
+		if (I != None)
+		{
+			I.GiveTo(Instigator);
 
-            Weapon(I).Ammo[0].AmmoAmount = OtherAmmo;
-            Weapon_M806Pistol_Main(I).MagAmmoRemaining = MagAmmoRemaining / 2;
+			Weapon(I).Ammo[0].AmmoAmount = OtherAmmo;
+			Weapon_M806Pistol_Main(I).MagAmmoRemaining = MagAmmoRemaining / 2;
 
-            MagAmmoRemaining = Max(
-                MagAmmoRemaining - Weapon_M806Pistol_Main(I).MagAmmoRemaining,
-                0
-            );
-        }
-    }
+			MagAmmoRemaining = Max(
+				MagAmmoRemaining - Weapon_M806Pistol_Main(I).MagAmmoRemaining,
+				0
+			);
+		}
+	}
 
-    Pickup = Spawn(PickupClass,,, StartLocation);
+	Pickup = Spawn(PickupClass,,, StartLocation);
 
-    if (Pickup != None)
-    {
-        Pickup.InitDroppedPickupFor(self);
-        Pickup.Velocity = Velocity;
+	if (Pickup != None)
+	{
+		Pickup.InitDroppedPickupFor(self);
+		Pickup.Velocity = Velocity;
 
-        WeaponPickup(Pickup).AmmoAmount[0] = AmmoThrown;
+		WeaponPickup(Pickup).AmmoAmount[0] = AmmoThrown;
 
-        if (KFWeaponPickup(Pickup) != None)
-            KFWeaponPickup(Pickup).MagAmmoRemaining = MagAmmoRemaining;
+		if (KFWeaponPickup(Pickup) != None)
+			KFWeaponPickup(Pickup).MagAmmoRemaining = MagAmmoRemaining;
 
-        if (Instigator.Health > 0)
-            WeaponPickup(Pickup).bThrown = true;
-    }
+		if (Instigator.Health > 0)
+			WeaponPickup(Pickup).bThrown = true;
+	}
 
-    Destroyed();
-    Destroy();
+	Destroyed();
+	Destroy();
 }
+
+
+//=============================================================================
+// GIVE WEAPON
+//=============================================================================
 
 function GiveTo(pawn Other, optional Pickup Pickup)
 {
-    local Inventory I;
-    local int OldAmmo;
-    local bool bNoPickup;
+	local Inventory I;
+	local int OldAmmo;
+	local bool bNoPickup;
 
-    MagAmmoRemaining = 0;
+	MagAmmoRemaining = 0;
 
-    For (I = Other.Inventory; I != None; I = I.Inventory)
-    {
-        if (Weapon_M806Pistol_Main(I) != None)
-        {
-            if (WeaponPickup(Pickup) != None)
-            {
-                WeaponPickup(Pickup).AmmoAmount[0] += Weapon(I).AmmoAmount(0);
-            }
-            else
-            {
-                OldAmmo = Weapon(I).AmmoAmount(0);
-                bNoPickup = true;
-            }
+	For (I = Other.Inventory; I != None; I = I.Inventory)
+	{
+		if (Weapon_M806Pistol_Main(I) != None)
+		{
+			if (WeaponPickup(Pickup) != None)
+			{
+				WeaponPickup(Pickup).AmmoAmount[0] += Weapon(I).AmmoAmount(0);
+			}
+			else
+			{
+				OldAmmo = Weapon(I).AmmoAmount(0);
+				bNoPickup = true;
+			}
 
-            MagAmmoRemaining = Weapon_M806Pistol_Main(I).MagAmmoRemaining;
+			MagAmmoRemaining = Weapon_M806Pistol_Main(I).MagAmmoRemaining;
 
-            I.Destroyed();
-            I.Destroy();
+			I.Destroyed();
+			I.Destroy();
 
-            Break;
-        }
-    }
+			Break;
+		}
+	}
 
-    if (KFWeaponPickup(Pickup) != None && Pickup.bDropped)
-    MagAmmoRemaining += KFWeaponPickup(Pickup).MagAmmoRemaining;
+	if (KFWeaponPickup(Pickup) != None && Pickup.bDropped)
+		MagAmmoRemaining += KFWeaponPickup(Pickup).MagAmmoRemaining;
 	else
 		MagAmmoRemaining += Class'Weapon_M806Pistol_Main'.Default.MagCapacity;
 
@@ -175,12 +195,17 @@ function GiveTo(pawn Other, optional Pickup Pickup)
 
 	Super(Weapon).GiveTo(Other, Pickup);
 
-    if (bNoPickup)
-    {
-        AddAmmo(OldAmmo, 0);
-        Clamp(Ammo[0].AmmoAmount, 0, MaxAmmo(0));
-    }
+	if (bNoPickup)
+	{
+		AddAmmo(OldAmmo, 0);
+		Clamp(Ammo[0].AmmoAmount, 0, MaxAmmo(0));
+	}
 }
+
+
+//=============================================================================
+// FIRE HAND
+//=============================================================================
 
 simulated function bool GetNextFireLeft()
 {
@@ -197,33 +222,67 @@ simulated function bool IsChamberOpen()
 	return MagAmmoRemaining <= 2;
 }
 
-simulated function name GetDualFireAnim(bool bLeft)
+
+//=============================================================================
+// DUAL FIRE ANIMATION
+//=============================================================================
+
+simulated function UpdateM806FireAnimations(int ClipAmmo)
 {
-    if (bLeft && MagAmmoRemaining == 1)
-        return 'FireLeftOpen';
+	if (ClipAmmo == 1)
+	{
+		FireAnimLeft = 'FireLeftOpen';
+		SightFireAnimLeft = 'SightFireLeftOpen';
 
-    if (!bLeft && MagAmmoRemaining == 2)
-        return 'FireRightOpen';
+		FireAnimRight = 'FireRight';
+		SightFireAnimRight = 'SightFireRight';
+	}
+	else if (ClipAmmo == 2)
+	{
+		FireAnimLeft = 'FireLeft';
+		SightFireAnimLeft = 'SightFireLeft';
 
-    if (bLeft)
-        return 'FireLeft';
+		FireAnimRight = 'FireRightOpen';
+		SightFireAnimRight = 'SightFireRightOpen';
+	}
+	else
+	{
+		FireAnimLeft = 'FireLeft';
+		SightFireAnimLeft = 'SightFireLeft';
 
-    return 'FireRight';
+		FireAnimRight = 'FireRight';
+		SightFireAnimRight = 'SightFireRight';
+	}
 }
 
-simulated function name GetDualSightFireAnim(bool bLeft)
+simulated function PlayDualFireAnimation(bool bLeft)
 {
-    if (bLeft && MagAmmoRemaining == 1)
-        return 'SightFireLeftOpen';
+	local BallisticInstantFire BIF;
+	local int AmmoBeforeShot;
 
-    if (!bLeft && MagAmmoRemaining == 2)
-        return 'SightFireRightOpen';
+	BIF = BallisticInstantFire(FireMode[0]);
 
-    if (bLeft)
-        return 'SightFireLeft';
+	if (BIF != None)
+	{
+		AmmoBeforeShot = MagAmmoRemaining;
 
-    return 'SightFireRight';
+		if (Role == ROLE_Authority)
+			AmmoBeforeShot += BIF.AmmoPerFire;
+
+		UpdateM806FireAnimations(AmmoBeforeShot);
+
+		bLeft = (AmmoBeforeShot % 2) != 0;
+
+		BIF.bLastDualFireLeft = bLeft;
+	}
+
+	Super.PlayDualFireAnimation(bLeft);
 }
+
+
+//=============================================================================
+// ANIMATION SET
+//=============================================================================
 
 simulated function UpdateM806AnimationSet()
 {
@@ -269,32 +328,7 @@ simulated function UpdateM806AnimationSet()
 	// FIRE
 	//=========================================================================
 
-	if (MagAmmoRemaining <= 0)
-	{
-		FireAnimLeft = 'FireLeftOpen';
-		FireAnimRight = 'FireRightOpen';
-	}
-	else
-	{
-		FireAnimLeft = 'FireLeft';
-		FireAnimRight = 'FireRight';
-	}
-
-
-	//=========================================================================
-	// SIGHT FIRE
-	//=========================================================================
-
-	if (MagAmmoRemaining <= 0)
-	{
-		SightFireAnimLeft = 'SightFireLeftOpen';
-		SightFireAnimRight = 'SightFireRightOpen';
-	}
-	else
-	{
-		SightFireAnimLeft = 'SightFireLeft';
-		SightFireAnimRight = 'SightFireRight';
-	}
+	UpdateM806FireAnimations(MagAmmoRemaining);
 
 
 	//=========================================================================
@@ -307,18 +341,6 @@ simulated function UpdateM806AnimationSet()
 		SightHipAnim = 'SightHipOpenRight';
 	else
 		SightHipAnim = 'SightHip';
-
-
-	//=========================================================================
-	// SIGHT IDLE
-	//=========================================================================
-
-	if (MagAmmoRemaining <= 0)
-		IdleAimAnim = 'SightIdleOpen';
-	else if (MagAmmoRemaining == 1)
-		IdleAimAnim = 'SightIdleOpenRight';
-	else
-		IdleAimAnim = 'SightIdle';
 
 
 	//=========================================================================
@@ -438,6 +460,10 @@ simulated function UpdateM806AnimationSet()
 }
 
 
+//=============================================================================
+// IDLE
+//=============================================================================
+
 simulated function PlayIdle()
 {
 	if (bLaserToggleInProgress)
@@ -448,6 +474,10 @@ simulated function PlayIdle()
 	Super.PlayIdle();
 }
 
+
+//=============================================================================
+// RELOAD
+//=============================================================================
 
 simulated function ClientReload()
 {
@@ -460,23 +490,15 @@ simulated function ClientReload()
 }
 
 
+//=============================================================================
+// ACTION LOCK
+//=============================================================================
+
 simulated function bool IsActionLocked()
 {
-    local bool bLocked;
-
-    bLocked = Level.TimeSeconds < LaserFireLockEndTime;
-
-    if (bLaserToggleInProgress || bLocked)
-    {
-        Log("M806 ACTION LOCK CHECK: Role="$Role$
-            " Time="$Level.TimeSeconds$
-            " LockEnd="$LaserFireLockEndTime$
-            " TimerLocked="$bLocked$
-            " LaserAnim="$bLaserToggleInProgress);
-    }
-
-    return bLocked;
+	return Level.TimeSeconds < LaserFireLockEndTime;
 }
+
 
 //=============================================================================
 // SERVER LASER TOGGLE
@@ -484,36 +506,36 @@ simulated function bool IsActionLocked()
 
 function ServerStartLaserToggle()
 {
-    if (!bHasLaser)
-        return;
+	if (!bHasLaser)
+		return;
 
-    if (bIsReloading)
-        return;
+	if (bIsReloading)
+		return;
 
-    if (Instigator != None && Instigator.IsLocallyControlled())
-        StartLaserToggleAnimation();
+	if (Instigator != None && Instigator.IsLocallyControlled())
+		StartLaserToggleAnimation();
 }
 
 simulated function RequestLaserToggle()
 {
-    if (!bHasLaser)
-        return;
+	if (!bHasLaser)
+		return;
 
-    if (bIsReloading)
-        return;
+	if (bIsReloading)
+		return;
 
-    if (bLaserToggleInProgress)
-        return;
+	if (bLaserToggleInProgress)
+		return;
 
-    if (KFHumanPawn(Instigator) != None)
-    {
-        if (KFHumanPawn(Instigator).TorchBatteryLife <= 0)
-            return;
-    }
+	if (KFHumanPawn(Instigator) != None)
+	{
+		if (KFHumanPawn(Instigator).TorchBatteryLife <= 0)
+			return;
+	}
 
-    LaserFireLockEndTime = Level.TimeSeconds + 0.65;
+	LaserFireLockEndTime = Level.TimeSeconds + 0.65;
 
-    StartLaserToggleAnimation();
+	StartLaserToggleAnimation();
 }
 
 
@@ -523,55 +545,55 @@ simulated function RequestLaserToggle()
 
 simulated function StartLaserToggleAnimation()
 {
-    UpdateM806AnimationSet();
-    Super.StartLaserToggleAnimation();
+	UpdateM806AnimationSet();
+	Super.StartLaserToggleAnimation();
 }
 
 simulated function MeleeHoldImpl()
 {
-    if (bLaserToggleInProgress)
-        return;
+	if (bLaserToggleInProgress)
+		return;
 
-    Super.MeleeHoldImpl();
+	Super.MeleeHoldImpl();
 }
 
 simulated function AnimEnd(int Channel)
 {
-    local name AnimName;
-    local float Frame;
-    local float Rate;
+	local name AnimName;
+	local float Frame;
+	local float Rate;
 
-    if (Channel == 0 && bLaserToggleInProgress)
-    {
-        GetAnimParams(0, AnimName, Frame, Rate);
+	if (Channel == 0 && bLaserToggleInProgress)
+	{
+		GetAnimParams(0, AnimName, Frame, Rate);
 
-        if (AnimName == LaserToggleActiveAnim)
-        {
-            bLaserToggleInProgress = false;
-            LaserToggleActiveAnim = '';
-        }
-    }
+		if (AnimName == LaserToggleActiveAnim)
+		{
+			bLaserToggleInProgress = false;
+			LaserToggleActiveAnim = '';
+		}
+	}
 
-    Super.AnimEnd(Channel);
-	
+	Super.AnimEnd(Channel);
+
 	//=========================================================================
-    // DUAL FIRE IDLE UPDATE
-    //=========================================================================
+	// DUAL FIRE IDLE UPDATE
+	//=========================================================================
 
-    if (Channel == DualFireLeftChannel || Channel == DualFireRightChannel)
-    {
-        if (!bDualFireLeftPlaying &&
-            !bDualFireRightPlaying &&
-            !bIsReloading &&
-            !bBallisticReload &&
-            !bBallisticReloadClipIn &&
-            !bLaserToggleInProgress)
-        {
-            PlayIdle();
-        }
+	if (Channel == DualFireLeftChannel || Channel == DualFireRightChannel)
+	{
+		if (!bDualFireLeftPlaying &&
+			!bDualFireRightPlaying &&
+			!bIsReloading &&
+			!bBallisticReload &&
+			!bBallisticReloadClipIn &&
+			!bLaserToggleInProgress)
+		{
+			PlayIdle();
+		}
 
-        return;
-    }
+		return;
+	}
 }
 
 
@@ -581,25 +603,26 @@ simulated function AnimEnd(int Channel)
 
 simulated function ClientSwitchLaser()
 {
-    if (ThirdPersonActor != None)
-        Weapon_M806DualPistol_Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
+	if (ThirdPersonActor != None)
+		Weapon_M806DualPistol_Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
 
-    if (bLaserOn)
-        SpawnLaserDot();
-    else
-        KillLaserDot();
+	if (bLaserOn)
+		SpawnLaserDot();
+	else
+		KillLaserDot();
 }
 
 simulated function bool HandleFlashlightToggle()
 {
-    LightFire();
-    return true;
+	LightFire();
+	return true;
 }
 
 simulated function LightFire()
 {
-    RequestLaserToggle();
+	RequestLaserToggle();
 }
+
 
 //=============================================================================
 // BRING UP
@@ -607,25 +630,21 @@ simulated function LightFire()
 
 simulated function BringUp(optional Weapon PrevWeapon)
 {
-    UpdateM806AnimationSet();
+	UpdateM806AnimationSet();
 
-    Super.BringUp(PrevWeapon);
+	Super.BringUp(PrevWeapon);
 
-    UpdateM806AnimationSet();
+	UpdateM806AnimationSet();
 
-    if (Instigator != None &&
-        Laser == None &&
-        PlayerController(Instigator.Controller) != None)
-    {
-        Laser = Spawn(
-            class'BallisticLaserActor_FPStandard'
-        );
-    }
+	if (Instigator != None &&
+		Laser == None &&
+		PlayerController(Instigator.Controller) != None)
+	{
+		Laser = Spawn(class'BallisticLaserActor_FPStandard');
+	}
 
-    if (ThirdPersonActor != None)
-    {
-        Weapon_M806DualPistol_Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
-    }
+	if (ThirdPersonActor != None)
+		Weapon_M806DualPistol_Attachment(ThirdPersonActor).bLaserOn = bLaserOn;
 }
 
 
@@ -635,9 +654,9 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 simulated function bool PutDown()
 {
-    UpdateM806AnimationSet();
+	UpdateM806AnimationSet();
 
-    return Super.PutDown();
+	return Super.PutDown();
 }
 
 
@@ -647,25 +666,24 @@ simulated function bool PutDown()
 
 simulated function SpawnLaserDot(optional Vector Loc)
 {
-    if (LaserDot == None)
-    {
-        LaserDot = Spawn(
-            class'Weapon_M806Pistol_LaserDot',
-            ,
-            ,
-            Loc
-        );
-    }
+	if (LaserDot == None)
+	{
+		LaserDot = Spawn(
+			class'Weapon_M806Pistol_LaserDot',
+			,
+			,
+			Loc
+		);
+	}
 }
-
 
 simulated function KillLaserDot()
 {
-    if (LaserDot != None)
-    {
-        LaserDot.Kill();
-        LaserDot = None;
-    }
+	if (LaserDot != None)
+	{
+		LaserDot.Kill();
+		LaserDot = None;
+	}
 }
 
 
@@ -674,51 +692,34 @@ simulated function KillLaserDot()
 //=============================================================================
 
 simulated function Vector ConvertFOVs(
-    Vector InVec,
-    float InFOV,
-    float OutFOV,
-    float Distance
+	Vector InVec,
+	float InFOV,
+	float OutFOV,
+	float Distance
 )
 {
-    local Vector ViewLoc;
-    local Vector OutVec;
-    local Vector Dir;
-    local Vector X;
-    local Vector Y;
-    local Vector Z;
+	local Vector ViewLoc;
+	local Vector OutVec;
+	local Vector Dir;
+	local Vector X;
+	local Vector Y;
+	local Vector Z;
+	local Rotator ViewRot;
 
-    local Rotator ViewRot;
+	ViewLoc = Instigator.Location + Instigator.EyePosition();
+	ViewRot = Instigator.GetViewRotation();
 
-    ViewLoc = Instigator.Location + Instigator.EyePosition();
+	Dir = InVec - ViewLoc;
 
-    ViewRot = Instigator.GetViewRotation();
+	GetAxes(ViewRot, X, Y, Z);
 
-    Dir = InVec - ViewLoc;
+	OutVec.X = Distance / Tan(OutFOV * PI / 360);
+	OutVec.Y = (Dir dot Y) * (Distance / Tan(InFOV * PI / 360)) / (Dir dot X);
+	OutVec.Z = (Dir dot Z) * (Distance / Tan(InFOV * PI / 360)) / (Dir dot X);
 
-    GetAxes(
-        ViewRot,
-        X,
-        Y,
-        Z
-    );
+	OutVec = OutVec >> ViewRot;
 
-    OutVec.X =
-        Distance /
-        Tan(OutFOV * PI / 360);
-
-    OutVec.Y =
-        (Dir dot Y) *
-        (Distance / Tan(InFOV * PI / 360)) /
-        (Dir dot X);
-
-    OutVec.Z =
-        (Dir dot Z) *
-        (Distance / Tan(InFOV * PI / 360)) /
-        (Dir dot X);
-
-    OutVec = OutVec >> ViewRot;
-
-    return OutVec + ViewLoc;
+	return OutVec + ViewLoc;
 }
 
 
@@ -728,98 +729,93 @@ simulated function Vector ConvertFOVs(
 
 simulated function DrawLaserSight(Canvas Canvas)
 {
-    local Vector HitLocation;
-    local Vector Start;
-    local Vector End;
-    local Vector HitNormal;
-    local Vector Scale3D;
-    local Vector Loc;
+	local Vector HitLocation;
+	local Vector Start;
+	local Vector End;
+	local Vector HitNormal;
+	local Vector Scale3D;
+	local Vector Loc;
+	local Coords LaserCoords;
+	local Actor Other;
 
-    local Coords LaserCoords;
-    local Actor Other;
+	if (ClientState == WS_Hidden || !bLaserOn || Instigator == None || Instigator.Controller == None || Laser == None)
+		return;
 
-    if (ClientState == WS_Hidden || !bLaserOn || Instigator == None || Instigator.Controller == None || Laser == None)
-        return;
+	//=========================================================================
+	// LASER BONE
+	//=========================================================================
 
-    //=========================================================================
-    // LASER BONE
-    //=========================================================================
+	LaserCoords = GetBoneCoords('laserPoint');
+	Loc = LaserCoords.Origin;
+	Start = Loc;
 
-    LaserCoords = GetBoneCoords('laserPoint');
+	//=========================================================================
+	// LASER AIM
+	//=========================================================================
 
-    Loc = LaserCoords.Origin;
+	End = Start + Normal(LaserCoords.XAxis) * 5000;
 
-    Start = Loc;
+	//=========================================================================
+	// TRACE
+	//=========================================================================
 
-    //=========================================================================
-    // LASER AIM
-    //=========================================================================
+	Other = FireMode[0].Trace(
+		HitLocation,
+		HitNormal,
+		End,
+		Start,
+		true
+	);
 
-    End = Start + Normal(LaserCoords.XAxis) * 5000;
+	if (Other == None)
+		HitLocation = End;
 
-    //=========================================================================
-    // TRACE
-    //=========================================================================
+	//=========================================================================
+	// LASER DOT
+	//=========================================================================
 
-    Other = FireMode[0].Trace(
-        HitLocation,
-        HitNormal,
-        End,
-        Start,
-        true
-    );
+	if (LaserDot == None)
+		SpawnLaserDot(HitLocation);
 
-    if (Other == None)
-        HitLocation = End;
+	if (LaserDot != None)
+	{
+		LaserDot.SetLocation(HitLocation);
 
-    //=========================================================================
-    // LASER DOT
-    //=========================================================================
+		Canvas.DrawActor(
+			LaserDot,
+			false,
+			false,
+			Instigator.Controller.FovAngle
+		);
+	}
 
-    if (LaserDot == None)
-        SpawnLaserDot(HitLocation);
+	//=========================================================================
+	// LASER BEAM
+	//=========================================================================
 
-    if (LaserDot != None)
-    {
-        LaserDot.SetLocation(HitLocation);
+	Laser.SetLocation(Loc);
 
-        Canvas.DrawActor(
-            LaserDot,
-            false,
-            false,
-            Instigator.Controller.FovAngle
-        );
-    }
+	HitLocation = ConvertFOVs(
+		HitLocation,
+		Instigator.Controller.FovAngle,
+		DisplayFOV,
+		400
+	);
 
-    //=========================================================================
-    // LASER BEAM
-    //=========================================================================
+	Laser.SetRotation(Rotator(HitLocation - Loc));
 
-    Laser.SetLocation(Loc);
+	Scale3D.X = VSize(HitLocation - Loc) / 128;
+	Scale3D.Y = 1.000000;
+	Scale3D.Z = 1.000000;
 
-    HitLocation = ConvertFOVs(
-        HitLocation,
-        Instigator.Controller.FovAngle,
-        DisplayFOV,
-        400
-    );
+	Laser.SetDrawScale3D(Scale3D);
 
-    Laser.SetRotation(
-        Rotator(HitLocation - Loc)
-    );
-
-    Scale3D.X = VSize(HitLocation - Loc) / 128;
-    Scale3D.Y = 1.000000;
-    Scale3D.Z = 1.000000;
-
-    Laser.SetDrawScale3D(Scale3D);
-
-    Canvas.DrawActor(
-        Laser,
-        false,
-        false,
-        DisplayFOV
-    );
+	Canvas.DrawActor(
+		Laser,
+		false,
+		false,
+		DisplayFOV
+	);
 }
 
 
@@ -829,10 +825,10 @@ simulated function DrawLaserSight(Canvas Canvas)
 
 simulated event RenderOverlays(Canvas Canvas)
 {
-    Super.RenderOverlays(Canvas);
+	Super.RenderOverlays(Canvas);
 
-    if (!IsInState('Lowered') && !bBWThirdPersonCamera)
-        DrawLaserSight(Canvas);
+	if (!IsInState('Lowered') && !bBWThirdPersonCamera)
+		DrawLaserSight(Canvas);
 }
 
 
@@ -842,15 +838,15 @@ simulated event RenderOverlays(Canvas Canvas)
 
 simulated function Destroyed()
 {
-    default.bLaserOn = false;
+	default.bLaserOn = false;
 
-    if (Laser != None)
-        Laser.Destroy();
+	if (Laser != None)
+		Laser.Destroy();
 
-    if (LaserDot != None)
-        LaserDot.Destroy();
+	if (LaserDot != None)
+		LaserDot.Destroy();
 
-    Super.Destroyed();
+	Super.Destroyed();
 }
 
 
@@ -860,58 +856,58 @@ simulated function Destroyed()
 
 defaultproperties
 {
-    bHasLaser=True
+	bHasLaser=True
 	LaserBatteryClass=class'Weapon_M806Pistol_LaserBattery'
-    LaserOnSound=Sound'BWKF_M806_SN.M806.M806LSight'
-    LaserOffSound=Sound'BWKF_M806_SN.M806.M806LSight'
+	LaserOnSound=Sound'BWKF_M806_SN.M806.M806LSight'
+	LaserOffSound=Sound'BWKF_M806_SN.M806.M806LSight'
 
-    FireModeClass(0)=Class'BW_WD001_KF.Weapon_M806DualPistol_PrimaryFire'
-    FireModeClass(1)=Class'BW_WD001_KF.Weapon_M806DualPistol_SecondaryFire'
-    MeleeFireClass=Class'BW_WD001_KF.Weapon_M806DualPistol_MeleeFire'
+	FireModeClass(0)=Class'BW_WD001_KF.Weapon_M806DualPistol_PrimaryFire'
+	FireModeClass(1)=Class'BW_WD001_KF.Weapon_M806DualPistol_SecondaryFire'
+	MeleeFireClass=Class'BW_WD001_KF.Weapon_M806DualPistol_MeleeFire'
 
-    PickupClass=Class'BW_WD001_KF.Weapon_M806DualPistol_Pickup'
-    AttachmentClass=Class'BW_WD001_KF.Weapon_M806DualPistol_Attachment'
+	PickupClass=Class'BW_WD001_KF.Weapon_M806DualPistol_Pickup'
+	AttachmentClass=Class'BW_WD001_KF.Weapon_M806DualPistol_Attachment'
 
-    ItemName="Dual M806A2 Pistols"
-    Description="M806A2 High Velocity Pistol||Manufacturer: Enravion Combat Solutions|Primary: Powerful single shot|Secondary: Toggle Laser Sight||The M806 is one of the few sidearms capable of making a full-grown Skrith whimper. Although long used by law enforcment organizations, military forces and ordinary civillians, it gained recognition when an elite commando unit was forced to use it on a difficult mission to disable a heavily armoured, Cryon infantry Division. Poor logistics planning left them with a wealth of ammo for the sidearm and little else, but the pistol was so effective in the mission it quickly grew in favour amongst the UTC Infantry Corps. The M806 is capable of massive damage when targetted at the right area and is a generally reliable, backup weapon. Use of a laser sight turns it into a real weapon by allowing the soldier to accurately direct its powerful bullets."
+	ItemName="Dual M806A2 Pistols"
+	Description="M806A2 High Velocity Pistol||Manufacturer: Enravion Combat Solutions|Primary: Powerful single shot|Secondary: Toggle Laser Sight||The M806 is one of the few sidearms capable of making a full-grown Skrith whimper. Although long used by law enforcment organizations, military forces and ordinary civillians, it gained recognition when an elite commando unit was forced to use it on a difficult mission to disable a heavily armoured, Cryon infantry Division. Poor logistics planning left them with a wealth of ammo for the sidearm and little else, but the pistol was so effective in the mission it quickly grew in favour amongst the UTC Infantry Corps. The M806 is capable of massive damage when targetted at the right area and is a generally reliable, backup weapon. Use of a laser sight turns it into a real weapon by allowing the soldier to accurately direct its powerful bullets."
+
 	WeaponReloadAnim=Reload_Dual9mm
-	//altTPAnim="DualiesAttackLeft"
-    MagCapacity=16
-    bShowChargingBar=True
+	MagCapacity=16
+	bShowChargingBar=True
 
-    Mesh=Mesh'BWKF_M806_A.M806Dual_FP_Mesh'
+	Mesh=Mesh'BWKF_M806_A.M806Dual_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000,bUnavailable=True)
 	WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 	CurrentWeaponMode=0
-	
-    Priority=2
-    InventoryGroup=2
-    GroupOffset=2
-    Weight=4.000000
-    bModeZeroCanDryFire=True
+
+	Priority=2
+	InventoryGroup=2
+	GroupOffset=2
+	Weight=4.000000
+	bModeZeroCanDryFire=True
 	bDualWeapon=True
-    PlayerIronSightFOV=65
-    ZoomTime=0.25
-    FastZoomOutTime=0.2
-    bHasAimingMode=True
+	PlayerIronSightFOV=65
+	ZoomTime=0.25
+	FastZoomOutTime=0.2
+	bHasAimingMode=True
 	bPlusOne=True
 
 	HudImage=Texture'BWKF_M806_T.Icons.MedIcon_M806Dual_Unselected'
-    SelectedHudImage=Texture'BWKF_M806_T.Icons.MedIcon_M806Dual_Selected'
+	SelectedHudImage=Texture'BWKF_M806_T.Icons.MedIcon_M806Dual_Selected'
 	TraderInfoTexture=Texture'BWKF_M806_T.Icons.MedIcon_M806Dual'
-	
+
 	ZoomInRotation=(Pitch=0,Yaw=0,Roll=0)
-    PlayerViewOffset=(X=3.000000,Y=0.500000,Z=-2.000000)
-    SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    SightFXClass=Class'BW_WD001_KF.Weapon_M806Pistol_SightLEDs'
-    SightFXBone="Slide"
+	PlayerViewOffset=(X=3.000000,Y=0.500000,Z=-2.000000)
+	SelectSoundRef="BWKF_M806_SN.M806Pullout"
+	PulloutSound=(Sound=Sound'BWKF_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	PutAwaySound=(Sound=Sound'BWKF_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	SightFXClass=Class'BW_WD001_KF.Weapon_M806Pistol_SightLEDs'
+	SightFXBone="Slide"
 	LeftSightFXClass=Class'BW_WD001_KF.Weapon_M806Pistol_SightLEDs'
-    LeftSightFXBone="Slide-2"
-    ClipHitSound=(Sound=Sound'BWKF_M806_SN.M806-ClipHit')
-    ClipOutSound=(Sound=Sound'BWKF_M806_SN.M806-ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_M806_SN.M806-ClipIn')
+	LeftSightFXBone="Slide-2"
+	ClipHitSound=(Sound=Sound'BWKF_M806_SN.M806-ClipHit')
+	ClipOutSound=(Sound=Sound'BWKF_M806_SN.M806-ClipOut')
+	ClipInSound=(Sound=Sound'BWKF_M806_SN.M806-ClipIn')
 }

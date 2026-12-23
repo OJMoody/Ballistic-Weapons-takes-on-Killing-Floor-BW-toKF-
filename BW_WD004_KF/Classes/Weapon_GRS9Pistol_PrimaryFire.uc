@@ -101,7 +101,7 @@ defaultproperties
     StereoFireSoundRef="BWKF_GRS9_SN.GRS9.Glk-Fire"
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
-    FireRate=0.1
+    FireRate=0.14
     RecoilRate=0.05
     maxVerticalRecoilAngle=400
     maxHorizontalRecoilAngle=100

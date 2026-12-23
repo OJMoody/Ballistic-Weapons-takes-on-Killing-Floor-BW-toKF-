@@ -107,6 +107,33 @@ function int PopulateBuyables()
             }
         }
     }
+	
+	//=========================================================================
+    // GRS9
+    //=========================================================================
+
+    for (i = ForSaleBuyables.Length - 1; i >= 0; i--)
+    {
+        // Dual GRS9 owned: remove the single GRS9 from the trader.
+        if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_GRS9Pistol_Pickup')
+        {
+            if (IsInInventory(class'Weapon_GRS9DualPistol_Pickup'))
+            {
+                ForSaleBuyables.Remove(i, 1);
+                continue;
+            }
+        }
+
+        // Single GRS9 owned: dual GRS9 becomes a half-price upgrade.
+        if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_GRS9DualPistol_Pickup')
+        {
+            if (IsInInventory(class'Weapon_GRS9Pistol_Pickup'))
+            {
+                ForSaleBuyables[i].ItemCost = ForSaleBuyables[i].ItemCost / 2;
+                ForSaleBuyables[i].ItemWeight = ForSaleBuyables[i].ItemWeight / 2;
+            }
+        }
+    }
 
     //=========================================================================
     // BALLISTIC HAND GRENADES

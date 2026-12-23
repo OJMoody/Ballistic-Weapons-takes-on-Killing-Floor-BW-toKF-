@@ -9,6 +9,26 @@ var Weapon_GRS9Pistol_LaserGlowFX LaserGlowFX;
 
 
 //=============================================================================
+// HANDLE PICKUP QUERY
+//=============================================================================
+
+function bool HandlePickupQuery(Pickup Item)
+{
+	if (Item.InventoryType == Class)
+	{
+		if (KFPlayerController(Instigator.Controller) != None)
+		{
+			KFPlayerController(Instigator.Controller).PendingAmmo = WeaponPickup(Item).AmmoAmount[0];
+		}
+
+		return false;
+	}
+
+	return Super.HandlePickupQuery(Item);
+}
+
+
+//=============================================================================
 // GRS9 SECONDARY FIRE
 //=============================================================================
 
@@ -209,7 +229,10 @@ simulated function ClientReload()
 
 exec function ReloadMeNow()
 {
-    UpdateGRS9AnimationSet();
+    if (bIsReloading || bBallisticReload || bBallisticReloadClipIn)
+		return;
+	
+	UpdateGRS9AnimationSet();
 
     Super.ReloadMeNow();
 }

@@ -67,8 +67,6 @@ simulated function InitGRS9LaserFlash()
 
 simulated function SetGRS9LaserState(bool bActive, byte Mode)
 {
-	log("GRS9 TP: SetGRS9LaserState RECEIVED Active=" $ bActive $ " Mode=" $ Mode);
-
 	bGRS9LaserActive = bActive;
 	GRS9LaserMode = Mode;
 

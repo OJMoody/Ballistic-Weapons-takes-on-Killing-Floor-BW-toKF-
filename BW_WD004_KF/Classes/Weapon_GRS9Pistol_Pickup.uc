@@ -1,5 +1,33 @@
 class Weapon_GRS9Pistol_Pickup extends BallisticPickup;
 
+function Inventory SpawnCopy(Pawn Other)
+{
+	local Inventory I;
+	local Inventory Result;
+
+	for (I = Other.Inventory; I != None; I = I.Inventory)
+	{
+		if (Weapon_GRS9DualPistol_Main(I) != None)
+			return None;
+
+		if (Weapon_GRS9Pistol_Main(I) != None)
+		{
+			InventoryType = Class'Weapon_GRS9DualPistol_Main';
+
+			Result = Super.SpawnCopy(Other);
+
+			InventoryType = Default.InventoryType;
+
+			return Result;
+		}
+	}
+
+	InventoryType = Default.InventoryType;
+
+	return Super.SpawnCopy(Other);
+}
+
+
 defaultproperties
 {
 	Weight=4.000000
