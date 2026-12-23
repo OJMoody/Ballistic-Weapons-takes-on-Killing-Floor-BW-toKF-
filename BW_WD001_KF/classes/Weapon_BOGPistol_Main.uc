@@ -351,24 +351,6 @@ simulated function AnimEnd(int Channel)
     Super.AnimEnd(Channel);
 }
 
-simulated function Notify_ChangeFireMode()
-{
-	switch (CurrentWeaponMode)
-	{
-		case 0:
-			Skins[3] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Main", class'Material'));
-			break;
-
-		case 1:
-			Skins[3] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Flame", class'Material'));
-			break;
-
-		case 2:
-			Skins[3] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Medic", class'Material'));
-			break;
-	}
-}
-
 simulated function ClientSetDefaultFireMode(byte NewMode)
 {
     if (NewMode >= WeaponModes.Length)
@@ -441,6 +423,33 @@ function ServerSwitchWeaponMode(byte NewMode)
         bServerBOGFireModeClipInPending = true;
         ServerBOGClipInTime = Level.TimeSeconds + ServerClipInDelay;
     }
+}
+
+function ApplySavedWeaponModeMemory(string ModeID)
+{
+    local int ModeNum;
+
+    if (Role != ROLE_Authority || Instigator == None || Instigator.Weapon != self)
+        return;
+
+    ModeNum = FindWeaponModeByID(ModeID);
+
+    if (ModeNum < 0 || ModeNum == CurrentWeaponMode)
+        return;
+
+    CurrentWeaponMode = ModeNum;
+
+    if (FireMode[0] != None)
+    {
+        if (BallisticInstantFire(FireMode[0]) != None)
+            BallisticInstantFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+        else if (BallisticShotgunFire(FireMode[0]) != None)
+            BallisticShotgunFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+    }
+
+    CheckBurstMode();
+
+    ClientSetDefaultFireMode(CurrentWeaponMode);
 }
 
 simulated function ZoomIn(bool bClient)
@@ -537,99 +546,66 @@ simulated function bool PutDown()
 
 function GiveTo(Pawn Other, optional Pickup Pickup)
 {
-	local Weapon_BOGPistol_Pickup BOGPPickup;
+    local Weapon_BOGPistol_Pickup BOGPPickup;
 
-	Super.GiveTo(Other, Pickup);
+    Super.GiveTo(Other, Pickup);
 
-	if (Role != ROLE_Authority)
-		return;
+    if (Role != ROLE_Authority)
+        return;
 
-	BOGPPickup = Weapon_BOGPistol_Pickup(Pickup);
+    BOGPPickup = Weapon_BOGPistol_Pickup(Pickup);
 
-	if (BOGPPickup != None && Pickup.bDropped && BOGPPickup.bHasSavedWeaponMode)
-	{
-		CurrentWeaponMode = BOGPPickup.SavedWeaponMode;
+    if (BOGPPickup != None && Pickup.bDropped && BOGPPickup.bHasSavedWeaponMode)
+    {
+        CurrentWeaponMode = BOGPPickup.SavedWeaponMode;
 
-		switch (CurrentWeaponMode)
-		{
-			case 0:
-				Skins[2] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Main", class'Material'));
-				Skins[3] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Main", class'Material'));
-				break;
+        if (FireMode[0] != None)
+        {
+            if (BallisticInstantFire(FireMode[0]) != None)
+                BallisticInstantFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+            else if (BallisticShotgunFire(FireMode[0]) != None)
+                BallisticShotgunFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+        }
 
-			case 1:
-				Skins[2] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Flame", class'Material'));
-				Skins[3] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Flame", class'Material'));
-				break;
-
-			case 2:
-				Skins[2] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Medic", class'Material'));
-				Skins[3] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Medic", class'Material'));
-				break;
-		}
-
-		if (FireMode[0] != None)
-		{
-			if (BallisticInstantFire(FireMode[0]) != None)
-				BallisticInstantFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
-			else if (BallisticShotgunFire(FireMode[0]) != None)
-				BallisticShotgunFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
-		}
-
-		CheckBurstMode();
-	}
-	else
-	{
-		SetDefaultFireMode();
-	}
+        CheckBurstMode();
+    }
+    else
+    {
+        SetDefaultFireMode();
+    }
 }
 
 function SetDefaultFireMode()
 {
-	local KFPlayerReplicationInfo KFPRI;
-	local byte NewMode;
+    local KFPlayerReplicationInfo KFPRI;
+    local byte NewMode;
 
-	KFPRI = KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+    KFPRI = KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo);
 
-	if (KFPRI == None)
-		return;
+    if (KFPRI == None)
+        return;
 
-	if (KFPRI.ClientVeteranSkill == class'KFVetFieldMedic')
-		NewMode = 2;
-	else if (KFPRI.ClientVeteranSkill == class'KFVetFirebug')
-		NewMode = 1;
-	else
-		NewMode = 0;
+    if (KFPRI.ClientVeteranSkill == class'KFVetFieldMedic')
+        NewMode = 2;
+    else if (KFPRI.ClientVeteranSkill == class'KFVetFirebug')
+        NewMode = 1;
+    else
+        NewMode = 0;
 
-	CurrentWeaponMode = NewMode;
+    CurrentWeaponMode = NewMode;
 
-	switch (CurrentWeaponMode)
-	{
-		case 0:
-			Skins[2] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Main", class'Material'));
-			break;
+    if (FireMode[0] != None)
+    {
+        if (BallisticInstantFire(FireMode[0]) != None)
+            BallisticInstantFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+        else if (BallisticShotgunFire(FireMode[0]) != None)
+            BallisticShotgunFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
+    }
 
-		case 1:
-			Skins[2] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Flame", class'Material'));
-			break;
+    CheckBurstMode();
 
-		case 2:
-			Skins[2] = Material(DynamicLoadObject("BWKF_BOGP_T.Weapon.BOGP_Medic", class'Material'));
-			break;
-	}
-
-	if (FireMode[0] != None)
-	{
-		if (BallisticInstantFire(FireMode[0]) != None)
-			BallisticInstantFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
-		else if (BallisticShotgunFire(FireMode[0]) != None)
-			BallisticShotgunFire(FireMode[0]).SwitchWeaponMode(CurrentWeaponMode);
-	}
-
-	CheckBurstMode();
-	
-	if (Role == ROLE_Authority)
-		ClientSetDefaultFireMode(CurrentWeaponMode);
+    if (Role == ROLE_Authority)
+        ClientSetDefaultFireMode(CurrentWeaponMode);
 }
 
 function float GetAIRating()
@@ -701,9 +677,9 @@ defaultproperties
 	
 	WeaponInertiaADSScale=0.01
 	
-	WeaponModes(0)=(ModeName="Grenade",ModeID="WM_SemiAuto",Value=1.000000)
-    WeaponModes(1)=(ModeName="Flare",ModeID="WM_SemiAuto",Value=1.000000)
-    WeaponModes(2)=(ModeName="Medical Aerosol",ModeID="WM_SemiAuto",Value=1.000000)
+	WeaponModes(0)=(ModeName="Grenade",ModeID="WM_Grenade",Value=1.000000)
+	WeaponModes(1)=(ModeName="Flare",ModeID="WM_Flare",Value=1.000000)
+	WeaponModes(2)=(ModeName="Medical Aerosol",ModeID="WM_MedicalAerosol",Value=1.000000)
 	CurrentWeaponMode=0
 	
 	ServerClipInDelay=1.0

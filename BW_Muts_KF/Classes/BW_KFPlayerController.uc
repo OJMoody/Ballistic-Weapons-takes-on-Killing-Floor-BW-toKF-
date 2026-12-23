@@ -7,6 +7,21 @@ class BW_KFPlayerController extends KFPlayerController;
 var() config bool bUseBWHands;
 var() config bool bAutoSwitchOnEmpty;
 var bool bEnableClassicBehindView;
+var() config byte WeaponModeMemory;
+var BallisticWeapon LastWeaponModeMemoryWeapon;
+
+
+//=============================================================================
+// WEAPON MODE MEMORY
+//=============================================================================
+
+struct BWWeaponModeMemoryType
+{
+    var string WeaponClassName;
+    var string ModeID;
+};
+
+var config array<BWWeaponModeMemoryType> GlobalWeaponModeMemory;
 
 
 //=============================================================================
@@ -74,12 +89,15 @@ replication
 	reliable if (Role < ROLE_Authority)
 		ServerActivateDevilWithin;
 		
+	reliable if (bNetOwner && Role == ROLE_Authority)
+		bEnableClassicBehindView;
+		
+	reliable if (Role < ROLE_Authority)
+		ServerSetWeaponModeMemory;
+		
 	reliable if (Role == ROLE_Authority)
 		ClientStartDarkRampageOverlay,
 		ClientStopDarkRampageOverlay;
-		
-	reliable if (bNetOwner && Role == ROLE_Authority)
-		bEnableClassicBehindView;
 }
 
 function SetPawnClass(string inClass, string inCharacter)
@@ -105,6 +123,116 @@ simulated event PostBeginPlay()
 
     if (BWPRI != None)
         BWPRI.bUseBWHands = bUseBWHands;
+}
+
+
+//=============================================================================
+// WEAPON MODE MEMORY - CLIENT SAVE AND RESTORE
+//=============================================================================
+
+event PlayerTick(float DeltaTime)
+{
+    local BallisticWeapon BW;
+    local BW_PlayerReplicationInfo BWPRI;
+	local string ModeID;
+
+    if (Level.NetMode != NM_DedicatedServer && Pawn != None)
+    {
+        BW = BallisticWeapon(Pawn.Weapon);
+        BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+        if (BW != None && BWPRI != None)
+        {
+            // Save Global weapon mode.
+            if (BW.bWeaponModeMemoryPending)
+            {
+				BW.bWeaponModeMemoryPending = false;
+
+                if (WeaponModeMemory == 2
+                    && BW.IsWeaponModeMemoryEligible(BW.CurrentWeaponMode)
+                    && BW.WeaponModes[BW.CurrentWeaponMode].ModeID != "")
+                {
+                    SetGlobalWeaponModeMemory(
+                        string(BW.Class.Name),
+                        BW.WeaponModes[BW.CurrentWeaponMode].ModeID
+                    );
+                }
+            }
+
+            // Restore Global weapon mode when a weapon is brought up.
+            if (BW.bWeaponModeMemoryRestorePending)
+			{
+				BW.bWeaponModeMemoryRestorePending = false;
+
+				if (WeaponModeMemory == 1)
+					BW.ServerRestoreSessionWeaponModeMemory();
+				else if (WeaponModeMemory == 2)
+				{
+					if (GetGlobalWeaponModeMemory(string(BW.Class.Name), ModeID))
+						BW.ServerRestoreWeaponModeMemory(ModeID);
+				}
+			}
+        }
+    }
+
+    Super.PlayerTick(DeltaTime);
+}
+
+
+//=============================================================================
+// WEAPON MODE MEMORY - GET GLOBAL
+//=============================================================================
+
+function bool GetGlobalWeaponModeMemory(string WeaponClassName, out string ModeID)
+{
+    local int i;
+
+    for (i = 0; i < GlobalWeaponModeMemory.Length; i++)
+    {
+        if (GlobalWeaponModeMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            ModeID = GlobalWeaponModeMemory[i].ModeID;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+//=============================================================================
+// WEAPON MODE MEMORY - SET GLOBAL
+//=============================================================================
+
+function SetGlobalWeaponModeMemory(string WeaponClassName, string ModeID)
+{
+    local int i;
+    local int Index;
+
+    if (WeaponClassName == "" || ModeID == "")
+        return;
+
+    Index = -1;
+
+    for (i = 0; i < GlobalWeaponModeMemory.Length; i++)
+    {
+        if (GlobalWeaponModeMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            Index = i;
+            break;
+        }
+    }
+
+    if (Index == -1)
+    {
+        Index = GlobalWeaponModeMemory.Length;
+        GlobalWeaponModeMemory.Length = Index + 1;
+    }
+
+    GlobalWeaponModeMemory[Index].WeaponClassName = WeaponClassName;
+    GlobalWeaponModeMemory[Index].ModeID = ModeID;
+
+    SaveConfig();
 }
 
 
@@ -962,6 +1090,31 @@ function SwitchToBestWeapon()
     Super.SwitchToBestWeapon();
 }
 
+
+//=============================================================================
+// WEAPON MODE MEMORY - SERVER UPDATE
+//=============================================================================
+
+function ServerSetWeaponModeMemory(byte NewMode)
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Role != ROLE_Authority)
+        return;
+
+    if (NewMode > 2)
+        NewMode = 0;
+
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI != None)
+    {
+        BWPRI.WeaponModeMemory = NewMode;
+        BWPRI.NetUpdateTime = Level.TimeSeconds - 1;
+    }
+}
+
+
 //=============================================================================
 
 defaultproperties
@@ -987,4 +1140,5 @@ defaultproperties
 	// Preference Defaults
 	bUseBWHands=True
 	bAutoSwitchOnEmpty=False
+	WeaponModeMemory=0
 }

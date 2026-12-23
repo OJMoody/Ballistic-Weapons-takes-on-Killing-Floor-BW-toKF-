@@ -523,9 +523,9 @@ defaultproperties
 
     Mesh=Mesh'BWKF_R9A1_A.R9A1_FP_Mesh'
 
-	WeaponModes(0)=(ModeName="Freeze Rounds",ModeID="WM_SemiAuto",Value=1.000000)
-	WeaponModes(1)=(ModeName="Heat Ray",ModeID="WM_SemiAuto",Value=1.000000)
-	WeaponModes(2)=(ModeName="Bullets",ModeID="WM_SemiAuto",Value=1.000000)
+	WeaponModes(0)=(ModeName="Freeze Rounds",ModeID="WM_FreezeRounds",Value=1.000000)
+	WeaponModes(1)=(ModeName="Heat Ray",ModeID="WM_HeatRay",Value=1.000000)
+	WeaponModes(2)=(ModeName="Bullets",ModeID="WM_Bullets",Value=1.000000)
 	CurrentWeaponMode=2
 
     Priority=5

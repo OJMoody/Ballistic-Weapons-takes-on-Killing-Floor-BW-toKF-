@@ -11,6 +11,9 @@ class BallisticWeapon extends KFWeapon
 
 var() bool bHasAtelier;
 
+var bool bWeaponModeMemoryPending;
+var bool bWeaponModeMemoryRestorePending;
+
 
 //=============================================================================
 // FIRE MODES
@@ -374,10 +377,10 @@ var() float FPBrassScale;
 replication
 {
     reliable if (Role < ROLE_Authority)
-        ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt;
+        ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt, ServerRestoreWeaponModeMemory, ServerRestoreSessionWeaponModeMemory;
 
     reliable if (Role == ROLE_Authority)
-		ClientSwitchWeaponMode, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload;
+		ClientSwitchWeaponMode, ClientSaveWeaponModeMemory, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload;
 }
 
 simulated function SetupDualFireAnimationChannels()
@@ -896,39 +899,53 @@ simulated function ConsumeAltLoaded()
 
 function ServerSwitchWeaponMode(byte NewMode)
 {
-	local int StartMode;
+    local int StartMode;
+    local BW_PlayerReplicationInfo BWPRI;
 
-	if (bAltLoaded)
-		return;
+    if (bAltLoaded)
+        return;
 
-	if (WeaponModes.Length == 0)
-		return;
+    if (WeaponModes.Length == 0)
+        return;
 
-	if (NewMode == 255)
-		NewMode = CurrentWeaponMode + 1;
+    if (NewMode == 255)
+        NewMode = CurrentWeaponMode + 1;
 
-	StartMode = NewMode;
+    StartMode = NewMode;
 
-	while (NewMode != CurrentWeaponMode && (NewMode >= WeaponModes.Length || WeaponModes[NewMode].bUnavailable))
-	{
-		if (NewMode >= WeaponModes.Length)
-			NewMode = 0;
-		else
-			NewMode++;
+    while (NewMode != CurrentWeaponMode && (NewMode >= WeaponModes.Length || WeaponModes[NewMode].bUnavailable))
+    {
+        if (NewMode >= WeaponModes.Length)
+            NewMode = 0;
+        else
+            NewMode++;
 
-		if (NewMode == StartMode)
-			return;
-	}
+        if (NewMode == StartMode)
+            return;
+    }
 
-	if (NewMode >= WeaponModes.Length)
-		NewMode = 0;
+    if (NewMode >= WeaponModes.Length)
+        NewMode = 0;
 
-	if (!WeaponModes[NewMode].bUnavailable)
-	{
-		CommonSwitchWeaponMode(NewMode);
-		ClientSwitchWeaponMode(CurrentWeaponMode);
-		NetUpdateTime = Level.TimeSeconds - 1;
-	}
+    if (!WeaponModes[NewMode].bUnavailable)
+    {
+        CommonSwitchWeaponMode(NewMode);
+
+        if (Instigator != None)
+        {
+            BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+            if (BWPRI != None && IsWeaponModeMemoryEligible(NewMode) && WeaponModes[NewMode].ModeID != "")
+                BWPRI.SetWeaponModeMemory(string(Class.Name), WeaponModes[NewMode].ModeID);
+        }
+
+        ClientSwitchWeaponMode(CurrentWeaponMode);
+
+        if (IsWeaponModeMemoryEligible(NewMode) && WeaponModes[NewMode].ModeID != "")
+            ClientSaveWeaponModeMemory();
+
+        NetUpdateTime = Level.TimeSeconds - 1;
+    }
 }
 
 simulated function string GetCurrentWeaponModeName()
@@ -943,6 +960,117 @@ simulated function string GetCurrentWeaponModeName()
 		return "";
 
 	return WeaponModes[CurrentWeaponMode].ModeName;
+}
+
+//-----------------------------------------------------------------------------
+// WEAPON MODE MEMORY
+//-----------------------------------------------------------------------------
+
+simulated function bool IsWeaponModeMemoryEligible(byte ModeNum)
+{
+    if (ModeNum >= WeaponModes.Length)
+        return false;
+
+    return !WeaponModes[ModeNum].bUnavailable;
+}
+
+
+//-----------------------------------------------------------------------------
+// WEAPON MODE MEMORY - FIND MODE
+//-----------------------------------------------------------------------------
+
+simulated function int FindWeaponModeByID(string ModeID)
+{
+    local int i;
+
+    if (ModeID == "")
+        return -1;
+
+    for (i = 0; i < WeaponModes.Length; i++)
+    {
+        if (WeaponModes[i].ModeID ~= ModeID
+            && IsWeaponModeMemoryEligible(i))
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+//-----------------------------------------------------------------------------
+// WEAPON MODE MEMORY - RESTORE
+//-----------------------------------------------------------------------------
+
+simulated function RestoreWeaponModeMemory()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+    local string ModeID;
+    local int ModeNum;
+
+    if (Instigator == None || Instigator.Controller == None)
+        return;
+
+    BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+    if (BWPRI == None || BWPRI.WeaponModeMemory == 0)
+        return;
+
+    // Session memory is stored on the server's PRI.
+    if (BWPRI.WeaponModeMemory == 1)
+    {
+        if (Role != ROLE_Authority)
+            return;
+
+        if (!BWPRI.GetWeaponModeMemory(string(Class.Name), ModeID))
+            return;
+    }
+    else
+        return;
+
+    ModeNum = FindWeaponModeByID(ModeID);
+
+    if (ModeNum >= 0 && ModeNum != CurrentWeaponMode)
+        CommonSwitchWeaponMode(ModeNum);
+}
+
+function ApplySavedWeaponModeMemory(string ModeID)
+{
+    local int ModeNum;
+
+    ModeNum = FindWeaponModeByID(ModeID);
+
+    if (ModeNum < 0 || ModeNum == CurrentWeaponMode)
+        return;
+
+    CommonSwitchWeaponMode(ModeNum);
+    ClientSwitchWeaponMode(CurrentWeaponMode);
+
+    NetUpdateTime = Level.TimeSeconds - 1;
+}
+
+function ServerRestoreWeaponModeMemory(string ModeID)
+{
+    if (Role != ROLE_Authority || Instigator == None || Instigator.Weapon != self)
+        return;
+
+    ApplySavedWeaponModeMemory(ModeID);
+}
+
+function ServerRestoreSessionWeaponModeMemory()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+    local string ModeID;
+
+    if (Role != ROLE_Authority || Instigator == None || Instigator.Weapon != self)
+        return;
+
+    BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+    if (BWPRI == None || !BWPRI.GetWeaponModeMemory(string(Class.Name), ModeID))
+        return;
+
+    ApplySavedWeaponModeMemory(ModeID);
 }
 
 //-----------------------------------------------------------------------------
@@ -966,6 +1094,12 @@ simulated function ClientSwitchWeaponMode(byte NewMode)
 
     CheckBurstMode();
 }
+
+simulated function ClientSaveWeaponModeMemory()
+{
+    bWeaponModeMemoryPending = true;
+}
+
 
 //-----------------------------------------------------------------------------
 // COMMON SWITCH WEAPON MODE
@@ -3186,6 +3320,10 @@ simulated function BringUp(optional Weapon PrevWeapon)
 	}	
 	
 	TryPendingLaserToggle();
+
+	RestoreWeaponModeMemory();
+
+	bWeaponModeMemoryRestorePending = true;
 }
 
 simulated function Timer()

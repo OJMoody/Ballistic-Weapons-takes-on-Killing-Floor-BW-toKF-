@@ -337,16 +337,16 @@ simulated function Notify_AMPOn()
     }
 
     bAmpAttached = true;
-	
-	AMPBattery = 100.0;
-	bAMPDrainStarted = false;
-	bAMPDepleted = false;
 
-	UpdateAMPMaterials();
-	UpdateBatteryHUD();
+    AMPBattery = 100.0;
+    bAMPDrainStarted = false;
+    bAMPDepleted = false;
 
-    // Set the alternate-loaded state and activate ice mode.
-    //SetAltLoaded();
+    UpdateAMPMaterials();
+    UpdateBatteryHUD();
+
+    // Activate AMP weapon mode without setting bAltLoaded.
+    SetWeaponModeDirect(3);
 
     class'BUtil'.static.PlayFullSound(self, AMPOnSound, true);
 
@@ -359,10 +359,10 @@ simulated function Notify_AMPOff()
         AltAmmoLoaded = 0;
 
     bAmpAttached = false;
-	UpdateBatteryHUD();
+    UpdateBatteryHUD();
 
-    // Clear the alternate-loaded state and return to normal mode.
-    ClearAltLoaded();
+    // Return to normal Auto mode without using alternate-loaded state.
+    SetWeaponModeDirect(2);
 
     class'BUtil'.static.PlayFullSound(self, AMPOffSound, true);
 

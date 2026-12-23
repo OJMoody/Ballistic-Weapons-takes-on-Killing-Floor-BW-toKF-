@@ -3,6 +3,7 @@ class BW_KFTab_Preferences extends MidGamePanel;
 var automated GUISectionBackground i_BGPreferences;
 var automated moCheckBox ch_UseBWHands;
 var automated moCheckBox ch_AutoSwitchOnEmpty;
+var automated moComboBox co_WeaponModeMemory;
 
 //=============================================================================
 // INITIALIZATION
@@ -13,17 +14,28 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
     local BW_KFPlayerController BWPC;
 
     Super.InitComponent(MyController, MyOwner);
-	i_BGPreferences.ManageComponent(ch_AutoSwitchOnEmpty);
 
+    i_BGPreferences.ManageComponent(ch_AutoSwitchOnEmpty);
     i_BGPreferences.ManageComponent(ch_UseBWHands);
+    i_BGPreferences.ManageComponent(co_WeaponModeMemory);
+
+    // Add the available weapon mode memory options.
+    co_WeaponModeMemory.AddItem("Standard / Perk");
+    co_WeaponModeMemory.AddItem("Session - Last Saved");
+    co_WeaponModeMemory.AddItem("Global - Last Saved");
 
     BWPC = BW_KFPlayerController(PlayerOwner());
 
     if (BWPC != None)
-	{
-		ch_UseBWHands.SetComponentValue(BWPC.bUseBWHands, true);
-		ch_AutoSwitchOnEmpty.SetComponentValue(BWPC.bAutoSwitchOnEmpty, true);
-	}
+    {
+        ch_UseBWHands.SetComponentValue(BWPC.bUseBWHands, true);
+        ch_AutoSwitchOnEmpty.SetComponentValue(BWPC.bAutoSwitchOnEmpty, true);
+
+        if (BWPC.WeaponModeMemory > 2)
+            BWPC.WeaponModeMemory = 0;
+
+        co_WeaponModeMemory.SetIndex(BWPC.WeaponModeMemory);
+    }
 }
 
 
@@ -36,6 +48,26 @@ function InternalOnChange(GUIComponent Sender)
     local BW_KFPlayerController BWPC;
     local BW_PlayerReplicationInfo BWPRI;
     local BallisticWeapon BW;
+
+	if (Sender == co_WeaponModeMemory)
+    {
+        BWPC = BW_KFPlayerController(PlayerOwner());
+
+        if (BWPC != None)
+        {
+            BWPC.WeaponModeMemory = co_WeaponModeMemory.GetIndex();
+			BWPC.SaveConfig();
+
+			BWPRI = BW_PlayerReplicationInfo(BWPC.PlayerReplicationInfo);
+
+			if (BWPRI != None)
+				BWPRI.WeaponModeMemory = BWPC.WeaponModeMemory;
+
+			BWPC.ServerSetWeaponModeMemory(BWPC.WeaponModeMemory);
+        }
+
+        return;
+    }
 
     if (Sender == ch_AutoSwitchOnEmpty)
 	{
@@ -88,7 +120,7 @@ defaultproperties
     Begin Object Class=GUISectionBackground Name=BWPreferencesBG
         Caption="Weapon Appearance"
         WinWidth=0.50
-        WinHeight=0.25
+        WinHeight=0.35
         WinLeft=0.25
         WinTop=0.08
         RenderWeight=0.1001
@@ -132,6 +164,24 @@ defaultproperties
 		TabOrder=1
 	End Object
 	ch_AutoSwitchOnEmpty=AutoSwitchOnEmptyCheckbox
+	
+	//=============================================================
+    // WEAPON MODE MEMORY
+    //=============================================================
+
+    Begin Object Class=moComboBox Name=WeaponModeMemoryCombo
+        Caption="Weapon Mode Memory"
+        Hint="Choose whether weapon firing modes use their standard settings or remember your last selected mode."
+        CaptionWidth=0.55
+        ComponentJustification=TXTA_Left
+        WinWidth=0.42
+        WinLeft=0.29
+        WinTop=0.27
+        OnChange=InternalOnChange
+        INIOption="@Internal"
+        TabOrder=2
+    End Object
+    co_WeaponModeMemory=WeaponModeMemoryCombo
 
     WinTop=0.15
     WinLeft=0
