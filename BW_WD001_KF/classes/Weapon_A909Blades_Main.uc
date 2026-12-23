@@ -17,7 +17,7 @@ defaultproperties
 	MeleeFireClass=Class'BW_WD001_KF.Weapon_A909Blades_MeleeFire'
     SelectSound=Sound'KF_KnifeSnd.Knife_Select'
     Description="The A909 Skrith Blades are a common Skrith melee weapon. They were a terrible bane of the human armies during the first war. The Skrith used them ruthlessly and with great skill to viciously slice up their enemies. Though the blades are useless at range, they are capable of great harm if the user can sneak up on an opponent. All or most Skrith warriors seem to prefer melee battle, and as such hone their skill with close range weapons. The blades can be extremely deadly when close up, as they can jab and slice very fast."
-    Priority=45
+    Priority=0
     SmallViewOffset=(X=0.000000,Y=0.000000,Z=0.000000)
     GroupOffset=1
     PickupClass=Class'BW_WD001_KF.Weapon_A909Blades_Pickup'

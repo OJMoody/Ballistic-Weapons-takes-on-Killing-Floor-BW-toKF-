@@ -501,9 +501,9 @@ defaultproperties
 	WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto")
 	CurrentWeaponMode=2
 
-    Priority=3
+    Priority=8
     InventoryGroup=3
-    GroupOffset=2
+    GroupOffset=5
     Weight=8.000000
 
     PlayerIronSightFOV=65
@@ -531,10 +531,4 @@ defaultproperties
 	CockSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_Cock')
 	
 	WeaponInertiaADSScale=0.01
-	
-	bScoped=False
-	ScopeTextureOverlay=Texture'BWKF_M46_T.Scope.M46ScopeView'
-	ScopeMaskMaterial=Texture'BWKF_M46_T.Scope.M46ScopeViewRender'
-	ScopeFallbackMaterial=Combiner'BWKF_M46_T.Scope.M46Lens_cmb'
-	ScopeLensMaterialID=2
 }

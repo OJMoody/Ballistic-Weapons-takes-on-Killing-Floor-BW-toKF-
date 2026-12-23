@@ -43,7 +43,7 @@ defaultproperties
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_M806_SN.M806Pullout'
-	EquipmentCategoryID=1
+	EquipmentCategoryID=7
 	CorrespondingPerkIndex=7
 	AtelierMeshScale=2.000000
 }

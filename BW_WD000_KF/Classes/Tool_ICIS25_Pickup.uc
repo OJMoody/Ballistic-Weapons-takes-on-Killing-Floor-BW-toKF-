@@ -19,4 +19,5 @@ defaultproperties
 	AtelierMeshScale=2.000000
 	CollisionHeight=5.000000
 	CorrespondingPerkIndex=4
+	EquipmentCategoryID=4
 }

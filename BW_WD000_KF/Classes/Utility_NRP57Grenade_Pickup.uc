@@ -23,5 +23,6 @@ defaultproperties
     PickupSound=none
     PickupForce="AssaultRiflePickup"
     CollisionHeight=5.000000
-    CorrespondingPerkIndex=4
+    CorrespondingPerkIndex=3
+	EquipmentCategoryID=3
 }

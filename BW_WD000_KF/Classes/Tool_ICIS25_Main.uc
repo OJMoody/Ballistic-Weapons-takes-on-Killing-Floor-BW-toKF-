@@ -306,7 +306,7 @@ defaultproperties
 	Mesh=SkeletalMesh'BWKF_ICIS_A.ICISStim_FP_Mesh'
 	PlayerViewPivot=(Yaw=0)
 	PlayerViewOffset=(X=30.000000,Z=-10.000000)
-	Priority=6
+	Priority=2
 	InventoryGroup=5
 	GroupOffset=1
 	

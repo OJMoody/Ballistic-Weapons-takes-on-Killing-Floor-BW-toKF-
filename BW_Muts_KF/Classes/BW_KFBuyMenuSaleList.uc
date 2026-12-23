@@ -27,11 +27,15 @@ function int PopulateBuyables()
 
     CurrentIndex = Super.PopulateBuyables();
 
+	// Remove entries left over from a previously selected perk.
+	if (CurrentIndex < ForSaleBuyables.Length)
+		ForSaleBuyables.Remove(CurrentIndex, ForSaleBuyables.Length - CurrentIndex);
+
     //=========================================================================
     // WILSON-41
     //=========================================================================
 
-    for (i = ForSaleBuyables.Length - 1; i >= 0; i--)
+    for (i = CurrentIndex - 1; i >= 0; i--)
     {
         // Dual Wilson owned: remove the single Wilson from the trader.
         if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_Wilson41_Pickup')
@@ -39,7 +43,8 @@ function int PopulateBuyables()
             if (IsInInventory(class'Weapon_Wilson41Dual_Pickup'))
             {
                 ForSaleBuyables.Remove(i, 1);
-                continue;
+				CurrentIndex--;
+				continue;
             }
         }
 
@@ -58,7 +63,7 @@ function int PopulateBuyables()
     // M806A2
     //=========================================================================
 
-    for (i = ForSaleBuyables.Length - 1; i >= 0; i--)
+    for (i = CurrentIndex - 1; i >= 0; i--)
     {
         // Dual M806 owned: remove the single M806 from the trader.
         if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_M806Pistol_Pickup')
@@ -66,7 +71,8 @@ function int PopulateBuyables()
             if (IsInInventory(class'Weapon_M806DualPistol_Pickup'))
             {
                 ForSaleBuyables.Remove(i, 1);
-                continue;
+				CurrentIndex--;
+				continue;
             }
         }
 
@@ -85,7 +91,7 @@ function int PopulateBuyables()
     // MARLIN
     //=========================================================================
 
-    for (i = ForSaleBuyables.Length - 1; i >= 0; i--)
+    for (i = CurrentIndex - 1; i >= 0; i--)
     {
         // Dual Marlin owned: remove the single Marlin from the trader.
         if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_MarlinRifle_Pickup')
@@ -93,7 +99,8 @@ function int PopulateBuyables()
             if (IsInInventory(class'Weapon_MarlinDualRifle_Pickup'))
             {
                 ForSaleBuyables.Remove(i, 1);
-                continue;
+				CurrentIndex--;
+				continue;
             }
         }
 
@@ -112,7 +119,7 @@ function int PopulateBuyables()
     // GRS9
     //=========================================================================
 
-    for (i = ForSaleBuyables.Length - 1; i >= 0; i--)
+    for (i = CurrentIndex - 1; i >= 0; i--)
     {
         // Dual GRS9 owned: remove the single GRS9 from the trader.
         if (ForSaleBuyables[i].ItemPickupClass == class'Weapon_GRS9Pistol_Pickup')
@@ -120,7 +127,8 @@ function int PopulateBuyables()
             if (IsInInventory(class'Weapon_GRS9DualPistol_Pickup'))
             {
                 ForSaleBuyables.Remove(i, 1);
-                continue;
+				CurrentIndex--;
+				continue;
             }
         }
 
@@ -139,7 +147,7 @@ function int PopulateBuyables()
     // BALLISTIC HAND GRENADES
     //=========================================================================
 
-    for (i = 0; i < ForSaleBuyables.Length; i++)
+    for (i = 0; i < CurrentIndex; i++)
     {
         if (Class<BallisticHandGrenade>(ForSaleBuyables[i].ItemWeaponClass) != None)
         {
@@ -156,7 +164,7 @@ function int PopulateBuyables()
         }
     }
 
-    return ForSaleBuyables.Length;
+    return CurrentIndex;
 }
 
 defaultproperties

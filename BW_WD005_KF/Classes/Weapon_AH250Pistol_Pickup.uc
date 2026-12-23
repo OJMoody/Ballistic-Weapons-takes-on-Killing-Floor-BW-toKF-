@@ -22,7 +22,7 @@ defaultproperties
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_AH250_SN.Eagle-Pullout'
-	EquipmentCategoryID=1
+	EquipmentCategoryID=2
 	CorrespondingPerkIndex=2
 	AtelierMeshScale=2.000000
 }

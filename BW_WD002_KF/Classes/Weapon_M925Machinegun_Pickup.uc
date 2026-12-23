@@ -24,6 +24,6 @@ defaultproperties
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_M925_SN.M925.M925-Pullout'
-	EquipmentCategoryID=5
+	EquipmentCategoryID=3
 	CorrespondingPerkIndex=3
 }

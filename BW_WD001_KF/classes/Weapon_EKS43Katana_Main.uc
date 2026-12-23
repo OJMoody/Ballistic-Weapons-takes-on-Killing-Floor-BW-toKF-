@@ -16,9 +16,9 @@ defaultproperties
 	MeleeFireClass=Class'BW_WD001_KF.Weapon_EKS43Katana_MeleeFire'
     SelectSound=Sound'BWKF_EKS43_SN.EKS43.EKS-Putaway'
     Description="The EKS-43 sword is one of a few weapons produced by Enravion, not designed for widescale military use. It is an expenisve artefact preferred by collectors and other rare procurers. The blade is forged by the use of both ancient techniques and the most modern technology, making it a mighty weapon with incredible sharpness and legendary Enravion strength. Civilians use the weapon for various training and other personal purposes, while several mercenary groups, most notably, the highly skilled 'Apocalytes', adopted the weapon for use with their more skilled warriors."
-    Priority=45
+    Priority=6
     SmallViewOffset=(X=0.000000,Y=0.000000,Z=0.000000)
-    GroupOffset=1
+    GroupOffset=2
     PickupClass=Class'BW_WD001_KF.Weapon_EKS43Katana_Pickup'
     BobDamping=8.000000
     AttachmentClass=Class'BW_WD001_KF.Weapon_EKS43Katana_Attachment'

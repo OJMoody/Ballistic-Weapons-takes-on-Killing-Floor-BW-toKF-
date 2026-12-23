@@ -24,7 +24,7 @@ defaultproperties
 	PickupForce="AssaultRiflePickup"
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	EquipmentCategoryID=4
+	EquipmentCategoryID=3
 	CorrespondingPerkIndex=3
 	DrawScale=0.500000
 	AtelierMeshScale=0.400000

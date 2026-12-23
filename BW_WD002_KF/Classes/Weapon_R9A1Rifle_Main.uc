@@ -671,9 +671,9 @@ defaultproperties
 	WeaponModes(2)=(ModeName="Bullets",ModeID="WM_SemiAuto",Value=1.000000)
 	CurrentWeaponMode=2
 
-    Priority=3
+    Priority=6
     InventoryGroup=3
-    GroupOffset=1
+    GroupOffset=9
     Weight=6.000000
     bModeZeroCanDryFire=True
     SellValue=400

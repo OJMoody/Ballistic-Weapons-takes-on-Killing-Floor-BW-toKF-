@@ -42,6 +42,6 @@ defaultproperties
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_R9A1_SN.R9A1.USSR-Pullout'
-	EquipmentCategoryID=5
+	EquipmentCategoryID=7
 	CorrespondingPerkIndex=7
 }

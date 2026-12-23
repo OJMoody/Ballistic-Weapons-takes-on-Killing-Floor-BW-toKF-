@@ -686,9 +686,9 @@ defaultproperties
     SelectForce="SwitchToAssaultRifle"
     AIRating=0.650000
     CurrentRating=0.650000
-    Priority=210
+    Priority=4
     InventoryGroup=2
-    GroupOffset=5
+    GroupOffset=3
     BobDamping=6.000000
     LightType=LT_None
     LightBrightness=0.000000

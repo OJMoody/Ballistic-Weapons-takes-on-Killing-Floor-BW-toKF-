@@ -547,9 +547,9 @@ defaultproperties
     WeaponModes(3)=(ModeName="AMP: Ice Squall",ModeID="WM_FullAuto",bUnavailable=True)
     CurrentWeaponMode=2
 
-    Priority=3
+    Priority=5
     InventoryGroup=3
-    GroupOffset=2
+    GroupOffset=3
     Weight=5.000000
 	
 	SightFXClass=Class'BW_WD001_KF.Weapon_XK2SMG_SightLEDs'

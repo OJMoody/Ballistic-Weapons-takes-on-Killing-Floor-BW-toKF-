@@ -21,4 +21,5 @@ defaultproperties
 	AtelierMesh=StaticMesh'BWKF_A909_SM.Pickups.A909_MainAtelier_SM'
 	CollisionHeight=5.000000
 	CorrespondingPerkIndex=4
+	EquipmentCategoryID=4
 }

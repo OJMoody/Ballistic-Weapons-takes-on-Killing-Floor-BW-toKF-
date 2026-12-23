@@ -600,9 +600,9 @@ defaultproperties
     WeaponModes(2)=(ModeName="Fire Bomb",ModeID="WM_FullAuto")
     CurrentWeaponMode=0
 
-    Priority=4
+    Priority=10
     InventoryGroup=4
-    GroupOffset=1
+    GroupOffset=6
     Weight=10.000000
     bModeZeroCanDryFire=True
     SellValue=800

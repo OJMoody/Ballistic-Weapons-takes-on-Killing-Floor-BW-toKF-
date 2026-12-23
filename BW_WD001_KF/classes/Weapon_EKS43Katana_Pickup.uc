@@ -21,4 +21,5 @@ defaultproperties
 	AtelierMesh=StaticMesh'BWKF_EKS43_SM.Pickups.EKS_MainAtelier_SM'
 	CollisionHeight=5.000000
 	CorrespondingPerkIndex=4
+	EquipmentCategoryID=4
 }

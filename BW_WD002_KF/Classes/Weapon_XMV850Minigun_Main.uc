@@ -222,9 +222,9 @@ defaultproperties
 	WeaponModes(2)=(ModeName="3600 RPM",ModeID="WM_FullAuto")
 	CurrentWeaponMode=0
 
-    Priority=4
+    Priority=15
     InventoryGroup=4
-    GroupOffset=1
+    GroupOffset=7
     Weight=15.000000
     bModeZeroCanDryFire=True
     SellValue=2000

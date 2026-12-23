@@ -24,6 +24,6 @@ defaultproperties
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
 	PickupSound=Sound'BWKF_59M_SN.UZI.UZI-Pullout'
-	EquipmentCategoryID=5
+	EquipmentCategoryID=0
 	CorrespondingPerkIndex=0
 }

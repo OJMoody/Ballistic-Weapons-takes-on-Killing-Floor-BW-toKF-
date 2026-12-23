@@ -466,7 +466,7 @@ defaultproperties
 
 	Priority=4
 	InventoryGroup=2
-	GroupOffset=1
+	GroupOffset=13
 	Weight=4.000000
 	bModeZeroCanDryFire=True
 	SellValue=300

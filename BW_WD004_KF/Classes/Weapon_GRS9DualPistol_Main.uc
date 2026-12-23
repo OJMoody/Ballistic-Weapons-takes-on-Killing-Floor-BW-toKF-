@@ -885,9 +885,9 @@ defaultproperties
 	WeaponModes(2)=(ModeName="Laser: Overcharge",ModeID="WM_FullAuto")
 	CurrentWeaponMode=1
 
-	Priority=4
+	Priority=8
 	InventoryGroup=2
-	GroupOffset=1
+	GroupOffset=14
 	Weight=8.000000
 	bModeZeroCanDryFire=True
 	SellValue=600

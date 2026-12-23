@@ -768,7 +768,7 @@ defaultproperties
 	WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto")
 	CurrentWeaponMode=2
 
-    Priority=3
+    Priority=7
     InventoryGroup=3
     GroupOffset=2
     Weight=7.000000

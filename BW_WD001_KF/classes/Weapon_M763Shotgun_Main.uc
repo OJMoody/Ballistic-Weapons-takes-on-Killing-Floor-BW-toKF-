@@ -197,7 +197,7 @@ defaultproperties
 	
 	CurrentWeaponMode=0
 
-    Priority=3
+    Priority=6
     InventoryGroup=3
     GroupOffset=1
     Weight=6.000000

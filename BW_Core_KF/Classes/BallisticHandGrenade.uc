@@ -517,7 +517,7 @@ defaultproperties
     Weight=0.000000
     InventoryGroup=5
     GroupOffset=3
-    Priority=4
+    Priority=0
 
     bKFNeverThrow=True
 

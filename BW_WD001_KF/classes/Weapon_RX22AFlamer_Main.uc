@@ -257,7 +257,7 @@ defaultproperties
 	
 	FlamerMoveSlowdown=7.7
 	
-	Priority=4
+	Priority=11
     InventoryGroup=4
     GroupOffset=1
 	Weight=11.000000
