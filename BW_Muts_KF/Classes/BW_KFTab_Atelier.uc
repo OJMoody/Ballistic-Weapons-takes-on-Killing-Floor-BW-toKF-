@@ -884,16 +884,52 @@ function int FindGroupOverride(class<BallisticWeapon> WeaponClass)
 
 function byte GetWeaponGroup(class<BallisticWeapon> WeaponClass)
 {
-    local int i;
+    local BW_KFPlayerController BWPC;
+    local Inventory Inv;
+    local BallisticWeapon BW;
+    local byte SavedGroup;
 
     if (WeaponClass == None)
         return 1;
 
-    i = FindGroupOverride(WeaponClass);
+    BWPC = BW_KFPlayerController(PlayerOwner());
 
-    if (i != -1)
-        return Clamp(AtelierGroupOverrides[i].InventoryGroup, 1, 5);
+    // Session - Last Saved.
+    if (!IsAtelierEquipment(WeaponClass) && BWPC != None)
+    {
+        if (BWPC.SlotMemoryMode == 1)
+        {
+            if (BWPC.GetSessionSlotMemory(
+                string(WeaponClass.Name),
+                SavedGroup))
+                return Clamp(SavedGroup, 1, 5);
+        }
 
+        // Global - Last Saved.
+        else if (BWPC.SlotMemoryMode == 2)
+        {
+            if (BWPC.GetGlobalSlotMemory(
+                string(WeaponClass.Name),
+                SavedGroup))
+                return Clamp(SavedGroup, 1, 5);
+        }
+    }
+
+    // Read the actual group from the currently owned weapon.
+    if (PlayerOwner() != None && PlayerOwner().Pawn != None)
+    {
+        for (Inv = PlayerOwner().Pawn.Inventory;
+             Inv != None;
+             Inv = Inv.Inventory)
+        {
+            BW = BallisticWeapon(Inv);
+
+            if (BW != None && BW.Class == WeaponClass)
+                return Clamp(BW.InventoryGroup, 1, 5);
+        }
+    }
+
+    // No owned instance or saved assignment.
     return Clamp(WeaponClass.default.InventoryGroup, 1, 5);
 }
 
@@ -906,12 +942,16 @@ function SetWeaponGroup(
     local Inventory Inv;
     local BallisticWeapon BW;
     local BW_AtelierWeaponList AtelierList;
+    local BW_KFPlayerController BWPC;
 
     if (WeaponClass == None)
         return;
 
     NewGroup = Clamp(NewGroup, 1, 5);
 
+    BWPC = BW_KFPlayerController(PlayerOwner());
+
+    // Update the Atelier's temporary working list.
     i = FindGroupOverride(WeaponClass);
 
     if (i == -1)
@@ -923,6 +963,31 @@ function SetWeaponGroup(
     }
 
     AtelierGroupOverrides[i].InventoryGroup = NewGroup;
+
+    // Save according to the selected memory mode.
+    if (BWPC != None)
+    {
+        if (BWPC.SlotMemoryMode == 1)
+        {
+            BWPC.SetSessionSlotMemory(
+                string(WeaponClass.Name),
+                NewGroup);
+
+            BWPC.ServerSetSlotMemory(
+                string(WeaponClass.Name),
+                NewGroup);
+        }
+        else if (BWPC.SlotMemoryMode == 2)
+        {
+            BWPC.SetGlobalSlotMemory(
+                string(WeaponClass.Name),
+                NewGroup);
+
+            BWPC.ServerSetSlotMemory(
+                string(WeaponClass.Name),
+                NewGroup);
+        }
+    }
 
     // Update the displayed inventory group.
     if (WeaponList != None && WeaponList.List != None)

@@ -9,6 +9,7 @@ var() config bool bAutoSwitchOnEmpty;
 var bool bEnableClassicBehindView;
 var() config byte WeaponModeMemory;
 var BallisticWeapon LastWeaponModeMemoryWeapon;
+var() config byte SlotMemoryMode;
 
 
 //=============================================================================
@@ -22,6 +23,20 @@ struct BWWeaponModeMemoryType
 };
 
 var config array<BWWeaponModeMemoryType> GlobalWeaponModeMemory;
+
+
+//=============================================================================
+// GLOBAL SLOT MEMORY
+//=============================================================================
+
+struct BWSlotMemoryType
+{
+    var string WeaponClassName;
+    var byte InventoryGroup;
+};
+
+var config array<BWSlotMemoryType> GlobalSlotMemory;
+var array<BWSlotMemoryType> SessionSlotMemory;
 
 
 //=============================================================================
@@ -93,7 +108,8 @@ replication
 		bEnableClassicBehindView;
 		
 	reliable if (Role < ROLE_Authority)
-		ServerSetWeaponModeMemory;
+		ServerSetWeaponModeMemory,
+		ServerSetSlotMemory;
 		
 	reliable if (Role == ROLE_Authority)
 		ClientStartDarkRampageOverlay,
@@ -233,6 +249,118 @@ function SetGlobalWeaponModeMemory(string WeaponClassName, string ModeID)
     GlobalWeaponModeMemory[Index].ModeID = ModeID;
 
     SaveConfig();
+}
+
+
+//=============================================================================
+// GLOBAL SLOT MEMORY - GET
+//=============================================================================
+
+function bool GetGlobalSlotMemory(string WeaponClassName, out byte InventoryGroup)
+{
+    local int i;
+
+    for (i = 0; i < GlobalSlotMemory.Length; i++)
+    {
+        if (GlobalSlotMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            InventoryGroup = GlobalSlotMemory[i].InventoryGroup;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+//=============================================================================
+// GLOBAL SLOT MEMORY - SET
+//=============================================================================
+
+function SetGlobalSlotMemory(string WeaponClassName, byte InventoryGroup)
+{
+    local int i;
+    local int Index;
+
+    if (WeaponClassName == "")
+        return;
+
+    Index = -1;
+
+    for (i = 0; i < GlobalSlotMemory.Length; i++)
+    {
+        if (GlobalSlotMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            Index = i;
+            break;
+        }
+    }
+
+    if (Index == -1)
+    {
+        Index = GlobalSlotMemory.Length;
+        GlobalSlotMemory.Length = Index + 1;
+    }
+
+    GlobalSlotMemory[Index].WeaponClassName = WeaponClassName;
+    GlobalSlotMemory[Index].InventoryGroup = Clamp(InventoryGroup, 1, 5);
+
+    SaveConfig();
+}
+
+
+//=============================================================================
+// SESSION SLOT MEMORY - GET
+//=============================================================================
+
+function bool GetSessionSlotMemory(string WeaponClassName, out byte InventoryGroup)
+{
+    local int i;
+
+    for (i = 0; i < SessionSlotMemory.Length; i++)
+    {
+        if (SessionSlotMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            InventoryGroup = SessionSlotMemory[i].InventoryGroup;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+//=============================================================================
+// SESSION SLOT MEMORY - SET
+//=============================================================================
+
+function SetSessionSlotMemory(string WeaponClassName, byte InventoryGroup)
+{
+    local int i;
+    local int Index;
+
+    if (WeaponClassName == "")
+        return;
+
+    Index = -1;
+
+    for (i = 0; i < SessionSlotMemory.Length; i++)
+    {
+        if (SessionSlotMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            Index = i;
+            break;
+        }
+    }
+
+    if (Index == -1)
+    {
+        Index = SessionSlotMemory.Length;
+        SessionSlotMemory.Length = Index + 1;
+    }
+
+    SessionSlotMemory[Index].WeaponClassName = WeaponClassName;
+    SessionSlotMemory[Index].InventoryGroup = Clamp(InventoryGroup, 1, 5);
 }
 
 
@@ -1116,6 +1244,32 @@ function ServerSetWeaponModeMemory(byte NewMode)
 
 
 //=============================================================================
+// SLOT MEMORY - SERVER UPDATE
+//=============================================================================
+
+function ServerSetSlotMemory(string WeaponClassName, byte InventoryGroup)
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Role != ROLE_Authority)
+        return;
+
+    if (WeaponClassName == "")
+        return;
+
+    InventoryGroup = Clamp(InventoryGroup, 1, 5);
+
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI == None)
+        return;
+
+    BWPRI.SetSlotMemory(WeaponClassName, InventoryGroup);
+    BWPRI.NetUpdateTime = Level.TimeSeconds - 1;
+}
+
+
+//=============================================================================
 
 defaultproperties
 {
@@ -1141,4 +1295,5 @@ defaultproperties
 	bUseBWHands=True
 	bAutoSwitchOnEmpty=False
 	WeaponModeMemory=0
+	SlotMemoryMode=0
 }

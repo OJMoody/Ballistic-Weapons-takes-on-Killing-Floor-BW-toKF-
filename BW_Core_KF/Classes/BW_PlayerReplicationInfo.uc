@@ -19,6 +19,19 @@ var array<BWWeaponModeMemoryType> SessionWeaponModeMemory;
 
 
 //=============================================================================
+// SLOT MEMORY
+//=============================================================================
+
+struct BWSlotMemoryType
+{
+    var string WeaponClassName;
+    var byte InventoryGroup;
+};
+
+var array<BWSlotMemoryType> SessionSlotMemory;
+
+
+//=============================================================================
 // WEAPON MODE MEMORY - GET
 //=============================================================================
 
@@ -31,6 +44,27 @@ function bool GetWeaponModeMemory(string WeaponClassName, out string ModeID)
         if (SessionWeaponModeMemory[i].WeaponClassName ~= WeaponClassName)
         {
             ModeID = SessionWeaponModeMemory[i].ModeID;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+//=============================================================================
+// SLOT MEMORY - GET
+//=============================================================================
+
+function bool GetSlotMemory(string WeaponClassName, out byte InventoryGroup)
+{
+    local int i;
+
+    for (i = 0; i < SessionSlotMemory.Length; i++)
+    {
+        if (SessionSlotMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            InventoryGroup = SessionSlotMemory[i].InventoryGroup;
             return true;
         }
     }
@@ -70,6 +104,40 @@ function SetWeaponModeMemory(string WeaponClassName, string ModeID)
 
     SessionWeaponModeMemory[Index].WeaponClassName = WeaponClassName;
     SessionWeaponModeMemory[Index].ModeID = ModeID;
+}
+
+
+//=============================================================================
+// SLOT MEMORY - SET
+//=============================================================================
+
+function SetSlotMemory(string WeaponClassName, byte InventoryGroup)
+{
+    local int i;
+    local int Index;
+
+    if (WeaponClassName == "")
+        return;
+
+    Index = -1;
+
+    for (i = 0; i < SessionSlotMemory.Length; i++)
+    {
+        if (SessionSlotMemory[i].WeaponClassName ~= WeaponClassName)
+        {
+            Index = i;
+            break;
+        }
+    }
+
+    if (Index == -1)
+    {
+        Index = SessionSlotMemory.Length;
+        SessionSlotMemory.Length = Index + 1;
+    }
+
+    SessionSlotMemory[Index].WeaponClassName = WeaponClassName;
+    SessionSlotMemory[Index].InventoryGroup = Clamp(InventoryGroup, 1, 5);
 }
 
 

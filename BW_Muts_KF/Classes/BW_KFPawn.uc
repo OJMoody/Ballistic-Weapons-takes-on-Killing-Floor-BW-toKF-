@@ -70,6 +70,76 @@ simulated exec function ToggleFlashlight()
         ChangedWeapon();
 }
 
+
+//=============================================================================
+// SLOT MEMORY - INVENTORY RESTORE
+//=============================================================================
+
+function bool AddInventory(Inventory NewItem)
+{
+    local BallisticWeapon BW;
+    local BW_KFPlayerController BWPC;
+    local BW_PlayerReplicationInfo BWPRI;
+    local byte SavedGroup;
+
+    if (NewItem == None)
+        return false;
+
+    if (!Super.AddInventory(NewItem))
+        return false;
+
+    if (Role != ROLE_Authority)
+        return true;
+
+    BW = BallisticWeapon(NewItem);
+
+    if (BW == None)
+        return true;
+
+    // Exclude equipment and grenades.
+    if (BallisticHandGrenade(BW) != None
+        || BW.Class == class'BW_WD000_KF.Tool_ICIS25_Main'
+        || BW.Class == class'BW_WD000_KF.Tool_WD200_Main')
+        return true;
+
+    BWPC = BW_KFPlayerController(Controller);
+
+    if (BWPC == None)
+        return true;
+
+    // Standard mode.
+    if (BWPC.SlotMemoryMode == 0)
+        return true;
+
+    // Session - Last Saved.
+    if (BWPC.SlotMemoryMode == 1)
+    {
+        BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+        if (BWPRI != None
+            && BWPRI.GetSlotMemory(string(BW.Class.Name), SavedGroup))
+        {
+            BW.InventoryGroup = Clamp(SavedGroup, 1, 5);
+        }
+
+        return true;
+    }
+
+    // Global - Last Saved.
+    if (BWPC.SlotMemoryMode == 2)
+    {
+        if (BWPC.GetGlobalSlotMemory(
+            string(BW.Class.Name),
+            SavedGroup))
+        {
+            BW.InventoryGroup = Clamp(SavedGroup, 1, 5);
+        }
+    }
+
+    return true;
+}
+
+
 //=============================================================================
 // SERVER BUY WEAPON
 //=============================================================================

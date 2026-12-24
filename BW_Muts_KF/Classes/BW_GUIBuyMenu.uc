@@ -19,6 +19,14 @@ function bool ButtonClicked(GUIComponent Sender)
     return Super.ButtonClicked(Sender);
 }
 
+event Opened(GUIComponent Sender)
+{
+    Super.Opened(Sender);
+
+    // The shop opens on the standard Store tab.
+    SetAtelierWeightLayout(false);
+}
+
 function SetAtelierWeightLayout(bool bAtelier)
 {
     if (WeightBG != None)

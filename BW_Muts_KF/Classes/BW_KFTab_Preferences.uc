@@ -4,6 +4,7 @@ var automated GUISectionBackground i_BGPreferences;
 var automated moCheckBox ch_UseBWHands;
 var automated moCheckBox ch_AutoSwitchOnEmpty;
 var automated moComboBox co_WeaponModeMemory;
+var automated moComboBox co_SlotMemoryMode;
 
 //=============================================================================
 // INITIALIZATION
@@ -18,11 +19,15 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
     i_BGPreferences.ManageComponent(ch_AutoSwitchOnEmpty);
     i_BGPreferences.ManageComponent(ch_UseBWHands);
     i_BGPreferences.ManageComponent(co_WeaponModeMemory);
+	i_BGPreferences.ManageComponent(co_SlotMemoryMode);
 
     // Add the available weapon mode memory options.
-    co_WeaponModeMemory.AddItem("Standard / Perk");
+    co_WeaponModeMemory.AddItem("Standard");
     co_WeaponModeMemory.AddItem("Session - Last Saved");
     co_WeaponModeMemory.AddItem("Global - Last Saved");
+	co_SlotMemoryMode.AddItem("Standard");
+	co_SlotMemoryMode.AddItem("Session - Last Saved");
+	co_SlotMemoryMode.AddItem("Global - Last Saved");
 
     BWPC = BW_KFPlayerController(PlayerOwner());
 
@@ -35,6 +40,11 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
             BWPC.WeaponModeMemory = 0;
 
         co_WeaponModeMemory.SetIndex(BWPC.WeaponModeMemory);
+		
+		if (BWPC.SlotMemoryMode > 2)
+			BWPC.SlotMemoryMode = 0;
+
+		co_SlotMemoryMode.SetIndex(BWPC.SlotMemoryMode);
     }
 }
 
@@ -48,6 +58,19 @@ function InternalOnChange(GUIComponent Sender)
     local BW_KFPlayerController BWPC;
     local BW_PlayerReplicationInfo BWPRI;
     local BallisticWeapon BW;
+
+	if (Sender == co_SlotMemoryMode)
+	{
+		BWPC = BW_KFPlayerController(PlayerOwner());
+
+		if (BWPC != None)
+		{
+			BWPC.SlotMemoryMode = co_SlotMemoryMode.GetIndex();
+			BWPC.SaveConfig();
+		}
+
+		return;
+	}
 
 	if (Sender == co_WeaponModeMemory)
     {
@@ -120,7 +143,7 @@ defaultproperties
     Begin Object Class=GUISectionBackground Name=BWPreferencesBG
         Caption="Weapon Appearance"
         WinWidth=0.50
-        WinHeight=0.35
+        WinHeight=0.40
         WinLeft=0.25
         WinTop=0.08
         RenderWeight=0.1001
@@ -158,7 +181,7 @@ defaultproperties
 		ComponentJustification=TXTA_Left
 		WinWidth=0.42
 		WinLeft=0.29
-		WinTop=0.22
+		WinTop=0.195
 		OnChange=InternalOnChange
 		INIOption="@Internal"
 		TabOrder=1
@@ -176,12 +199,30 @@ defaultproperties
         ComponentJustification=TXTA_Left
         WinWidth=0.42
         WinLeft=0.29
-        WinTop=0.27
+        WinTop=0.22
         OnChange=InternalOnChange
         INIOption="@Internal"
         TabOrder=2
     End Object
     co_WeaponModeMemory=WeaponModeMemoryCombo
+	
+	//=============================================================
+	// SLOT MEMORY MODE
+	//=============================================================
+
+	Begin Object Class=moComboBox Name=SlotMemoryModeCombo
+		Caption="Slot Memory Mode"
+		Hint="Choose whether custom weapon inventory slots are reset, remembered for the session, or saved globally."
+		CaptionWidth=0.55
+		ComponentJustification=TXTA_Left
+		WinWidth=0.42
+		WinLeft=0.29
+		WinTop=0.245
+		OnChange=InternalOnChange
+		INIOption="@Internal"
+		TabOrder=3
+	End Object
+	co_SlotMemoryMode=SlotMemoryModeCombo
 
     WinTop=0.15
     WinLeft=0
