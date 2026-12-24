@@ -336,7 +336,7 @@ defaultproperties
      Emitters(10)=SpriteEmitter'Weapon_XK2SMG_IceFlashEmitter.SpriteEmitter8'
 	 
 	 Begin Object Class=MeshEmitter Name=MeshEmitter3
-         StaticMesh=StaticMesh'BWKF_XK2_SM.MuzzleFlash.XK2MuzzleFlash'
+         StaticMesh=StaticMesh'BWKF_WD001_XK2_SM.MuzzleFlash.XK2MuzzleFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

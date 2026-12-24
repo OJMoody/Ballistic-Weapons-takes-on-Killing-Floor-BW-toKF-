@@ -2,11 +2,11 @@ class Weapon_M763Shotgun_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_M763_SM.M763_MainPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD001_M763_SM.M763_MainPickup_SM'
 	InventoryType=Class'BW_WD001_KF.Weapon_M763Shotgun_Main'
-	PickupSound=Sound'BWKF_M763_SN.M763.M763Pullout'
-	StaticMesh=StaticMesh'BWKF_M763_SM.M763_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_M763_SM.M763_MainAtelier_SM'
+	PickupSound=Sound'BWKF_WD001_M763_SN.M763.M763Pullout'
+	StaticMesh=StaticMesh'BWKF_WD001_M763_SM.M763_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD001_M763_SM.M763_MainAtelier_SM'
 	
 	Weight=6.000000
 	cost=700

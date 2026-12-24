@@ -41,17 +41,17 @@ defaultproperties
 	ItemName="GRS-9 Pistol"
 	ItemShortName="GRS-9 Pistol"
 	AmmoItemName="9mm JHP Bullets"
-	AmmoMesh=StaticMesh'BWKF_GRS9_SM.Pickups.GRS9_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD004_GRS9_SM.Pickups.GRS9_ClipPickup_SM'
 	InventoryType=Class'BW_WD004_KF.Weapon_GRS9Pistol_Main'
 	PickupMessage="You got the GRS-9 Pistol"
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_GRS9_SM.Pickups.GRS9_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_GRS9_SM.Pickups.GRS9_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD004_GRS9_SM.Pickups.GRS9_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD004_GRS9_SM.Pickups.GRS9_MainAtelier_SM'
 	DrawScale=1.200000
 	AtelierMeshScale=2.000000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	PickupSound=Sound'BWKF_GRS9_SN.GRS9.Glk-Pullout'
+	PickupSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Pullout'
 	EquipmentCategoryID=5
 	CorrespondingPerkIndex=5
 }

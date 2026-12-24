@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up M46 Proximity Grenades"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_M46_SM.Pickups.M46_ClipPickup_Main'
+     StaticMesh=StaticMesh'BWKF_WD001_M46_SM.Pickups.M46_ClipPickup_Main'
 	 DrawScale=0.500000
 }

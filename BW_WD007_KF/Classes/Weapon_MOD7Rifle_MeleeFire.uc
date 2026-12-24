@@ -58,8 +58,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_Marlin_SN.Marlin.Mar-Melee'
-	StereoFireSoundRef="BWKF_Marlin_SN.Marlin.Mar-Melee"
+	FireSound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Melee'
+	StereoFireSoundRef="BWKF_WD002_Marlin_SN.Marlin.Mar-Melee"
 	
 	bFireOnRelease=True
 	bWaitForRelease=True

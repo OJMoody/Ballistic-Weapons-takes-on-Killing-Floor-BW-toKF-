@@ -67,8 +67,8 @@ simulated function StartClientEffects()
     if (T10Spray != None && Owner != None)
 		Owner.AttachToBone(T10Spray, 'Tip');
 
-    PlaySound(Sound'BWKF_T10_SN.T10.T10-Ignite',, 0.7,, 128, 1.0, True);
-    AmbientSound = Sound'BWKF_T10_SN.T10.T10-toxinLoop';
+    PlaySound(Sound'BWKF_WD000_T10_SN.T10.T10-Ignite',, 0.7,, 128, 1.0, True);
+    AmbientSound = Sound'BWKF_WD000_T10_SN.T10.T10-toxinLoop';
 }
 
 function ServeCustomers()

@@ -57,7 +57,7 @@ defaultproperties
          SizeScale(2)=(RelativeTime=1.000000,RelativeSize=0.800000)
          StartSizeRange=(X=(Min=1.000000,Max=5.000000),Y=(Min=1.000000,Max=5.000000),Z=(Min=1.000000,Max=5.000000))
          InitialParticlesPerSecond=80.000000
-         Texture=Texture'BWKF_Marlin_T.GaussEffects.HotBolt03aw'
+         Texture=Texture'BWKF_WD002_Marlin_T.GaussEffects.HotBolt03aw'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.100000,Max=0.100000)
          StartVelocityRange=(X=(Min=1.000000,Max=1.000000))
@@ -116,7 +116,7 @@ defaultproperties
          StartSpinRange=(X=(Min=0.260000,Max=0.260000))
          StartSizeRange=(X=(Min=3.000000,Max=10.500000),Y=(Min=3.000000,Max=10.500000),Z=(Min=3.000000,Max=10.500000))
          InitialParticlesPerSecond=500.000000
-         Texture=Texture'BWKF_Marlin_T.GaussEffects.BeamFalloff'
+         Texture=Texture'BWKF_WD002_Marlin_T.GaussEffects.BeamFalloff'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.100000,Max=0.100000)
          StartVelocityRange=(X=(Min=150.000000,Max=3000.000000),Y=(Min=-100.000000,Max=100.000000),Z=(Min=-100.000000,Max=100.000000))
@@ -142,7 +142,7 @@ defaultproperties
          MaxParticles=1
          StartSizeRange=(X=(Min=3.000000,Max=3.000000),Y=(Min=3.000000,Max=3.000000),Z=(Min=3.000000,Max=3.000000))
          InitialParticlesPerSecond=5000.000000
-         Texture=Texture'BWKF_Marlin_T.GaussEffects.HotBolt03aw'
+         Texture=Texture'BWKF_WD002_Marlin_T.GaussEffects.HotBolt03aw'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.100000,Max=0.100000)
          StartVelocityRange=(X=(Min=1.000000,Max=1.000000))
@@ -169,7 +169,7 @@ defaultproperties
          SizeScale(3)=(RelativeTime=1.200000,RelativeSize=1.000000)
          StartSizeRange=(X=(Min=2.000000,Max=15.000000),Y=(Min=2.000000,Max=15.000000),Z=(Min=2.000000,Max=15.000000))
          InitialParticlesPerSecond=50000.000000
-         Texture=Texture'BWKF_Marlin_T.GaussEffects.SmokeCore1'
+         Texture=Texture'BWKF_WD002_Marlin_T.GaussEffects.SmokeCore1'
          LifetimeRange=(Min=0.200000,Max=0.200000)
          StartVelocityRange=(X=(Min=1.000000,Max=1.000000))
      End Object
@@ -223,7 +223,7 @@ defaultproperties
          StartSizeRange=(X=(Min=3.000000,Max=3.000000),Y=(Min=3.000000,Max=3.000000),Z=(Min=3.000000,Max=3.000000))
          InitialParticlesPerSecond=50000.000000
          DrawStyle=PTDS_Brighten
-         Texture=Texture'BWKF_Marlin_T.GaussEffects.SmokeCore2'
+         Texture=Texture'BWKF_WD002_Marlin_T.GaussEffects.SmokeCore2'
          LifetimeRange=(Min=0.300000,Max=0.300000)
          StartVelocityRange=(X=(Min=1.000000,Max=1.000000))
      End Object
@@ -279,7 +279,7 @@ defaultproperties
          StartSizeRange=(X=(Min=4.000000,Max=4.000000),Y=(Min=4.000000,Max=4.000000),Z=(Min=4.000000,Max=4.000000))
          InitialParticlesPerSecond=50000.000000
          DrawStyle=PTDS_Brighten
-         Texture=Texture'BWKF_Marlin_T.GaussEffects.SmokeCore3'
+         Texture=Texture'BWKF_WD002_Marlin_T.GaussEffects.SmokeCore3'
          LifetimeRange=(Min=0.100000,Max=0.100000)
          StartVelocityRange=(X=(Min=1.000000,Max=1.000000))
      End Object

@@ -6,7 +6,7 @@ class Weapon_Wilson41_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_Wilson_A.Wilson_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD001_Wilson_A.Wilson_TP_Mesh'
 
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_Wilson41_FlashEmitter'
     mMuzFlashScale=0.500000

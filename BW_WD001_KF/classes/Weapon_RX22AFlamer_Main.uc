@@ -228,24 +228,24 @@ defaultproperties
 {
     WeaponReloadAnim=RX22A_BW_Reload
 	
-	PackOnSound=(Sound=Sound'BWKF_RX22A_SN.RX22A.RX22A-PackOn',Volume=0.600000,Radius=24.000000,Pitch=1.000000)
-    LeverOnSound=(Sound=Sound'BWKF_RX22A_SN.RX22A.RX22A-LeverOn',Volume=0.600000,Radius=24.000000,Pitch=1.000000)
-    LeverOffSound=(Sound=Sound'BWKF_RX22A_SN.RX22A.RX22A-LeverOff',Volume=0.600000,Radius=24.000000,Pitch=1.000000)
+	PackOnSound=(Sound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-PackOn',Volume=0.600000,Radius=24.000000,Pitch=1.000000)
+    LeverOnSound=(Sound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-LeverOn',Volume=0.600000,Radius=24.000000,Pitch=1.000000)
+    LeverOffSound=(Sound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-LeverOff',Volume=0.600000,Radius=24.000000,Pitch=1.000000)
 
     ValveAnim="TurnValve"
 	
-	HudImage=Texture'BWKF_RX22A_T.Icons.MedIcon_RX22A_Unselected'
-    SelectedHudImage=Texture'BWKF_RX22A_T.Icons.MedIcon_RX22A_Selected'
-	TraderInfoTexture=Texture'BWKF_RX22A_T.Icons.MedIcon_RX22A'
+	HudImage=Texture'BWKF_WD001_RX22A_T.Icons.MedIcon_RX22A_Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_RX22A_T.Icons.MedIcon_RX22A_Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_RX22A_T.Icons.MedIcon_RX22A'
 	
 	AmmoIcon=Texture'KillingFloorHud.Hud.Hud_Flame'
-    ReserveAmmoIcon=Texture'BWKF_RX22A_T.Icons.Hud_FlameTank'
+    ReserveAmmoIcon=Texture'BWKF_WD001_RX22A_T.Icons.Hud_FlameTank'
 
-    SelectSoundRef="BWKF_RX22A_SN.RX22A.RX22A-Pullout"
-	PulloutSound=(Sound=Sound'BWKF_RX22A_SN.RX22A.RX22A-Pullout')
-    PutAwaySound=(Sound=Sound'BWKF_RX22A_SN.RX22A.RX22A-Putaway')
-    ClipOutSound=(Sound=Sound'BWKF_RX22A_SN.RX22A.RX22A-PipeOut')
-    ClipInSound=(Sound=Sound'BWKF_RX22A_SN.RX22A.RX22A-PipeIn')
+    SelectSoundRef="BWKF_WD001_RX22A_SN.RX22A.RX22A-Pullout"
+	PulloutSound=(Sound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-Pullout')
+    PutAwaySound=(Sound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-Putaway')
+    ClipOutSound=(Sound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-PipeOut')
+    ClipInSound=(Sound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-PipeIn')
 
     FireModeClass(0)=Class'BW_WD001_KF.Weapon_RX22AFlamer_PrimaryFire'
     FireModeClass(1)=Class'BW_WD001_KF.Weapon_RX22AFlamer_SecondaryFire'
@@ -284,7 +284,7 @@ defaultproperties
     LightBrightness=150.000000
     LightRadius=4.000000
 
-    Mesh=SkeletalMesh'BWKF_RX22A_A.RX22A_FP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD001_RX22A_A.RX22A_FP_Mesh'
     DrawScale=0.300000
 
     bFullVolume=True

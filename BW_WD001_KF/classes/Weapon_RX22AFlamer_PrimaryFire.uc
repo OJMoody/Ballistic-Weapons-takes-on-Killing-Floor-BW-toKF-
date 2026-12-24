@@ -224,9 +224,9 @@ defaultproperties
 	FireLoopAnim="FireLoop"
 	DamageMin=14.000000
     DamageMax=14.000000
-    FireSoundLoop=Sound'BWKF_RX22A_SN.RX22A.RX22A-FireLoop'
+    FireSoundLoop=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-FireLoop'
     TraceRange=(Min=1800.000000,Max=1800.000000)
-    FireSound=Sound'BWKF_RX22A_SN.RX22A.RX22A-Ignite'
+    FireSound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-Ignite'
     bPawnRapidFireAnim=True
     FireAnim="FireLoop"
     FireRate=0.090000

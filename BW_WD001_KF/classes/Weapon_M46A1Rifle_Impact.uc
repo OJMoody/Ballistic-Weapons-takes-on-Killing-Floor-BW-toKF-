@@ -25,7 +25,7 @@ defaultproperties
     HitDecals(8)=Class'BW_Core_KF.AD_BulletDirt'
     HitDecals(10)=Class'BW_Core_KF.AD_BulletConcrete'
 
-    HitSounds(0)=Sound'BWKF_M46_SN.M46.OA-AR_GrenadeImpact'
+    HitSounds(0)=Sound'BWKF_WD001_M46_SN.M46.OA-AR_GrenadeImpact'
     HitSoundVolume=1.250000
     HitSoundRadius=128.000000
     HitDelay=0.080000

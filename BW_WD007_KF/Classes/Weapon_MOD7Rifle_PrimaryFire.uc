@@ -77,8 +77,8 @@ defaultproperties
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
     TransientSoundVolume=1.8
-    FireSound=SoundGroup'BWKF_MOD7_SN.Marlin.Mar-SFire'
-    StereoFireSoundRef="BWKF_Marlin_SN.Marlin.Mar-SFire"
+    FireSound=SoundGroup'BWKF_WD007_MOD7_SN.Marlin.Mar-SFire'
+    StereoFireSoundRef="BWKF_WD007_MOD7_SN.Marlin.Mar-SFire"
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
     FireRate=0.7

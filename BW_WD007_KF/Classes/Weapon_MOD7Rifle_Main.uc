@@ -567,8 +567,8 @@ defaultproperties
 	bShowChargingBar=True
 	bHasLaser=True
 	LaserBatteryClass=class'Weapon_MOD7Rifle_LaserBattery'
-    LaserOnSound=Sound'BWKF_MOD7_SN.Marlin.Marlin-LSight'
-    LaserOffSound=Sound'BWKF_MOD7_SN.Marlin.Marlin-LSight'
+    LaserOnSound=Sound'BWKF_WD007_MOD7_SN.Marlin.Marlin-LSight'
+    LaserOffSound=Sound'BWKF_WD007_MOD7_SN.Marlin.Marlin-LSight'
 	
 	FireModeClass(0)=Class'BW_WD007_KF.Weapon_MOD7Rifle_PrimaryFire'
     FireModeClass(1)=Class'BW_WD007_KF.Weapon_MOD7Rifle_SecondaryFire'
@@ -576,11 +576,11 @@ defaultproperties
     PickupClass=Class'BW_WD007_KF.Weapon_MOD7Rifle_Pickup'
     AttachmentClass=Class'BW_WD007_KF.Weapon_MOD7Rifle_Attachment'
 
-	SelectSoundRef="BWKF_Marlin_SN.Marlin.Mar-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Cock')
-    ClipInSound=(Sound=SoundGroup'BWKF_Marlin_SN.Marlin.Mar-Shell')
+	SelectSoundRef="BWKF_WD002_Marlin_SN.Marlin.Mar-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Cock')
+    ClipInSound=(Sound=SoundGroup'BWKF_WD002_Marlin_SN.Marlin.Mar-Shell')
 	
 	WeaponReloadAnim=Reload_Winchester
     ItemName="Redwood Mod-7X Evolution"
@@ -588,7 +588,7 @@ defaultproperties
 	
     MagCapacity=8
 
-    Mesh=Mesh'BWKF_MOD7_A.MOD7X_FP_Mesh'
+    Mesh=Mesh'BWKF_WD007_MOD7_A.MOD7X_FP_Mesh'
 	DrawScale=2.000000
 
 	WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
@@ -621,18 +621,18 @@ defaultproperties
     FastZoomOutTime=0.2
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_MOD7_T.Icons.MedIcon_MOD7_Unselected'
-    SelectedHudImage=Texture'BWKF_MOD7_T.Icons.MedIcon_MOD7_Selected'
-	TraderInfoTexture=Texture'BWKF_MOD7_T.Icons.MedIcon_MOD7'
+	HudImage=Texture'BWKF_WD007_MOD7_T.Icons.MedIcon_MOD7_Unselected'
+    SelectedHudImage=Texture'BWKF_WD007_MOD7_T.Icons.MedIcon_MOD7_Selected'
+	TraderInfoTexture=Texture'BWKF_WD007_MOD7_T.Icons.MedIcon_MOD7'
 
     PlayerViewOffset=(X=20.000000,Y=10.000000,Z=-7.000000)
     SightFXClass=Class'BW_WD007_KF.Weapon_MOD7Rifle_SightLEDS'
     SightFXBone="tip"
 	
 	bScoped=True
-	ScopeTextureOverlay=Texture'BWKF_MOD7_T.Scope.MOD7ScopeView'
-	ScopeMaskMaterial=Texture'BWKF_MOD7_T.Scope.MOD7ScopeViewRender'
-	ScopeFallbackMaterial=Combiner'BWKF_MOD7_T.Scope.MOD7Lens_cmb'
+	ScopeTextureOverlay=Texture'BWKF_WD007_MOD7_T.Scope.MOD7ScopeView'
+	ScopeMaskMaterial=Texture'BWKF_WD007_MOD7_T.Scope.MOD7ScopeViewRender'
+	ScopeFallbackMaterial=Combiner'BWKF_WD007_MOD7_T.Scope.MOD7Lens_cmb'
 	ScopeLensMaterialID=2
 	ScopePortalFOV=8.0
 	ScopePortalFOVHigh=8.0

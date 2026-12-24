@@ -244,7 +244,7 @@ simulated event Destroyed()
 
 defaultproperties
 {
-    MeshRef="BWKF_RX22A_A.RX22A_TP_Mesh"
+    MeshRef="BWKF_WD001_RX22A_A.RX22A_TP_Mesh"
     DrawScale=0.250000
 
     MovementAnims(0)=RX22A_BW_JogF

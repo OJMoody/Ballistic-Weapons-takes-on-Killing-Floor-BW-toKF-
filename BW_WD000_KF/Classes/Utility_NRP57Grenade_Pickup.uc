@@ -10,8 +10,8 @@ defaultproperties
     PowerValue=5
     SpeedValue=60
     RangeValue=0
-	StaticMesh=StaticMesh'BWKF_NRP5_SM.NRP57_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_NRP5_SM.NRP57_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD000_NRP5_SM.NRP57_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD000_NRP5_SM.NRP57_MainAtelier_SM'
 	AtelierMeshScale=0.500000
     Description="NRP57 Frag Grenade"
     ItemName="NRP57 Frag Grenade"

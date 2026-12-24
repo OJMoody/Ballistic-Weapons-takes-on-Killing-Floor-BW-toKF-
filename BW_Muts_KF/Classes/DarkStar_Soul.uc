@@ -642,7 +642,7 @@ simulated function bool OwnerHasDarkStar()
 
 defaultproperties
 {
-    CollectSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Soul'
+    CollectSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Soul'
 
     MySoulPower=1.0
 
@@ -655,7 +655,7 @@ defaultproperties
         MaxParticles=1
         StartSizeRange=(X=(Min=25.0,Max=30.0))
         DrawStyle=PTDS_Darken
-        Texture=Texture'BWKF_RSDS_T.DarkStar.DarkTrail'
+        Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.DarkTrail'
         SecondsBeforeInactive=0.0
         LifetimeRange=(Min=999999.0,Max=999999.0)
     End Object
@@ -697,7 +697,7 @@ defaultproperties
         SpinsPerSecondRange=(X=(Max=0.025))
         StartSpinRange=(X=(Min=0.5,Max=0.5))
         StartSizeRange=(X=(Min=48.0,Max=50.0),Y=(Min=48.0,Max=50.0),Z=(Min=48.0,Max=50.0))
-        Texture=Texture'BWKF_RSDS_T.DarkStar.EvilSoul'
+        Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.EvilSoul'
         SecondsBeforeInactive=0.0
         LifetimeRange=(Min=1.5,Max=1.5)
     End Object

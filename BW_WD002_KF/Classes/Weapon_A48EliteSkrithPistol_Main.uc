@@ -111,16 +111,16 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_A48EliteSkrithPistol_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_A48EliteSkrithPistol_Attachment'
 
-	SelectSoundRef="BWKF_A42_SN.A42.A42-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_A42_SN.A42.A42-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_A42_SN.A42.A42-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	SelectSoundRef="BWKF_WD002_A42_SN.A42.A42-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_A42_SN.A42.A42-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_A42_SN.A42.A42-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 	
     ItemName="A48 Elite Skrith Sidearm"
 	Description="A48 Elite Skrith Sidearm||Manufacturer: Unknown Skrith Engineers|Primary: Tri Rapid-fire energy bolts|Secondary: Instant-hit beam||Believed to be the successor to the A42, the new A48 at first glance appears to be very similar to the infamous 'Whip', issued to all Skrith warriors.  Its similar appearance led to massive casualties before knowledge of its existence spread throughout the UTC Marine Corps. The new A48 boasts triple the firepower of its predecessor, reducing hapless marines to sizzling chunks within seconds. It also sports a new battery system that fully recharges the weapon much faster than before.  The A48 retains the beam mode from the older A42."
 	
     MagCapacity=270
 
-    Mesh=Mesh'BWKF_A42_A.A42E_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_A42_A.A42E_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000,bUnavailable=True)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=2.000000)
@@ -139,11 +139,11 @@ defaultproperties
     FastZoomOutTime=0.2
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_A42_T.Icons.MedIcon_A42E_Unselected'
-    SelectedHudImage=Texture'BWKF_A42_T.Icons.MedIcon_A42E_Selected'
-	TraderInfoTexture=Texture'BWKF_A42_T.Icons.MedIcon_A42E'
-	AmmoIcon=Texture'BWKF_A42_T.Icons.HUD_A42Ammo'
-	HUDChargeIcon=Texture'BWKF_A42_T.Icons.HUD_Heat'
+	HudImage=Texture'BWKF_WD002_A42_T.Icons.MedIcon_A42E_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_A42_T.Icons.MedIcon_A42E_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_A42_T.Icons.MedIcon_A42E'
+	AmmoIcon=Texture'BWKF_WD002_A42_T.Icons.HUD_A42Ammo'
+	HUDChargeIcon=Texture'BWKF_WD002_A42_T.Icons.HUD_Heat'
 
     PlayerViewOffset=(X=15.000000,Y=15.000000,Z=-8.000000)
     PlayerViewPivot=(Yaw=0)

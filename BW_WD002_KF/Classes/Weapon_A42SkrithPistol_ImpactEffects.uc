@@ -22,7 +22,7 @@ defaultproperties
      DisableDGV(1)=1
      DisableDGV(3)=1
      Begin Object Class=MeshEmitter Name=MeshEmitter6
-         StaticMesh=StaticMesh'BWKF_A42_SM.FlashEmitter.PistolMuzzleFlash'
+         StaticMesh=StaticMesh'BWKF_WD002_A42_SM.FlashEmitter.PistolMuzzleFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

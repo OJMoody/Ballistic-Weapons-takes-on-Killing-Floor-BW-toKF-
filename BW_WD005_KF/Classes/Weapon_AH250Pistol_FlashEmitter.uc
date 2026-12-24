@@ -16,7 +16,7 @@ simulated event PostBeginPlay()
 defaultproperties
 {
      Begin Object Class=MeshEmitter Name=MeshEmitter7
-         StaticMesh=StaticMesh'BWKF_AH250_SM.MuzzleFlash.AH250_MuzzleFlash_SM'
+         StaticMesh=StaticMesh'BWKF_WD005_AH250_SM.MuzzleFlash.AH250_MuzzleFlash_SM'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

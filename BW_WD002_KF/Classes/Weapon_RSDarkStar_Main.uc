@@ -564,7 +564,7 @@ simulated event RenderOverlays(Canvas C)
 
 defaultproperties
 {
-    DevilWithinActivateSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-ImmolateIgnite',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+    DevilWithinActivateSound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-ImmolateIgnite',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
 	
 	ChainsawPanAcceleration=20.0
 	ChainsawPanDeceleration=10.0
@@ -576,14 +576,14 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_RSDarkStar_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_RSDarkStar_Attachment'
 
-    SelectSoundRef="BWKF_RSDS_SN.RSDS.Dark-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    ClipOutSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-GemOut')
-    ClipInSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-GemHit')
-    ClipHitSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-GemIn')
-    StaffOpenSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Open',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    StaffCloseSound=(Sound=Sound'BWKF_RSDS_SN.RSDS.Dark-Close',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD002_RSDS_SN.RSDS.Dark-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    ClipOutSound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-GemOut')
+    ClipInSound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-GemHit')
+    ClipHitSound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-GemIn')
+    StaffOpenSound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Open',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    StaffCloseSound=(Sound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Close',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 
     BobDamping=0.2
 
@@ -593,7 +593,7 @@ defaultproperties
 
     MagCapacity=80
 
-    Mesh=Mesh'BWKF_RSDS_A.DarkStar_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_RSDS_A.DarkStar_FP_Mesh'
 
     WeaponModes(0)=(ModeName="Slow Bolts",ModeID="WM_FullAuto")
     WeaponModes(1)=(ModeName="Rapid Bolts",ModeID="WM_FullAuto")
@@ -613,20 +613,20 @@ defaultproperties
     bHasAimingMode=True
     WeaponInertiaADSScale=0.005
 
-    HudImage=Texture'BWKF_RSDS_T.Icons.MedIcon_DarkStar_Unselected'
-    SelectedHudImage=Texture'BWKF_RSDS_T.Icons.MedIcon_DarkStar_Selected'
-    TraderInfoTexture=Texture'BWKF_RSDS_T.Icons.MedIcon_DarkStar'
+    HudImage=Texture'BWKF_WD002_RSDS_T.Icons.MedIcon_DarkStar_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_RSDS_T.Icons.MedIcon_DarkStar_Selected'
+    TraderInfoTexture=Texture'BWKF_WD002_RSDS_T.Icons.MedIcon_DarkStar'
 
     PlayerViewOffset=(X=8.000000,Y=5.000000,Z=-5.000000)
     DrawScale=0.3
     SightFXClass=Class'BW_WD002_KF.Weapon_RSDarkStar_CoverGlow'
     SightFXBone="Crystal"
-	AmmoIcon=Texture'BWKF_RSDS_T.Icons.Hud_DarkCrystal'
-	HUDDarkSoulIcon=Texture'BWKF_RSDS_T.Icons.Hud_DarkSoul'
+	AmmoIcon=Texture'BWKF_WD002_RSDS_T.Icons.Hud_DarkCrystal'
+	HUDDarkSoulIcon=Texture'BWKF_WD002_RSDS_T.Icons.Hud_DarkSoul'
 
     bIsTier2Weapon=True
 	
-    Skins(2)=Shader'BWKF_RSDS_T.DarkStar.DarkStar-Shiny'
-    Skins(3)=Shader'BWKF_RSDS_T.DarkStar.DarkStarDiamond_SD'
+    Skins(2)=Shader'BWKF_WD002_RSDS_T.DarkStar.DarkStar-Shiny'
+    Skins(3)=Shader'BWKF_WD002_RSDS_T.DarkStar.DarkStarDiamond_SD'
     Skins(4)=Texture'BWKF_Core_T.DarkStar.DarkStarChain'
 }

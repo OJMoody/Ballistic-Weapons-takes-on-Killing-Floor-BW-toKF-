@@ -26,8 +26,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=SoundGroup'BWKF_EKS43_SN.EKS43.EKS-Slash'
-	StereoFireSoundRef="BWKF_EKS43_SN.EKS43.EKS-Slash"
+	FireSound=SoundGroup'BWKF_WD001_EKS43_SN.EKS43.EKS-Slash'
+	StereoFireSoundRef="BWKF_WD001_EKS43_SN.EKS43.EKS-Slash"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

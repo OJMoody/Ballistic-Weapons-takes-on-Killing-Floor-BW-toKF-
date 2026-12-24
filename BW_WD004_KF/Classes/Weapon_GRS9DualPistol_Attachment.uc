@@ -1,6 +1,6 @@
 class Weapon_GRS9DualPistol_Attachment extends BallisticAttachment;
 
-#exec OBJ LOAD FILE="BWKF_GRS9_A.ukx"
+#exec OBJ LOAD FILE="BWKF_WD004_GRS9_A.ukx"
 
 var() class<BCImpactManager> LaserImpactManagerClass;
 var() class<Emitter> LaserFlashEmitterClass;
@@ -52,7 +52,7 @@ simulated function SetDualMesh(bool bOffHand)
 
     if (bIsOffHand)
     {
-        LinkMesh(Mesh'BWKF_GRS9_A.GRS9Dual_TP_Mesh');
+        LinkMesh(Mesh'BWKF_WD004_GRS9_A.GRS9Dual_TP_Mesh');
 
         if (LaserFlashEmitter != None)
         {
@@ -62,7 +62,7 @@ simulated function SetDualMesh(bool bOffHand)
     }
     else
     {
-        LinkMesh(Mesh'BWKF_GRS9_A.GRS9_TP_Mesh');
+        LinkMesh(Mesh'BWKF_WD004_GRS9_A.GRS9_TP_Mesh');
 
         InitGRS9LaserFlash();
     }
@@ -344,7 +344,7 @@ defaultproperties
 	GRS9OverchargeLaserWidth=5.000000
 	GRS9LaserFlashScale=0.150000
 	
-	Mesh=SkeletalMesh'BWKF_GRS9_A.GRS9_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD004_GRS9_A.GRS9_TP_Mesh'
 	DrawScale=1.200000
 
     mMuzFlashClass=Class'BW_WD004_KF.Weapon_GRS9DualPistol_FlashEmitter'

@@ -103,8 +103,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_AH250_SN.AH250.Eagle-Melee'
-	StereoFireSoundRef="BWKF_AH250_SN.AH250.Eagle-Melee"
+	FireSound=Sound'BWKF_WD005_AH250_SN.AH250.Eagle-Melee'
+	StereoFireSoundRef="BWKF_WD005_AH250_SN.AH250.Eagle-Melee"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

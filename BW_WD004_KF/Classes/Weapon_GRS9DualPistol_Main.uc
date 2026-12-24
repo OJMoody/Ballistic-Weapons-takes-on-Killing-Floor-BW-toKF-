@@ -861,16 +861,16 @@ defaultproperties
 	PickupClass=Class'BW_WD004_KF.Weapon_GRS9DualPistol_Pickup'
 	AttachmentClass=Class'BW_WD004_KF.Weapon_GRS9DualPistol_Attachment'
 
-	HUDWeaponBatteryIcon=Texture'BWKF_GRS9_T.Icons.Hud_Battery'
-	HUDWeaponHeatIcon=Texture'BWKF_GRS9_T.Icons.Hud_Heat'
+	HUDWeaponBatteryIcon=Texture'BWKF_WD004_GRS9_T.Icons.Hud_Battery'
+	HUDWeaponHeatIcon=Texture'BWKF_WD004_GRS9_T.Icons.Hud_Heat'
 
-	SelectSoundRef="BWKF_GRS9_SN.GRS9.Glk-Pullout"
-	PulloutSound=(Sound=Sound'BWKF_GRS9_SN.GRS9.Glk-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	PutAwaySound=(Sound=Sound'BWKF_GRS9_SN.GRS9.Glk-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	SlideInSound=(Sound=Sound'BWKF_GRS9_SN.GRS9.Glk-Slide')
-	ClipOutSound=(Sound=Sound'BWKF_GRS9_SN.GRS9.Glk-ClipOut',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
-	ClipHitSound=(Sound=Sound'BWKF_GRS9_SN.GRS9.Glk-ClipIn')
-	ClipInSound=(Sound=Sound'BWKF_GRS9_SN.GRS9.Glk-ClipHit')
+	SelectSoundRef="BWKF_WD004_GRS9_SN.GRS9.Glk-Pullout"
+	PulloutSound=(Sound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	PutAwaySound=(Sound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	SlideInSound=(Sound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Slide')
+	ClipOutSound=(Sound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-ClipOut',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	ClipHitSound=(Sound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-ClipIn')
+	ClipInSound=(Sound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-ClipHit')
 
 	WeaponReloadAnim=Reload_Single9mm
 	ItemName="Dual GRS-9 Pistols"
@@ -878,7 +878,7 @@ defaultproperties
 
 	MagCapacity=36
 
-	Mesh=Mesh'BWKF_GRS9_A.GRS9Dual_FP_Mesh'
+	Mesh=Mesh'BWKF_WD004_GRS9_A.GRS9Dual_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 	WeaponModes(1)=(ModeName="Laser: Quick Charge",ModeID="WM_FullAuto")
@@ -898,9 +898,9 @@ defaultproperties
 	FastZoomOutTime=0.15
 	bHasAimingMode=True
 
-	HudImage=Texture'BWKF_GRS9_T.Icons.MedIcon_GRS9Dual_Unselected'
-	SelectedHudImage=Texture'BWKF_GRS9_T.Icons.MedIcon_GRS9Dual_Selected'
-	TraderInfoTexture=Texture'BWKF_GRS9_T.Icons.MedIcon_GRS9Dual'
+	HudImage=Texture'BWKF_WD004_GRS9_T.Icons.MedIcon_GRS9Dual_Unselected'
+	SelectedHudImage=Texture'BWKF_WD004_GRS9_T.Icons.MedIcon_GRS9Dual_Selected'
+	TraderInfoTexture=Texture'BWKF_WD004_GRS9_T.Icons.MedIcon_GRS9Dual'
 
 	WeaponInertiaADSScale=0.01
 	BobDamping=0.4

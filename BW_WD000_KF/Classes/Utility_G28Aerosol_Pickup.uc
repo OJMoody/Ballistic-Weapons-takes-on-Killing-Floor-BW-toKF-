@@ -7,8 +7,8 @@ defaultproperties
     PowerValue=5
     SpeedValue=60
     RangeValue=0
-	StaticMesh=StaticMesh'BWKF_G28M_SM.G28_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_G28M_SM.G28_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD000_G28M_SM.G28_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD000_G28M_SM.G28_MainAtelier_SM'
 	AtelierMeshScale=0.500000
     Description="FMD G28 Medicinal Aerosol"
     ItemName="FMD G28 Medicinal Aerosol"

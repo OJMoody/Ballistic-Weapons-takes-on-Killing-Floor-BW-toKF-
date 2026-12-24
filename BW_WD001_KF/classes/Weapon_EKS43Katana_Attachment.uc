@@ -2,7 +2,7 @@ class Weapon_EKS43Katana_Attachment extends BallisticAttachment ;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_EKS43_A.EKS43_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD001_EKS43_A.EKS43_TP_Mesh'
 	DrawScale=1.000000
 	bDoFiringEffects=False
 

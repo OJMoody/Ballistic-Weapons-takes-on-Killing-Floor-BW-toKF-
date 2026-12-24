@@ -55,7 +55,7 @@ defaultproperties
      Emitters(0)=SpriteEmitter'Weapon_M353Machinegun_FlashEmitter.SpriteEmitter29'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter2
-         StaticMesh=StaticMesh'BWKF_M353_SM.M353.M353MuzzleFlash'
+         StaticMesh=StaticMesh'BWKF_WD003_M353_SM.M353.M353MuzzleFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

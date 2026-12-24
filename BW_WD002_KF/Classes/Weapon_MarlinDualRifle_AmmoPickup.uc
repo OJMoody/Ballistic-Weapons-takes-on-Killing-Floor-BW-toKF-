@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up Redwood 9000 Classic Ammo"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_Marlin_SM.Pickups.Marlin_AmmoPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD002_Marlin_SM.Pickups.Marlin_AmmoPickup_SM'
 	 DrawScale=1.000000
 }

@@ -11,7 +11,7 @@ defaultproperties
 	HitEffects(3)=(HitDecal=class'BallisticMeleeWeaponHitDecalSharp',HitEffect=class'ROBulletHitMetalEffect',HitSound=sound'KF_ChainsawSnd.Chainsaw_Impact_Metal')      // Metal
 	HitEffects(4)=(HitDecal=class'BallisticMeleeWeaponHitDecalSharp',HitEffect=class'ROBulletHitWoodEffect',HitSound=sound'KF_ChainsawSnd.Chainsaw_Impact_Wood')        // Wood
 	HitEffects(5)=(HitDecal=class'BallisticMeleeWeaponHitDecalSharp',HitEffect=class'ROBulletHitGrassEffect',HitSound=sound'KF_ChainsawSnd.Chainsaw_Impact_Dirt')      // Plant
-	HitEffects(6)=(HitDecal=class'BallisticMeleeWeaponHitDecalSharp',HitEffect=class'ROBulletHitFleshEffect',HitSound=SoundGroup'BWKF_RSDS_SN.RSDS.Dark-Flesh')        // Flesh (dead animals)
+	HitEffects(6)=(HitDecal=class'BallisticMeleeWeaponHitDecalSharp',HitEffect=class'ROBulletHitFleshEffect',HitSound=SoundGroup'BWKF_WD002_RSDS_SN.RSDS.Dark-Flesh')        // Flesh (dead animals)
 	HitEffects(7)=(HitDecal=class'BallisticMeleeWeaponHitDecalSharp',HitEffect=class'ROBulletHitIceEffect',HitSound=sound'KF_ChainsawSnd.Chainsaw_Impact_Conc')        // Ice
 	HitEffects(8)=(HitDecal=class'BallisticMeleeWeaponHitDecalSharp',HitEffect=class'ROBulletHitSnowEffect',HitSound=sound'KF_ChainsawSnd.Chainsaw_Impact_Dirt')        // Snow
 	HitEffects(9)=(HitEffect=class'ROBulletHitWaterEffect',HitSound=sound'KF_ChainsawSnd.Chainsaw_Impact_Default')                                    // Water

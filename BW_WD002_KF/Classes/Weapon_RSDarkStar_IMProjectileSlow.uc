@@ -29,11 +29,11 @@ defaultproperties
      HitDecals(2)=Class'BW_WD002_KF.Weapon_RSDarkStar_ADProjectileSlow'
      HitDecals(3)=Class'BW_WD002_KF.Weapon_RSDarkStar_ADProjectileFast'
      HitDecals(4)=Class'BW_WD002_KF.Weapon_RSDarkStar_ADProjectileFast'
-     HitSounds(0)=Sound'BWKF_RSDS_SN.RSDS.Dark-SlowImpact'
-     HitSounds(1)=Sound'BWKF_RSDS_SN.RSDS.Dark-SlowImpact'
-     HitSounds(2)=Sound'BWKF_RSDS_SN.RSDS.Dark-SlowImpact'
-     HitSounds(3)=Sound'BWKF_RSDS_SN.RSDS.Dark-Impact'
-     HitSounds(4)=Sound'BWKF_RSDS_SN.RSDS.Dark-Impact'
+     HitSounds(0)=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-SlowImpact'
+     HitSounds(1)=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-SlowImpact'
+     HitSounds(2)=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-SlowImpact'
+     HitSounds(3)=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Impact'
+     HitSounds(4)=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Impact'
      HitSoundVolume=1.300000
      HitSoundRadius=256.000000
 }

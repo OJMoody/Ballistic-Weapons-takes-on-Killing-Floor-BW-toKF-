@@ -38,7 +38,7 @@ defaultproperties
      Emitters(0)=SpriteEmitter'BW_WD002_KF.Weapon_M290Shotgun_FlashEmitter.SpriteEmitter0'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter1
-         StaticMesh=StaticMesh'BWKF_MRT6_SM.Muzzle.MRT6MuzzleFlash'
+         StaticMesh=StaticMesh'BWKF_WD001_MRT6_SM.Muzzle.MRT6MuzzleFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

@@ -9,8 +9,8 @@ class Weapon_A48EliteSkrithPistol_FlashEmitter extends BallisticEmitter;
 defaultproperties
 {
      Begin Object Class=MeshEmitter Name=MeshEmitter5
-         StaticMesh=StaticMesh'BWKF_A42_SM.FlashEmitter.A42MuzzleFlash'
-		 Texture=Texture'BWKF_A42_T.A42E.A48MuzzleFlash'
+         StaticMesh=StaticMesh'BWKF_WD002_A42_SM.FlashEmitter.A42MuzzleFlash'
+		 Texture=Texture'BWKF_WD002_A42_T.A42E.A48MuzzleFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

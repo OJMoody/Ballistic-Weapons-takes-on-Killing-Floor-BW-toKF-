@@ -49,7 +49,7 @@ defaultproperties
      Emitters(0)=SpriteEmitter'Weapon_XMV850Minigun_FlashEmitter.SpriteEmitter39'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter4
-         StaticMesh=StaticMesh'BWKF_XMV_SM.MuzzleFlash.XMVMuzzleFlash'
+         StaticMesh=StaticMesh'BWKF_WD002_XMV_SM.MuzzleFlash.XMVMuzzleFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

@@ -169,7 +169,7 @@ defaultproperties
     AutoDestroy=True
     Physics=PHYS_Trailer
     RemoteRole=ROLE_SimulatedProxy
-    AmbientSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Immolation'
+    AmbientSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Immolation'
     bFullVolume=True
     SoundVolume=255
     SoundRadius=128.000000

@@ -16,7 +16,7 @@ simulated event PostBeginPlay()
 defaultproperties
 {
      Begin Object Class=MeshEmitter Name=MeshEmitter8
-         StaticMesh=StaticMesh'BWKF_Marlin_SM.FlashEmitter.Marlin_FlashEmitter_SM'
+         StaticMesh=StaticMesh'BWKF_WD002_Marlin_SM.FlashEmitter.Marlin_FlashEmitter_SM'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

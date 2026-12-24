@@ -68,7 +68,7 @@ defaultproperties
          SizeScale(1)=(RelativeTime=1.000000,RelativeSize=1.000000)
          StartSizeRange=(X=(Min=15.000000,Max=15.000000),Y=(Min=15.000000,Max=15.000000),Z=(Min=15.000000,Max=15.000000))
          InitialParticlesPerSecond=50000.000000
-         Texture=Texture'BWKF_A42_T.A42E.A48Beam'
+         Texture=Texture'BWKF_WD002_A42_T.A42E.A48Beam'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.175000,Max=0.175000)
          StartVelocityRange=(X=(Min=1.000000,Max=1.000000))
@@ -91,7 +91,7 @@ defaultproperties
          StartSpinRange=(X=(Max=1.000000))
          StartSizeRange=(X=(Min=4.000000,Max=8.000000),Y=(Min=4.000000,Max=8.000000),Z=(Min=4.000000,Max=8.000000))
          InitialParticlesPerSecond=50000.000000
-         Texture=Texture'BWKF_A42_T.A42E.A48Flare'
+         Texture=Texture'BWKF_WD002_A42_T.A42E.A48Flare'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=1.000000,Max=1.000000)
          StartVelocityRange=(X=(Max=8000.000000))

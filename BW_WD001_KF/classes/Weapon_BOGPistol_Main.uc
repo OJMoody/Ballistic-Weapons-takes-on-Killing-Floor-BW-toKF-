@@ -648,16 +648,16 @@ defaultproperties
     PickupClass=Class'BW_WD001_KF.Weapon_BOGPistol_Pickup'
     AttachmentClass=Class'BW_WD001_KF.Weapon_BOGPistol_Attachment'
 	
-	ClipOutSound=(Sound=Sound'BWKF_BOGP_SN.BOGP_GrenOut')
-    ClipInSound=(Sound=Sound'BWKF_BOGP_SN.BOGP_GrenLoad')
-    ClipHitSound=(Sound=Sound'BWKF_BOGP_SN.BOGP_Close')
-	SlideInSound=(Sound=Sound'BWKF_BOGP_SN.BOGP_Cock')
-	SlideOutSound=(Sound=Sound'BWKF_BOGP_SN.BOGP_Open')
+	ClipOutSound=(Sound=Sound'BWKF_WD001_BOGP_SN.BOGP_GrenOut')
+    ClipInSound=(Sound=Sound'BWKF_WD001_BOGP_SN.BOGP_GrenLoad')
+    ClipHitSound=(Sound=Sound'BWKF_WD001_BOGP_SN.BOGP_Close')
+	SlideInSound=(Sound=Sound'BWKF_WD001_BOGP_SN.BOGP_Cock')
+	SlideOutSound=(Sound=Sound'BWKF_WD001_BOGP_SN.BOGP_Open')
 	
 	WeaponReloadAnim=Reload_Crossbow
 	ItemName="BORT-85 Grenade Pistol"
 	Description="BORT-85 Break Open Grenade Pistol||Manufacturer: NDTR Industries|Primary: Launch Grenade / Shot|Secondary: Switch Grenade type||The need for a simple and easy to use grenade launcher arose towards the end of the first war, especially in the large industrial zones of various Outworld colonies. Skrith favoured these areas, as they were perfect for the aliens which prefered to be hidden and strike with surprise. The simple design had several benefits, as it was relatively compact, and could fire many different types of ammunition."
-    Mesh=Mesh'BWKF_BOGP_A.BOGP_FP_Mesh'
+    Mesh=Mesh'BWKF_WD001_BOGP_A.BOGP_FP_Mesh'
     MagCapacity=1
     SelectForce="SwitchToAssaultRifle"
     AIRating=0.650000
@@ -684,15 +684,15 @@ defaultproperties
 	
 	ServerClipInDelay=1.0
 	
-	HudImage=Texture'BWKF_BOGP_T.Icons.MedIcon_BOGP_Unselected'
-    SelectedHudImage=Texture'BWKF_BOGP_T.Icons.MedIcon_BOGP_Selected'
-	TraderInfoTexture=Texture'BWKF_BOGP_T.Icons.MedIcon_BOGP'
+	HudImage=Texture'BWKF_WD001_BOGP_T.Icons.MedIcon_BOGP_Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_BOGP_T.Icons.MedIcon_BOGP_Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_BOGP_T.Icons.MedIcon_BOGP'
 	
 	bHoldToReload=False
 	PlayerViewOffset=(X=2.000000,Y=11.000000,Z=-7.000000)
-    SelectSoundRef="BWKF_M806_SN.M806Pullout"
-	PulloutSound=(Sound=Sound'BWKF_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD001_M806_SN.M806Pullout"
+	PulloutSound=(Sound=Sound'BWKF_WD001_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD001_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 	SightFXClass=Class'BW_WD001_KF.Weapon_BOGPistol_SightLEDs'
     SightFXBone="GrenadePistolBarrel"
 }

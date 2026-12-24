@@ -7,7 +7,7 @@ class Weapon_59MachinePistol_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_59M_A.59M_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_59M_A.59M_TP_Mesh'
 	DrawScale=0.150000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_59MachinePistol_FlashEmitter'

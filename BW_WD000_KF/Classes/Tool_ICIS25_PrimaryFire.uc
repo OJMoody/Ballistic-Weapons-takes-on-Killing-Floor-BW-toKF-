@@ -222,8 +222,8 @@ defaultproperties
     NoHealTargetMessage="You must be near another player to heal them!"
     bWaitForRelease=True
     FireAnim="FriendlyShankFire"
-	FireSound=SoundGroup'BWKF_ICIS_SN.ICIS.ICIS_Melee'
-	FireSoundRef="BWKF_ICIS_SN.ICIS.ICIS_Melee"
-    StereoFireSoundRef="BWKF_ICIS_SN.ICIS.ICIS_Melee"
+	FireSound=SoundGroup'BWKF_WD000_ICIS_SN.ICIS.ICIS_Melee'
+	FireSoundRef="BWKF_WD000_ICIS_SN.ICIS.ICIS_Melee"
+    StereoFireSoundRef="BWKF_WD000_ICIS_SN.ICIS.ICIS_Melee"
 	FlashEmitterClass=None
 }

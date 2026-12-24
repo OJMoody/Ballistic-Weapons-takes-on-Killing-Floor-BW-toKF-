@@ -1,6 +1,6 @@
 class Utility_T10Grenade_Projectile extends BallisticHandGrenadeProjectile;
 
-#exec OBJ LOAD FILE=BWKF_T10_SN.uax
+#exec OBJ LOAD FILE=BWKF_WD000_T10_SN.uax
 
 var Actor PATrail;
 var() class<Actor> PATrailClass;
@@ -90,5 +90,5 @@ defaultproperties
     SoundVolume=192
     SoundRadius=128.0
 
-    StaticMesh=StaticMesh'BWKF_T10_SM.pickups.T10_MainProj_SM'
+    StaticMesh=StaticMesh'BWKF_WD000_T10_SM.pickups.T10_MainProj_SM'
 }

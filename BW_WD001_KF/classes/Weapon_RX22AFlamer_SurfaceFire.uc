@@ -149,7 +149,7 @@ defaultproperties
 {
     Damage=25.000000
     DamageType=Class'BW_WD001_KF.Weapon_RX22AFlamer_DTFireTrap'
-    IgniteSound=Sound'BWKF_RX22A_SN.RX22A.RX22A-IgniteFire'
+    IgniteSound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-IgniteFire'
 
     Fuel=20.000000
     MaxFuel=150.000000

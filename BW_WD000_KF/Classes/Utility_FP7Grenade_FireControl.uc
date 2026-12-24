@@ -2,7 +2,7 @@ class Utility_FP7Grenade_FireControl extends Actor;
 
 const MAX_FIRE_SPOTS = 40;
 
-#exec OBJ LOAD FILE=BWKF_FP7_SN.uax
+#exec OBJ LOAD FILE=BWKF_WD000_FP7_SN.uax
 
 struct HitPawnInfo
 {
@@ -92,7 +92,7 @@ simulated function PostNetBeginPlay()
 
     if (Level.NetMode != NM_DedicatedServer)
     {
-        PlaySound(Sound'BWKF_FP7_SN.FP7.FP7Ignition',, 1.0,, DamageRadius);
+        PlaySound(Sound'BWKF_WD000_FP7_SN.FP7.FP7Ignition',, 1.0,, DamageRadius);
         SpawnClientFires();
     }
 }

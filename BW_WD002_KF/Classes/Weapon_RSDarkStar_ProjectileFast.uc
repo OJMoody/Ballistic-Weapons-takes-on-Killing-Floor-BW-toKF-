@@ -216,7 +216,7 @@ defaultproperties
     DamageGainStartTime=0.050000
     DamageGainEndTime=0.200000
     MaxDamageGainFactor=0.500000
-    StaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.DarkProjSmall'
+    StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.DarkProjSmall'
     ImpactManager=Class'BW_WD002_KF.Weapon_RSDarkStar_IMProjectileSlow'
     bCheckHitSurface=True
 	MyDamageType=Class'BW_WD002_KF.Weapon_RSDarkStar_DamageTypeFast'
@@ -233,7 +233,7 @@ defaultproperties
 
     bTrueBallistics=False
 
-    AmbientSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire1FlyBy'
+    AmbientSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Fire1FlyBy'
 
     LifeSpan=1.000000
 

@@ -166,7 +166,7 @@ simulated function bool AllowFire()
 defaultproperties
 {  
 	FireLoopAnim="FireLoop"
-	FireSound=Sound'BWKF_RX22A_SN.RX22A.RX22A-FuelLoop'
+	FireSound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-FuelLoop'
     bPawnRapidFireAnim=True
     FireRate=0.100000
     AmmoClass=Class'BW_WD001_KF.Weapon_RX22AFlamer_FlamerGasAmmo'

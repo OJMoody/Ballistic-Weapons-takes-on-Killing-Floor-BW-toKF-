@@ -8,4 +8,4 @@ defaultproperties
      PickupMessage="You picked up some 12 Gauge Shell"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_M763_SM.M763_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD001_M763_SM.M763_ClipPickup_SM'

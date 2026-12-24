@@ -15,7 +15,7 @@ simulated function PostBeginPlay()
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_Marlin_A.Marlin_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_Marlin_A.Marlin_TP_Mesh'
 	DrawScale=1.000000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_MarlinRifle_FlashEmitter'

@@ -136,7 +136,7 @@ defaultproperties
     LightRadius=15.000000
     bDynamicLight=True
 
-	AmbientSound=Sound'BWKF_FP7_SN.FP7.FP7FireLoop'
+	AmbientSound=Sound'BWKF_WD000_FP7_SN.FP7.FP7FireLoop'
     bFullVolume=True
     bHardAttach=True
     SoundVolume=255

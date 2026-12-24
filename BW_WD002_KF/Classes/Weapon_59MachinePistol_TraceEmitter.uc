@@ -3,7 +3,7 @@ class Weapon_59MachinePistol_TraceEmitter extends BCTraceEmitter;
 defaultproperties
 {
      Begin Object Class=MeshEmitter Name=MeshEmitter0
-         StaticMesh=StaticMesh'BWKF_59M_SM.MuzzleFlash.UZI-Tracer'
+         StaticMesh=StaticMesh'BWKF_WD002_59M_SM.MuzzleFlash.UZI-Tracer'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

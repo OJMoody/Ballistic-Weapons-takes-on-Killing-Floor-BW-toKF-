@@ -40,16 +40,16 @@ defaultproperties
 	ItemName="Redwood 6000 'Deermaster'"
 	ItemShortName="Redwood 6000 'Deermaster'"
 	AmmoItemName="Redwood 6000 Rounds"
-	AmmoMesh=StaticMesh'BWKF_Marlin_SM.Pickups.Marlin_AmmoPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD002_Marlin_SM.Pickups.Marlin_AmmoPickup_SM'
 	InventoryType=Class'BW_WD002_KF.Weapon_MarlinRifle_Main'
 	PickupMessage="You got the Redwood 6000 'Deermaster'"
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_Marlin_SM.Pickups.Marlin_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_Marlin_SM.Pickups.Marlin_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD002_Marlin_SM.Pickups.Marlin_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD002_Marlin_SM.Pickups.Marlin_MainAtelier_SM'
 	DrawScale=1.000000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	PickupSound=Sound'BWKF_Marlin_SN.Marlin.Mar-Pullout'
+	PickupSound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Pullout'
 	EquipmentCategoryID=2
 	CorrespondingPerkIndex=2
 }

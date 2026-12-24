@@ -215,12 +215,33 @@ simulated function UpdateBatteryHUD(optional bool bForceHide)
     if (Instigator == None || !Instigator.IsLocallyControlled())
         return;
 
+    if (PlayerController(Instigator.Controller) == None)
+        return;
+
     H = BW_HUD(PlayerController(Instigator.Controller).myHUD);
 
     if (H == None)
         return;
 
-    H.bShowWeaponBattery = bAmpAttached && !bForceHide;
+    // Clear the HUD only if this weapon owns it.
+    if (bForceHide || !bAmpAttached)
+    {
+        if (H.WeaponBatteryOwner == self)
+        {
+            H.bShowWeaponBattery = false;
+            H.WeaponBatteryValue = 0;
+            H.WeaponBatteryOwner = None;
+        }
+
+        return;
+    }
+
+    // Prevent unequipped weapons from updating the HUD.
+    if (Instigator.Weapon != self)
+        return;
+
+    H.WeaponBatteryOwner = self;
+    H.bShowWeaponBattery = true;
     H.WeaponBatteryValue = int(AMPBattery);
 }
 
@@ -249,6 +270,13 @@ simulated function bool PutDown()
     }
 
     return bResult;
+}
+
+simulated function Destroyed()
+{
+    UpdateBatteryHUD(true);
+
+    Super.Destroyed();
 }
 
 function DropFrom(vector StartLocation)
@@ -512,9 +540,9 @@ simulated function bool InterruptReload()
 
 defaultproperties
 {
-    AMPTurnSound=(Sound=SoundGroup'BWKF_XK2_SN.XK2.XK2-AMPTurn',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+    AMPTurnSound=(Sound=SoundGroup'BWKF_WD001_XK2_SN.XK2.XK2-AMPTurn',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
 	AMPOnSound=(Sound=Sound'BWKF_Core_SN.AMP.Amp-Install',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
-	AMPOffSound=(Sound=Sound'BWKF_XK2_SN.XK2.XK2-AMPOff',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	AMPOffSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-AMPOff',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
 	AMPDeactivateSound=(Sound=Sound'BWKF_Core_SN.AMP.Amp-Depleted',Volume=1.000000,Radius=24.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
 	
 	bNetNotify=True
@@ -539,7 +567,7 @@ defaultproperties
 
     MagCapacity=40
 
-    Mesh=Mesh'BWKF_XK2_A.XK2_FP_Mesh'
+    Mesh=Mesh'BWKF_WD001_XK2_A.XK2_FP_Mesh'
 
     WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
     WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000)
@@ -562,20 +590,20 @@ defaultproperties
     bModeZeroCanDryFire=True
     bPlusOne=True
 
-    HudImage=Texture'BWKF_XK2_T.Icons.MedIcon_XK2_Unselected'
-    SelectedHudImage=Texture'BWKF_XK2_T.Icons.MedIcon_XK2_Selected'
-    TraderInfoTexture=Texture'BWKF_XK2_T.Icons.MedIcon_XK2'
+    HudImage=Texture'BWKF_WD001_XK2_T.Icons.MedIcon_XK2_Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_XK2_T.Icons.MedIcon_XK2_Selected'
+    TraderInfoTexture=Texture'BWKF_WD001_XK2_T.Icons.MedIcon_XK2'
 
     BobDamping=0.1
     PlayerViewOffset=(X=-1.000000,Y=8.000000,Z=-4.000000)
 	
 	WeaponInertiaADSScale=0.01
 
-    SelectSoundRef="BWKF_XK2_SN..XK2.XK2-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_XK2_SN.XK2.XK2-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_XK2_SN.XK2.XK2-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD001_XK2_SN..XK2.XK2-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 
-    ClipOutSound=(Sound=Sound'BWKF_XK2_SN.XK2.XK2-ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_XK2_SN.XK2.XK2-ClipIn')
-    CockSound=(Sound=Sound'BWKF_XK2_SN.XK2.XK2-Cock')
+    ClipOutSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-ClipIn')
+    CockSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-Cock')
 }

@@ -192,9 +192,9 @@ defaultproperties
 
 	SpinDownTime=2.000000
 	
-	BarrelStartSound=Sound'BWKF_XMV_SN.XMV850.XMV-BarrelStart'
-	BarrelStopSound=Sound'BWKF_XMV_SN.XMV850.XMV-BarrelStop'
-	BarrelSpinLoopSound=Sound'BWKF_XMV_SN.XMV850.XMV-BarrelSpinLoop'
+	BarrelStartSound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-BarrelStart'
+	BarrelStopSound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-BarrelStop'
+	BarrelSpinLoopSound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-BarrelSpinLoop'
 	
 	FireModeClass(0)=Class'BW_WD002_KF.Weapon_XMV850Minigun_PrimaryFire'
     FireModeClass(1)=Class'BW_WD002_KF.Weapon_XMV850Minigun_SecondaryFire'
@@ -202,12 +202,12 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_XMV850Minigun_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_XMV850Minigun_Attachment'
 
-	SelectSoundRef="BWKF_XMV_SN.XMV850.XMV-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_XMV_SN.XMV850.XMV-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_XMV_SN.XMV850.XMV-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	ClipHitSound=(Sound=Sound'BWKF_XMV_SN.XMV850.XMV-Pack')
-    ClipOutSound=(Sound=Sound'BWKF_XMV_SN.XMV850.XMV-ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_XMV_SN.XMV850.XMV-ClipIn')
+	SelectSoundRef="BWKF_WD002_XMV_SN.XMV850.XMV-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	ClipHitSound=(Sound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-Pack')
+    ClipOutSound=(Sound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD002_XMV_SN.XMV850.XMV-ClipIn')
 	
 	WeaponReloadAnim=Reload_Flamethrower
     ItemName="XMV-850 Minigun"
@@ -215,7 +215,7 @@ defaultproperties
 	
     MagCapacity=800
 
-    Mesh=Mesh'BWKF_XMV_A.XMV850_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_XMV_A.XMV850_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="1200 RPM",ModeID="WM_FullAuto")
 	WeaponModes(1)=(ModeName="2400 RPM",ModeID="WM_FullAuto")
@@ -237,9 +237,9 @@ defaultproperties
 	WeaponInertiaADSScale=0.05
 	BobDamping=0.5
 
-	HudImage=Texture'BWKF_XMV_T.Icons.MedIcon_XMV850_Unselected'
-    SelectedHudImage=Texture'BWKF_XMV_T.Icons.MedIcon_XMV850_Selected'
-	TraderInfoTexture=Texture'BWKF_XMV_T.Icons.MedIcon_XMV850'
+	HudImage=Texture'BWKF_WD002_XMV_T.Icons.MedIcon_XMV850_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_XMV_T.Icons.MedIcon_XMV850_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_XMV_T.Icons.MedIcon_XMV850'
 
 	SightOffset=(X=35.000000)
     PlayerViewOffset=(X=40.000000,Y=10.000000,Z=0.000000)

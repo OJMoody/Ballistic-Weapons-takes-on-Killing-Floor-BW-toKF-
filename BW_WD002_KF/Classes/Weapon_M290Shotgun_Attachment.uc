@@ -77,7 +77,7 @@ simulated function Destroyed()
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_M290_A.M290_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_M290_A.M290_TP_Mesh'
 	DrawScale=0.180000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_M290Shotgun_FlashEmitter'

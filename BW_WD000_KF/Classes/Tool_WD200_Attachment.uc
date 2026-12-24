@@ -2,7 +2,7 @@ class Tool_WD200_Attachment extends BallisticAttachment ;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_WD200_A.CombatWelder_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_WD200_A.CombatWelder_TP_Mesh'
 	bDoFiringEffects=False
 	LightType=LT_Flicker
     LightEffect=LE_QuadraticNonIncidence

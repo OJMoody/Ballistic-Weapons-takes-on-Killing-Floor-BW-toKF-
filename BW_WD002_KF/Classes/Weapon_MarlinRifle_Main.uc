@@ -116,11 +116,11 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_MarlinRifle_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_MarlinRifle_Attachment'
 
-	SelectSoundRef="BWKF_Marlin_SN.Marlin.Mar-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Cock')
-    ClipInSound=(Sound=SoundGroup'BWKF_Marlin_SN.Marlin.Mar-Shell')
+	SelectSoundRef="BWKF_WD002_Marlin_SN.Marlin.Mar-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Cock')
+    ClipInSound=(Sound=SoundGroup'BWKF_WD002_Marlin_SN.Marlin.Mar-Shell')
 	
 	WeaponReloadAnim=Reload_Winchester
     ItemName="Redwood 6000 'Deermaster'"
@@ -128,7 +128,7 @@ defaultproperties
 	
     MagCapacity=8
 
-    Mesh=Mesh'BWKF_Marlin_A.Marlin_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_Marlin_A.Marlin_FP_Mesh'
 	DrawScale=2.000000
 
 	WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
@@ -162,9 +162,9 @@ defaultproperties
     bHasAimingMode=True
 	WeaponInertiaADSScale=0.005
 
-	HudImage=Texture'BWKF_Marlin_T.Icons.MedIcon_Marlin_Unselected'
-    SelectedHudImage=Texture'BWKF_Marlin_T.Icons.MedIcon_Marlin_Selected'
-	TraderInfoTexture=Texture'BWKF_Marlin_T.Icons.MedIcon_Marlin'
+	HudImage=Texture'BWKF_WD002_Marlin_T.Icons.MedIcon_Marlin_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_Marlin_T.Icons.MedIcon_Marlin_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_Marlin_T.Icons.MedIcon_Marlin'
 
     PlayerViewOffset=(X=7.000000,Y=7.000000,Z=-7.000000)
     SightFXClass=Class'BW_WD002_KF.Weapon_MarlinRifle_SightLEDS'

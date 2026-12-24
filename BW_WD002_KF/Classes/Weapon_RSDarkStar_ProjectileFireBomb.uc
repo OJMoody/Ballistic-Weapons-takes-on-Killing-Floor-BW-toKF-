@@ -299,7 +299,7 @@ defaultproperties
 
     Physics=PHYS_Falling
 
-    AmbientSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire1FlyBy'
+    AmbientSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Fire1FlyBy'
 
     LifeSpan=16.000000
     DrawScale=1.500000

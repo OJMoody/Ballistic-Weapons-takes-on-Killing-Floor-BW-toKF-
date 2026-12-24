@@ -137,7 +137,7 @@ defaultproperties
         SizeScale(1)=(RelativeTime=1.000000,RelativeSize=1.200000)
         StartSizeRange=(X=(Min=26.000000,Max=26.000000),Y=(Min=26.000000,Max=26.000000),Z=(Min=26.000000,Max=26.000000))
         InitialParticlesPerSecond=50000.000000
-        Texture=Texture'BWKF_Marlin_T.GaussEffects.ElecPanelsP''
+        Texture=Texture'BWKF_WD002_Marlin_T.GaussEffects.ElecPanelsP''
         TextureUSubdivisions=2
         TextureVSubdivisions=2
         SecondsBeforeInactive=0.000000

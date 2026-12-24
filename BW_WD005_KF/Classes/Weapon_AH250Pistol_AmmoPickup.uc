@@ -8,4 +8,4 @@ defaultproperties
      PickupMessage="You picked up .44 Magnum bullets"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_AH250_SM.AH250_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD005_AH250_SM.AH250_ClipPickup_SM'

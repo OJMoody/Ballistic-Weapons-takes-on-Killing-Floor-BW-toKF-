@@ -1,6 +1,6 @@
 class Weapon_AH250Pistol_Main extends BallisticWeapon;
 
-#exec OBJ LOAD FILE="BWKF_AH250_SN.uax"
+#exec OBJ LOAD FILE="BWKF_WD005_AH250_SN.uax"
 
 var float LaserFireLockEndTime;
 
@@ -555,8 +555,8 @@ defaultproperties
 {
     bHasLaser=True
 	LaserBatteryClass=class'Weapon_AH250Pistol_LaserBattery'
-    LaserOnSound=Sound'BWKF_AH250_SN.AH250.Eagle-LSight'
-    LaserOffSound=Sound'BWKF_AH250_SN.AH250.Eagle-LSight'
+    LaserOnSound=Sound'BWKF_WD005_AH250_SN.AH250.Eagle-LSight'
+    LaserOffSound=Sound'BWKF_WD005_AH250_SN.AH250.Eagle-LSight'
 
     FireModeClass(0)=Class'BW_WD005_KF.Weapon_AH250Pistol_PrimaryFire'
     FireModeClass(1)=Class'BW_WD005_KF.Weapon_AH250Pistol_SecondaryFire'
@@ -571,7 +571,7 @@ defaultproperties
     MagCapacity=8
     bShowChargingBar=True
 
-    Mesh=Mesh'BWKF_AH250_A.AH250_FP_Mesh'
+    Mesh=Mesh'BWKF_WD005_AH250_A.AH250_FP_Mesh'
 
 	BobDamping=0.9
 
@@ -593,25 +593,25 @@ defaultproperties
     FastZoomOutTime=0.2
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_AH250_T.Icons.MedIcon_AH250_Unselected'
-    SelectedHudImage=Texture'BWKF_AH250_T.Icons.MedIcon_AH250_Selected'
-	TraderInfoTexture=Texture'BWKF_AH250_T.Icons.MedIcon_AH250'
+	HudImage=Texture'BWKF_WD005_AH250_T.Icons.MedIcon_AH250_Unselected'
+    SelectedHudImage=Texture'BWKF_WD005_AH250_T.Icons.MedIcon_AH250_Selected'
+	TraderInfoTexture=Texture'BWKF_WD005_AH250_T.Icons.MedIcon_AH250'
 
     PlayerViewOffset=(Y=4.000000,Z=-1.000000)
     PlayerViewPivot=(Yaw=0)
-    SelectSoundRef="BWKF_AH250_SN.Eagle-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_AH250_SN.Eagle-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_AH250_SN.Eagle-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD005_AH250_SN.Eagle-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD005_AH250_SN.Eagle-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD005_AH250_SN.Eagle-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD005_KF.Weapon_AH250Pistol_SightLEDs'
     SightFXBone="Slide"
-    ClipHitSound=(Sound=Sound'BWKF_AH250_SN.Eagle-ClipHit')
-    ClipOutSound=(Sound=Sound'BWKF_AH250_SN.Eagle-ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_AH250_SN.Eagle-ClipIn')
+    ClipHitSound=(Sound=Sound'BWKF_WD005_AH250_SN.Eagle-ClipHit')
+    ClipOutSound=(Sound=Sound'BWKF_WD005_AH250_SN.Eagle-ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD005_AH250_SN.Eagle-ClipIn')
 	
 	bScoped=True
-	ScopeTextureOverlay=Texture'BWKF_AH250_T.Scope.AH250ScopeView'
-	ScopeMaskMaterial=Texture'BWKF_AH250_T.Scope.AH250ScopeViewRender'
-	ScopeFallbackMaterial=Combiner'BWKF_AH250_T.Scope.AH250Lens_cmb'
+	ScopeTextureOverlay=Texture'BWKF_WD005_AH250_T.Scope.AH250ScopeView'
+	ScopeMaskMaterial=Texture'BWKF_WD005_AH250_T.Scope.AH250ScopeViewRender'
+	ScopeFallbackMaterial=Combiner'BWKF_WD005_AH250_T.Scope.AH250Lens_cmb'
 	ScopeLensMaterialID=2
 	ScopePortalFOV=10.0
 	ScopePortalFOVHigh=10.0

@@ -115,7 +115,7 @@ simulated event Destroyed()
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_XMV_A.XMV850_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_XMV_A.XMV850_TP_Mesh'
 	DrawScale=0.300000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_XMV850Minigun_FlashEmitter'

@@ -14,13 +14,13 @@ defaultproperties
 	InventoryType=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Main'
 	PickupMessage="You got the A42 'Whip' Skrith Sidearm"
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_A42_SM.Pickups.A42S_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_A42_SM.Pickups.A42S_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD002_A42_SM.Pickups.A42S_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD002_A42_SM.Pickups.A42S_MainAtelier_SM'
 	DrawScale=0.200000
 	AtelierMeshScale=0.200000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	PickupSound=Sound'BWKF_A42_SN.A42.A42-Pullout'
+	PickupSound=Sound'BWKF_WD002_A42_SN.A42.A42-Pullout'
 	EquipmentCategoryID=4
 	CorrespondingPerkIndex=4
 }

@@ -8,7 +8,7 @@ defaultproperties
      PickupMessage="You picked up R9A2 Rifle Rounds and Battery"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_R9A1_SM.Pickups.R9A1_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD002_R9A1_SM.Pickups.R9A1_ClipPickup_SM'
 	 DrawScale=0.400000
-	 Skins(0)=Shader'BWKF_R9A1_T.R9A1.USSR-Shiny'
+	 Skins(0)=Shader'BWKF_WD002_R9A1_T.R9A1.USSR-Shiny'
 }

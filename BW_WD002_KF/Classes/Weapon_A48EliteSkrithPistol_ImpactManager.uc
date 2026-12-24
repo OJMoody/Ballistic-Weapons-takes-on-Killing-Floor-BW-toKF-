@@ -12,5 +12,5 @@ defaultproperties
 {
      HitEffects(0)=Class'BW_WD002_KF.Weapon_A48EliteSkrithPistol_ImpactEffects'
      HitDecals(0)=Class'BW_WD002_KF.Weapon_A48EliteSkrithPistol_ImpactDecal'
-     HitSounds(0)=Sound'BWKF_A42_SN.A42.A42-Impact'
+     HitSounds(0)=Sound'BWKF_WD002_A42_SN.A42.A42-Impact'
 }

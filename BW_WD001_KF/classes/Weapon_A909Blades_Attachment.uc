@@ -23,7 +23,7 @@ simulated function Destroyed()
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_A909_A.A909_TPRight_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD001_A909_A.A909_TPRight_Mesh'
 	DrawScale=0.150000
 	bDoFiringEffects=False
 

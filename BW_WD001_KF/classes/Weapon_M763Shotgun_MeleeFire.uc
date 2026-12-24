@@ -29,8 +29,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_M763_SN.M763.M763Swing'
-	StereoFireSoundRef="BWKF_M763_SN.M763.M763Swing"
+	FireSound=Sound'BWKF_WD001_M763_SN.M763.M763Swing'
+	StereoFireSoundRef="BWKF_WD001_M763_SN.M763.M763Swing"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

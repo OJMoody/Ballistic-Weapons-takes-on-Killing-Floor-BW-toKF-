@@ -8,7 +8,7 @@ defaultproperties
 	GrenadePrepareAnimation="PrepThrow"
     GrenadeThrowAnimation="Throw"
 	
-	GrenadeThrowSound=(Sound=Sound'BWKF_NRXS_SN.NRXS.NRXS-Throw',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	GrenadeThrowSound=(Sound=Sound'BWKF_WD000_NRXS_SN.NRXS.NRXS-Throw',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 
     AmmoPerFire=0
     bWaitForRelease=False

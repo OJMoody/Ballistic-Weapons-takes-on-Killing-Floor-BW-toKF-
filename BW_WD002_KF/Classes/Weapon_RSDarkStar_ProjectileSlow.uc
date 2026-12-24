@@ -260,7 +260,7 @@ defaultproperties
     DamageRadius=128.000000
 	Speed=5000.000000
 	MaxSpeed=14000.000000
-	StaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.DarkProjBig'
+	StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.DarkProjBig'
 	ImpactManager=Class'BW_WD002_KF.Weapon_RSDarkStar_IMProjectileSlow'
 	bCheckHitSurface=True
 	TrailClass=Class'BW_WD002_KF.Weapon_RSDarkStar_TrailEmitterSlow'
@@ -276,7 +276,7 @@ defaultproperties
 	bTrueBallistics=False
 	ImpactEffectIndex=0
 	
-	AmbientSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire1FlyBy'
+	AmbientSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Fire1FlyBy'
 	
 	LifeSpan=4.000000
 	

@@ -99,7 +99,7 @@ defaultproperties
          SizeScale(2)=(RelativeTime=1.000000,RelativeSize=1.000000)
          StartSizeRange=(X=(Min=200.000000,Max=200.000000),Y=(Min=200.000000,Max=200.000000),Z=(Min=200.000000,Max=200.000000))
          InitialParticlesPerSecond=5000.000000
-         Texture=Texture'BWKF_RSDS_T.DarkStar.DarkShock'
+         Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.DarkShock'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.500000,Max=0.500000)
      End Object
@@ -134,7 +134,7 @@ defaultproperties
      Emitters(1)=SpriteEmitter'Weapon_RSDarkStar_IEGeneral.SpriteEmitter1'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter0
-         StaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.Dark-GlowChips'
+         StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.Dark-GlowChips'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

@@ -150,7 +150,7 @@ simulated function Destroyed()
 
 defaultproperties
 {
-    IgniteSound=Sound'BWKF_RX22A_SN.RX22A.RX22A-IgniteFire'
+    IgniteSound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-IgniteFire'
     Extent=128
 
     Begin Object Class=SpriteEmitter Name=SpriteEmitter6

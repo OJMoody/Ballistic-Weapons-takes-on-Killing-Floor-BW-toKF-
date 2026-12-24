@@ -2,7 +2,7 @@ class Utility_FP7Grenade_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_FP7_A.FP7_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_FP7_A.FP7_TP_Mesh'
 	DrawScale=0.200000
 	bDoFiringEffects=False
 

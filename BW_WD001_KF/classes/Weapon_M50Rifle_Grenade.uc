@@ -244,7 +244,7 @@ defaultproperties
 
     TrailOffset=(X=-8.000000)
 
-    StaticMesh=StaticMesh'BWKF_M50_SM.pickups.M50_GrenadeProj_SM'
+    StaticMesh=StaticMesh'BWKF_WD001_M50_SM.pickups.M50_GrenadeProj_SM'
 	DrawScale=3.000000
 
     Speed=2700.000000

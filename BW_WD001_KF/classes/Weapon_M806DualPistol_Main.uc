@@ -1,6 +1,6 @@
 class Weapon_M806DualPistol_Main extends BallisticWeapon;
 
-#exec OBJ LOAD FILE="BWKF_M806_SN.uax"
+#exec OBJ LOAD FILE="BWKF_WD001_M806_SN.uax"
 
 var float LaserFireLockEndTime;
 
@@ -858,8 +858,8 @@ defaultproperties
 {
 	bHasLaser=True
 	LaserBatteryClass=class'Weapon_M806Pistol_LaserBattery'
-	LaserOnSound=Sound'BWKF_M806_SN.M806.M806LSight'
-	LaserOffSound=Sound'BWKF_M806_SN.M806.M806LSight'
+	LaserOnSound=Sound'BWKF_WD001_M806_SN.M806.M806LSight'
+	LaserOffSound=Sound'BWKF_WD001_M806_SN.M806.M806LSight'
 
 	FireModeClass(0)=Class'BW_WD001_KF.Weapon_M806DualPistol_PrimaryFire'
 	FireModeClass(1)=Class'BW_WD001_KF.Weapon_M806DualPistol_SecondaryFire'
@@ -875,7 +875,7 @@ defaultproperties
 	MagCapacity=16
 	bShowChargingBar=True
 
-	Mesh=Mesh'BWKF_M806_A.M806Dual_FP_Mesh'
+	Mesh=Mesh'BWKF_WD001_M806_A.M806Dual_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000,bUnavailable=True)
@@ -894,20 +894,20 @@ defaultproperties
 	bHasAimingMode=True
 	bPlusOne=True
 
-	HudImage=Texture'BWKF_M806_T.Icons.MedIcon_M806Dual_Unselected'
-	SelectedHudImage=Texture'BWKF_M806_T.Icons.MedIcon_M806Dual_Selected'
-	TraderInfoTexture=Texture'BWKF_M806_T.Icons.MedIcon_M806Dual'
+	HudImage=Texture'BWKF_WD001_M806_T.Icons.MedIcon_M806Dual_Unselected'
+	SelectedHudImage=Texture'BWKF_WD001_M806_T.Icons.MedIcon_M806Dual_Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_M806_T.Icons.MedIcon_M806Dual'
 
 	ZoomInRotation=(Pitch=0,Yaw=0,Roll=0)
 	PlayerViewOffset=(X=3.000000,Y=0.500000,Z=-2.000000)
-	SelectSoundRef="BWKF_M806_SN.M806Pullout"
-	PulloutSound=(Sound=Sound'BWKF_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	PutAwaySound=(Sound=Sound'BWKF_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	SelectSoundRef="BWKF_WD001_M806_SN.M806Pullout"
+	PulloutSound=(Sound=Sound'BWKF_WD001_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	PutAwaySound=(Sound=Sound'BWKF_WD001_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 	SightFXClass=Class'BW_WD001_KF.Weapon_M806Pistol_SightLEDs'
 	SightFXBone="Slide"
 	LeftSightFXClass=Class'BW_WD001_KF.Weapon_M806Pistol_SightLEDs'
 	LeftSightFXBone="Slide-2"
-	ClipHitSound=(Sound=Sound'BWKF_M806_SN.M806-ClipHit')
-	ClipOutSound=(Sound=Sound'BWKF_M806_SN.M806-ClipOut')
-	ClipInSound=(Sound=Sound'BWKF_M806_SN.M806-ClipIn')
+	ClipHitSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipHit')
+	ClipOutSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipOut')
+	ClipInSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipIn')
 }

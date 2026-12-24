@@ -29,8 +29,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_M290_SN.M290.M290Swing'
-	StereoFireSoundRef="BWKF_M290_SN.M290.M290Swing"
+	FireSound=Sound'BWKF_WD002_M290_SN.M290.M290Swing'
+	StereoFireSoundRef="BWKF_WD002_M290_SN.M290.M290Swing"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

@@ -73,7 +73,7 @@ defaultproperties
      bVerticalZ=False
      bYIsSpread=False
      Begin Object Class=MeshEmitter Name=MeshEmitter1
-         StaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.GlowChunkFlash'
+         StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.GlowChunkFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True
@@ -137,7 +137,7 @@ defaultproperties
          StartSizeRange=(X=(Min=60.000000,Max=60.000000),Y=(Min=60.000000,Max=60.000000),Z=(Min=60.000000,Max=60.000000))
          InitialParticlesPerSecond=40.000000
          DrawStyle=PTDS_Brighten
-         Texture=Texture'BWKF_RSDS_T.DarkStar.Plasma-A'
+         Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.Plasma-A'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.500000,Max=0.500000)
          StartVelocityRange=(X=(Min=1200.000000,Max=1200.000000))
@@ -178,7 +178,7 @@ defaultproperties
      Emitters(2)=SpriteEmitter'Weapon_RSDarkStar_Spray.SpriteEmitter8'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter2
-         StaticMesh=StaticMesh'BWKF_RSDS_SM.DarkStar.GlowChunk'
+         StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.DarkStar.GlowChunk'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True
@@ -262,7 +262,7 @@ defaultproperties
          SizeScale(2)=(RelativeTime=1.000000,RelativeSize=1.000000)
          StartSizeRange=(X=(Min=15.000000,Max=40.000000),Y=(Min=120.000000,Max=150.000000),Z=(Min=120.000000,Max=150.000000))
          InitialParticlesPerSecond=28.000000
-         Texture=Texture'BWKF_RSDS_T.DarkStar.Plasma-A'
+         Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.Plasma-A'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.500000,Max=0.500000)
          StartVelocityRange=(X=(Min=1120.000000,Max=1250.000000))
@@ -293,7 +293,7 @@ defaultproperties
          SizeScale(2)=(RelativeTime=1.000000,RelativeSize=1.000000)
          StartSizeRange=(X=(Min=15.000000,Max=40.000000),Y=(Min=200.000000,Max=200.000000),Z=(Min=200.000000,Max=200.000000))
          InitialParticlesPerSecond=12.000000
-         Texture=Texture'BWKF_RSDS_T.DarkStar.Plasma-A-AlphaAdd'
+         Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.Plasma-A-AlphaAdd'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.500000,Max=0.500000)
          StartVelocityRange=(X=(Min=1120.000000,Max=1250.000000))

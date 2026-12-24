@@ -123,5 +123,5 @@ defaultproperties
 	MotionBlurRadius=130.000000
 
 	DrawType=DT_StaticMesh
-	StaticMesh=StaticMesh'BWKF_M763_SM.pickups.M763_GasSlugProj_SM'
+	StaticMesh=StaticMesh'BWKF_WD001_M763_SM.pickups.M763_GasSlugProj_SM'
 }

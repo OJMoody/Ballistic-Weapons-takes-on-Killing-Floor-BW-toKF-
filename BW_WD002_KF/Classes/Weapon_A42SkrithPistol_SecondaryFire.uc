@@ -284,9 +284,9 @@ defaultproperties
     FullChargeHoldTime=1.000000
 	FullChargeStunDuration=2.500000
 
-    ChargeSound=Sound'BWKF_A42_SN.A42.A42-Charge'
-	FireSound=Sound'BWKF_A42_SN.A42.A42-SecFire'
-	StereoFireSoundRef="BWKF_A42_SN.A42.A42-SecFire"
+    ChargeSound=Sound'BWKF_WD002_A42_SN.A42.A42-Charge'
+	FireSound=Sound'BWKF_WD002_A42_SN.A42.A42-SecFire'
+	StereoFireSoundRef="BWKF_WD002_A42_SN.A42.A42-SecFire"
 	
     AmmoClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Ammo'
     AmmoPerFire=30

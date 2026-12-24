@@ -2,11 +2,11 @@ class Weapon_MRT6Shotgun_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_MRT6_SM.MRT6_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD001_MRT6_SM.MRT6_ClipPickup_SM'
 	InventoryType=Class'BW_WD001_KF.Weapon_MRT6Shotgun_Main'
-	PickupSound=Sound'BWKF_MRT6_SN.MRT6.MRT6Pullout'
-	StaticMesh=StaticMesh'BWKF_MRT6_SM.MRT6_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_MRT6_SM.MRT6_MainAtelier_SM'
+	PickupSound=Sound'BWKF_WD001_MRT6_SN.MRT6.MRT6Pullout'
+	StaticMesh=StaticMesh'BWKF_WD001_MRT6_SM.MRT6_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD001_MRT6_SM.MRT6_MainAtelier_SM'
 	AtelierMeshScale=2.000000
 	
 	Weight=4.000000

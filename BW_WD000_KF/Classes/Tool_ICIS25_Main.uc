@@ -1,6 +1,6 @@
 class Tool_ICIS25_Main extends BallisticMeleeWeapon;
 
-#exec OBJ LOAD FILE=BWKF_ICIS_SN.uax
+#exec OBJ LOAD FILE=BWKF_WD000_ICIS_SN.uax
 
 var() float AmmoRegenRate;
 var() int HealBoostAmount;
@@ -157,7 +157,7 @@ simulated function Notify_HealStart()
     }
 
     if (Instigator != None && Instigator.IsLocallyControlled())
-        PlayOwnedSound(Sound'BWKF_ICIS_SN.ICIS.ICISHeal', SLOT_Interact, 1.0,, 32);
+        PlayOwnedSound(Sound'BWKF_WD000_ICIS_SN.ICIS.ICISHeal', SLOT_Interact, 1.0,, 32);
 }
 
 //=============================================================================
@@ -303,18 +303,18 @@ defaultproperties
     AttachmentClass=Class'Tool_ICIS25_Attachment'
     PickupClass=Class'BW_WD000_KF.Tool_ICIS25_Pickup'
 
-	Mesh=SkeletalMesh'BWKF_ICIS_A.ICISStim_FP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_ICIS_A.ICISStim_FP_Mesh'
 	PlayerViewPivot=(Yaw=0)
 	PlayerViewOffset=(X=30.000000,Z=-10.000000)
 	Priority=2
 	InventoryGroup=5
 	GroupOffset=1
 	
-	PulloutSound=(Sound=Sound'BWKF_ICIS_SN.ICIS.ICISPullout')
-    PutAwaySound=(Sound=Sound'BWKF_ICIS_SN.ICIS.ICISPutaway')
+	PulloutSound=(Sound=Sound'BWKF_WD000_ICIS_SN.ICIS.ICISPullout')
+    PutAwaySound=(Sound=Sound'BWKF_WD000_ICIS_SN.ICIS.ICISPutaway')
 	
-	HudImage=Texture'BWKF_ICIS_T.Icons.MedIcon_StimUnselected'
-	SelectedHudImage=Texture'BWKF_ICIS_T.Icons.MedIcon_StimSelected'
+	HudImage=Texture'BWKF_WD000_ICIS_T.Icons.MedIcon_StimUnselected'
+	SelectedHudImage=Texture'BWKF_WD000_ICIS_T.Icons.MedIcon_StimSelected'
 	
 	ItemName="FMD ICIS-25 Stim Pack"
 	Description="Chemical Formula KFBR382, serum #25 is one in a long line of exerimental military stimulants, and is one of the more successful prototypes. It is supplied alongside the heavy-duty Intravenous Chemical Injection System for troop use in dangerous situations, and while previous serums were never able to breach the 50% mortality mark, No. 25 is showing serious potential and is being fielded to select testing groups. Studies show that #25 increases aggression, suppresses pain receptors, and allows troops to continue fighting past fatigue points that were previously thought impossible. Unfortunately, some #25-injected troops are already showing signs of severe psychosis and a few others have already died of unforeseen cardiac explosions."

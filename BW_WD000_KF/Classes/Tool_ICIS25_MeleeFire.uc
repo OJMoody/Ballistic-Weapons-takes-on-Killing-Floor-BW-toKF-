@@ -38,9 +38,9 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=SoundGroup'BWKF_ICIS_SN.ICIS.ICIS_Melee'
-	FireSoundRef="BWKF_ICIS_SN.ICIS.ICIS_Melee"
-    StereoFireSoundRef="BWKF_ICIS_SN.ICIS.ICIS_Melee"
+	FireSound=SoundGroup'BWKF_WD000_ICIS_SN.ICIS.ICIS_Melee'
+	FireSoundRef="BWKF_WD000_ICIS_SN.ICIS.ICIS_Melee"
+    StereoFireSoundRef="BWKF_WD000_ICIS_SN.ICIS.ICIS_Melee"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

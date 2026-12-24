@@ -70,7 +70,7 @@ defaultproperties
     Emitters(1)=SpriteEmitter'BW_WD001_KF.Weapon_RX22AFlamer_Igniter.SpriteEmitter5'
 
     Begin Object Class=MeshEmitter Name=MeshEmitter2
-        StaticMesh=StaticMesh'BWKF_RX22A_SM.MuzzleFlash.RX22AMuzzleFlash2'
+        StaticMesh=StaticMesh'BWKF_WD001_RX22A_SM.MuzzleFlash.RX22AMuzzleFlash2'
         UseMeshBlendMode=False
         RenderTwoSided=True
         UseParticleColor=True

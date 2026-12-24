@@ -178,7 +178,7 @@ defaultproperties
 	
     MagCapacity=8
 
-    Mesh=Mesh'BWKF_M763_A.M763_FP_Mesh'
+    Mesh=Mesh'BWKF_WD001_M763_A.M763_FP_Mesh'
 	bShovelLoadPrimary=True
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
@@ -215,22 +215,22 @@ defaultproperties
     bShovelLoadEmptyEnd=True
 	bPlusOne=True
 
-	HudImage=Texture'BWKF_M763_T.Icons.MedIcon_M763_Unselected'
-    SelectedHudImage=Texture'BWKF_M763_T.Icons.MedIcon_M763_Selected'
-	TraderInfoTexture=Texture'BWKF_M763_T.Icons.MedIcon_M763'
+	HudImage=Texture'BWKF_WD001_M763_T.Icons.MedIcon_M763_Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_M763_T.Icons.MedIcon_M763_Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_M763_T.Icons.MedIcon_M763'
 
     PlayerViewOffset=(X=-10.000000,Y=8.000000,Z=-7.000000)
     SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M763_SN.M763.M763Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M763_SN.M763.M763Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PulloutSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD001_KF.Weapon_M763Shotgun_SightLEDs'
     SightFXBone="M763"
 	
 	WeaponInertiaADSScale=0.01
 	
-	SlideInSound=(Sound=Sound'BWKF_M763_SN.M763.M763Hand-2')
-	SlideOutSound=(Sound=Sound'BWKF_M763_SN.M763.M763Hand-1')
-    ClipInSound=(Sound=Sound'BWKF_M763_SN.M763.M763LoadShell1')
-	CockSound=(Sound=Sound'BWKF_M763_SN.M763.M763Cock1')
-	ShellAltInSound=(Sound=Sound'BWKF_M763_SN.M763.M763LoadShell1')
+	SlideInSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763Hand-2')
+	SlideOutSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763Hand-1')
+    ClipInSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763LoadShell1')
+	CockSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763Cock1')
+	ShellAltInSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763LoadShell1')
 }

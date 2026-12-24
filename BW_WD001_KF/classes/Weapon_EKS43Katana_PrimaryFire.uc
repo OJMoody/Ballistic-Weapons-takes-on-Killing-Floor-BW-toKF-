@@ -36,8 +36,8 @@ simulated event ModeDoFire()
 
 defaultproperties
 {
-    FireSound=SoundGroup'BWKF_EKS43_SN.EKS43.EKS-Slash'
-	StereoFireSoundRef="BWKF_EKS43_SN.EKS43.EKS-Slash"
+    FireSound=SoundGroup'BWKF_WD001_EKS43_SN.EKS43.EKS-Slash'
+	StereoFireSoundRef="BWKF_WD001_EKS43_SN.EKS43.EKS-Slash"
 	
 	FireAnims(0)="fire1"
     FireAnims(1)="fire2"

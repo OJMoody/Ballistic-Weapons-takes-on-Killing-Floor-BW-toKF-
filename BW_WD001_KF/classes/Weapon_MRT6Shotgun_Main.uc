@@ -269,7 +269,7 @@ defaultproperties
     
     MagCapacity=10
 
-    Mesh=Mesh'BWKF_MRT6_A.MRT6_FP_Mesh'
+    Mesh=Mesh'BWKF_WD001_MRT6_A.MRT6_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_SemiAuto",Value=3.000000,bUnavailable=True)
@@ -287,21 +287,21 @@ defaultproperties
     FastZoomOutTime=0.2
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_MRT6_T.Icons.MedIcon_MRT6Unselected'
-    SelectedHudImage=Texture'BWKF_MRT6_T.Icons.MedIcon_MRT6Selected'
-	TraderInfoTexture=Texture'BWKF_MRT6_T.Icons.MedIcon_MRT6'
+	HudImage=Texture'BWKF_WD001_MRT6_T.Icons.MedIcon_MRT6Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_MRT6_T.Icons.MedIcon_MRT6Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_MRT6_T.Icons.MedIcon_MRT6'
 
     PlayerViewOffset=(X=13.000000,Y=12.000000,Z=-7.000000)
     SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PulloutSound=(Sound=Sound'BWKF_WD001_MRT6_SN.MRT6.MRT6Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD001_MRT6_SN.MRT6.MRT6Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD001_KF.Weapon_MRT6Shotgun_SightLEDs'
     SightFXBone="MRT6"
 	
 	WeaponInertiaADSScale=0.08
 	
-    ClipHitSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipIn')
-    ClipOutSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6ClipHit')
-	CockSound=(Sound=Sound'BWKF_MRT6_SN.MRT6.MRT6Cock')
+    ClipHitSound=(Sound=Sound'BWKF_WD001_MRT6_SN.MRT6.MRT6ClipIn')
+    ClipOutSound=(Sound=Sound'BWKF_WD001_MRT6_SN.MRT6.MRT6ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD001_MRT6_SN.MRT6.MRT6ClipHit')
+	CockSound=(Sound=Sound'BWKF_WD001_MRT6_SN.MRT6.MRT6Cock')
 }

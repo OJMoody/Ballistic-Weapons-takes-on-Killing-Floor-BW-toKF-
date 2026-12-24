@@ -166,8 +166,8 @@ defaultproperties
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0
     TransientSoundRadius=500.000000
-    FireSoundRef="BWKF_Wilson_SN.Wilson.LM-SecFire"
-    StereoFireSoundRef="BWKF_Wilson_SN.Wilson.LM-SecFire"
+    FireSoundRef="BWKF_WD001_Wilson_SN.Wilson.LM-SecFire"
+    StereoFireSoundRef="BWKF_WD001_Wilson_SN.Wilson.LM-SecFire"
     NoAmmoSoundRef="KF_PumpSGSnd.SG_DryFire"
     FireRate=0.65
     FireAnim='FireAlt'

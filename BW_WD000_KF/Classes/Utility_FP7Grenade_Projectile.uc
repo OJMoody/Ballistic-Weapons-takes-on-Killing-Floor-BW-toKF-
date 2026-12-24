@@ -23,7 +23,7 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 
 defaultproperties
 {
-    StaticMesh=StaticMesh'BWKF_FP7_SM.pickups.FP7_MainProj_SM'
+    StaticMesh=StaticMesh'BWKF_WD000_FP7_SM.pickups.FP7_MainProj_SM'
 
     ImpactDamage=15
     ImpactDamageType=Class'BW_WD000_KF.Utility_FP7Grenade_DamType'

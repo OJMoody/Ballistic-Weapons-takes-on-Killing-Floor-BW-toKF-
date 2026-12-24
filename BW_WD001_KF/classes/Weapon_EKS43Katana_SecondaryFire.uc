@@ -13,8 +13,8 @@ simulated function InitEffects()
 
 defaultproperties
 {
-    FireSound=SoundGroup'BWKF_EKS43_SN.EKS43.EKS-Slash'
-	StereoFireSoundRef="BWKF_EKS43_SN.EKS43.EKS-Slash"
+    FireSound=SoundGroup'BWKF_WD001_EKS43_SN.EKS43.EKS-Slash'
+	StereoFireSoundRef="BWKF_WD001_EKS43_SN.EKS43.EKS-Slash"
 	
 	DamageMin=135.000000
 	DamageMax=135.000000

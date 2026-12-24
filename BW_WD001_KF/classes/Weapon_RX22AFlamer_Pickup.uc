@@ -2,11 +2,11 @@ class Weapon_RX22AFlamer_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_RX22A_SM.Pickups.RX22A_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD001_RX22A_SM.Pickups.RX22A_ClipPickup_SM'
 	InventoryType=Class'BW_WD001_KF.Weapon_RX22AFlamer_Main'
-	PickupSound=Sound'BWKF_RX22A_SN.RX22A.RX22A-Pullout'
-	StaticMesh=StaticMesh'BWKF_RX22A_SM.Pickups.RX22A_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_RX22A_SM.Pickups.RX22A_MainAtelier_SM'
+	PickupSound=Sound'BWKF_WD001_RX22A_SN.RX22A.RX22A-Pullout'
+	StaticMesh=StaticMesh'BWKF_WD001_RX22A_SM.Pickups.RX22A_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD001_RX22A_SM.Pickups.RX22A_MainAtelier_SM'
 	
 	Weight=11.000000
 	cost=1100

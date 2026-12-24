@@ -97,8 +97,8 @@ defaultproperties
 	 KickMomentum=(X=0,y=0,Z=0)
      ProjPerFire=1
      TransientSoundVolume=1.8
-     FireSoundRef="BWKF_BOGP_SN.BOGP.BOGP_Fire"
-     StereoFireSoundRef="BWKF_BOGP_SN.BOGP.BOGP_Fire"
+     FireSoundRef="BWKF_WD001_BOGP_SN.BOGP.BOGP_Fire"
+     StereoFireSoundRef="BWKF_WD001_BOGP_SN.BOGP.BOGP_Fire"
      NoAmmoSoundRef="KF_M79Snd.M79_DryFire"
      FireForce="AssaultRifleFire"
      FireRate=0.1

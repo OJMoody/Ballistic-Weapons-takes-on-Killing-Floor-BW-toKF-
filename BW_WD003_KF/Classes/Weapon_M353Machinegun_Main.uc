@@ -83,10 +83,10 @@ simulated function name GetMachinegunReloadResumeAnimation()
 defaultproperties
 {
     BeltLength=11
-	BoxOnSound=(Sound=Sound'BWKF_M353_SN.M353.M353-BoxOn')
-	BoxOffSound=(Sound=Sound'BWKF_M353_SN.M353.M353-BoxOff')
-	FlapUpSound=(Sound=Sound'BWKF_M353_SN.M353.M353-FlapUp')
-	FlapDownSound=(Sound=Sound'BWKF_M353_SN.M353.M353-FlapDown')
+	BoxOnSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-BoxOn')
+	BoxOffSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-BoxOff')
+	FlapUpSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-FlapUp')
+	FlapDownSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-FlapDown')
 	
 	FireModeClass(0)=Class'BW_WD003_KF.Weapon_M353Machinegun_PrimaryFire'
     FireModeClass(1)=Class'KFMod.NoFire'
@@ -94,12 +94,12 @@ defaultproperties
     PickupClass=Class'BW_WD003_KF.Weapon_M353Machinegun_Pickup'
     AttachmentClass=Class'BW_WD003_KF.Weapon_M353Machinegun_Attachment'
 
-	SelectSoundRef="BWKF_M353_SN.M353.M353-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M353_SN.M353.M353-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M353_SN.M353.M353-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_M353_SN.M353.M353-Cock')
-    ClipOutSound=(Sound=Sound'BWKF_M353_SN.M353.M353-ShellOut')
-    ClipInSound=(Sound=Sound'BWKF_M353_SN.M353.M353-ShellIn')
+	SelectSoundRef="BWKF_WD003_M353_SN.M353.M353-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-Cock')
+    ClipOutSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-ShellOut')
+    ClipInSound=(Sound=Sound'BWKF_WD003_M353_SN.M353.M353-ShellIn')
 	
 	WeaponReloadAnim=Reload_Flamethrower
     ItemName="M353 'Guardian' Machinegun"
@@ -107,7 +107,7 @@ defaultproperties
 	
     MagCapacity=100
 
-    Mesh=Mesh'BWKF_M353_A.M353_FP_Mesh'
+    Mesh=Mesh'BWKF_WD003_M353_A.M353_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000,bUnavailable=True)
 	WeaponModes(1)=(ModeName="4-Round Burst",ModeID="WM_Burst",Value=4.000000)
@@ -129,9 +129,9 @@ defaultproperties
 	WeaponInertiaADSScale=0.005
 	BobDamping=0.2
 
-	HudImage=Texture'BWKF_M353_T.Icons.MedIcon_M353_Unselected'
-    SelectedHudImage=Texture'BWKF_M353_T.Icons.MedIcon_M353_Selected'
-	TraderInfoTexture=Texture'BWKF_M353_T.Icons.MedIcon_M353'
+	HudImage=Texture'BWKF_WD003_M353_T.Icons.MedIcon_M353_Unselected'
+    SelectedHudImage=Texture'BWKF_WD003_M353_T.Icons.MedIcon_M353_Selected'
+	TraderInfoTexture=Texture'BWKF_WD003_M353_T.Icons.MedIcon_M353'
 
 	SightOffset=(X=6.000000)
     PlayerViewOffset=(X=10.000000,Y=6.000000,Z=-8.000000)

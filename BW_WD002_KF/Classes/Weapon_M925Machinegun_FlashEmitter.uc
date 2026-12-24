@@ -53,7 +53,7 @@ defaultproperties
      Emitters(0)=SpriteEmitter'Weapon_M925Machinegun_FlashEmitter.SpriteEmitter26'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter3
-         StaticMesh=StaticMesh'BWKF_M925_SM.FlashEmitter.M925MuzzleFlash'
+         StaticMesh=StaticMesh'BWKF_WD002_M925_SM.FlashEmitter.M925MuzzleFlash'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

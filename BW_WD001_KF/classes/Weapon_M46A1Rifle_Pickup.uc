@@ -2,11 +2,11 @@ class Weapon_M46A1Rifle_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_M46_SM.Pickups.M46_ClipPickup_Main'
+	AmmoMesh=StaticMesh'BWKF_WD001_M46_SM.Pickups.M46_ClipPickup_Main'
 	InventoryType=Class'BW_WD001_KF.Weapon_M46A1Rifle_Main'
-	PickupSound=Sound'BWKF_M46_SN.M46.OA-AR_Pullout'
-	StaticMesh=StaticMesh'BWKF_M46_SM.Pickups.M46A1_WeaponPickup_Main'
-	AtelierMesh=StaticMesh'BWKF_M46_SM.Pickups.M46A1_MainAtelier_SM'
+	PickupSound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_Pullout'
+	StaticMesh=StaticMesh'BWKF_WD001_M46_SM.Pickups.M46A1_WeaponPickup_Main'
+	AtelierMesh=StaticMesh'BWKF_WD001_M46_SM.Pickups.M46A1_MainAtelier_SM'
 	
 	Weight=8.000000
 	cost=900

@@ -26,8 +26,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=SoundGroup'BWKF_A909_SN.A909.A909Slash'
-	StereoFireSoundRef="BWKF_A909_SN.A909.A909Slash"
+	FireSound=SoundGroup'BWKF_WD001_A909_SN.A909.A909Slash'
+	StereoFireSoundRef="BWKF_WD001_A909_SN.A909.A909Slash"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

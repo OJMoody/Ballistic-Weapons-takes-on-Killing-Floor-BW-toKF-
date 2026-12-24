@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up a .50 Cal Belt"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_M925_SM.Pickups.M925_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD002_M925_SM.Pickups.M925_ClipPickup_SM'
 	 DrawScale=0.300000
 }

@@ -39,13 +39,13 @@ defaultproperties
     bNetTemporary=False
     Physics=PHYS_Trailer
 
-    AmbientSound=Sound'BWKF_RSDS_SN.RSDS.Dark-DemonWail'
+    AmbientSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-DemonWail'
     bFullVolume=True
     SoundVolume=255
     SoundRadius=32.000000
 
     Begin Object Class=MeshEmitter Name=MeshEmitter0
-        StaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.Horns'
+        StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.Horns'
         UseMeshBlendMode=False
         UseParticleColor=True
         SpinParticles=True
@@ -62,7 +62,7 @@ defaultproperties
     Emitters(0)=MeshEmitter'BW_WD002_KF.Weapon_RSDarkStar_Horns.MeshEmitter0'
 
     Begin Object Class=MeshEmitter Name=MeshEmitter1
-        StaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.Horns'
+        StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.Horns'
         UseMeshBlendMode=False
         UseParticleColor=True
         SpinParticles=True

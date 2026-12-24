@@ -264,7 +264,7 @@ defaultproperties
 	GRS9OverchargeLaserWidth=5.000000
 	GRS9LaserFlashScale=0.150000
 	
-	Mesh=SkeletalMesh'BWKF_GRS9_A.GRS9_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD004_GRS9_A.GRS9_TP_Mesh'
 	DrawScale=1.200000
 
     mMuzFlashClass=Class'BW_WD004_KF.Weapon_GRS9Pistol_FlashEmitter'

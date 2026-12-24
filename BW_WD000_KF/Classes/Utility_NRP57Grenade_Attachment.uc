@@ -2,7 +2,7 @@ class Utility_NRP57Grenade_Attachment extends BallisticAttachment ;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_NRP5_A.NRP5_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_NRP5_A.NRP5_TP_Mesh'
 	DrawScale=0.200000
 	bDoFiringEffects=False
 

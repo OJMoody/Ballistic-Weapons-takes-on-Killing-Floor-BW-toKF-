@@ -7,7 +7,7 @@ class Weapon_M925Machinegun_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_M925_A.M925_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_M925_A.M925_TP_Mesh'
 	DrawScale=0.120000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_M925Machinegun_FlashEmitter'

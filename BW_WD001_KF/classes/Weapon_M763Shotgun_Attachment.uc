@@ -80,7 +80,7 @@ simulated function SpawnGasTrace(vector End)
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_M763_A.M763_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD001_M763_A.M763_TP_Mesh'
 
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_M763Shotgun_FlashEmitter'
     mMuzFlashScale=1.000000

@@ -111,16 +111,16 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_Attachment'
 
-	SelectSoundRef="BWKF_A42_SN.A42.A42-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_A42_SN.A42.A42-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_A42_SN.A42.A42-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	SelectSoundRef="BWKF_WD002_A42_SN.A42.A42-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_A42_SN.A42.A42-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_A42_SN.A42.A42-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 	
     ItemName="A42 'Whip' Skrith Sidearm"
 	Description="The A42 is an energy pistol of Skrith origin. Nicknamed 'Whip' by the UTC Marines, it has been the standard issue Skrith sidearm in both wars."
 	
     MagCapacity=90
 
-    Mesh=Mesh'BWKF_A42_A.A42S_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_A42_A.A42S_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000,bUnavailable=True)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=2.000000)
@@ -139,11 +139,11 @@ defaultproperties
     FastZoomOutTime=0.2
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_A42_T.Icons.MedIcon_A42S_Unselected'
-    SelectedHudImage=Texture'BWKF_A42_T.Icons.MedIcon_A42S_Selected'
-	TraderInfoTexture=Texture'BWKF_A42_T.Icons.MedIcon_A42S'
-	AmmoIcon=Texture'BWKF_A42_T.Icons.HUD_A42Ammo'
-	HUDChargeIcon=Texture'BWKF_A42_T.Icons.HUD_Heat'
+	HudImage=Texture'BWKF_WD002_A42_T.Icons.MedIcon_A42S_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_A42_T.Icons.MedIcon_A42S_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_A42_T.Icons.MedIcon_A42S'
+	AmmoIcon=Texture'BWKF_WD002_A42_T.Icons.HUD_A42Ammo'
+	HUDChargeIcon=Texture'BWKF_WD002_A42_T.Icons.HUD_Heat'
 
     PlayerViewOffset=(X=15.000000,Y=15.000000,Z=-8.000000)
     PlayerViewPivot=(Yaw=0)

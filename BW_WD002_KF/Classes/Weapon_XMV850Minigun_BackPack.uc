@@ -6,7 +6,7 @@ var() vector BackPackOffset;
 defaultproperties
 {
     DrawType=DT_StaticMesh
-    StaticMesh=StaticMesh'BWKF_XMV_SM.pickups.XMV850_MainBackpack_SM'
+    StaticMesh=StaticMesh'BWKF_WD002_XMV_SM.pickups.XMV850_MainBackpack_SM'
     bOnlyDrawIfAttached=True
     bOwnerNoSee=False
     bHidden=False

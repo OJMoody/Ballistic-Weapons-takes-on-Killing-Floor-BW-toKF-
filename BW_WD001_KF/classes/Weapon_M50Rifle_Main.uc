@@ -735,13 +735,13 @@ defaultproperties
 	bHasLaser=True
 	LaserBatteryClass=class'Weapon_M50Rifle_LaserBattery'
     LaserToggleAnim=LightOnOff
-    LaserOnSound=Sound'BWKF_M806_SN.M806.M806LSight'
-    LaserOffSound=Sound'BWKF_M806_SN.M806.M806LSight'
+    LaserOnSound=Sound'BWKF_WD001_M806_SN.M806.M806LSight'
+    LaserOffSound=Sound'BWKF_WD001_M806_SN.M806.M806LSight'
 	
-	M50GrenadeLaunchSound=Sound'BWKF_M50_SN.M50.M50GrenFire'
-	GrenOpenSound=Sound'BWKF_M50_SN.M50.M50GrenOpen'
-	GrenLoadSound=Sound'BWKF_M50_SN.M50.M50GrenLoad'
-	GrenCloseSound=Sound'BWKF_M50_SN.M50.M50GrenClose'
+	M50GrenadeLaunchSound=Sound'BWKF_WD001_M50_SN.M50.M50GrenFire'
+	GrenOpenSound=Sound'BWKF_WD001_M50_SN.M50.M50GrenOpen'
+	GrenLoadSound=Sound'BWKF_WD001_M50_SN.M50.M50GrenLoad'
+	GrenCloseSound=Sound'BWKF_WD001_M50_SN.M50.M50GrenClose'
 
 	bHasSecondaryAmmo=True
 	AltAmmoLoaded=1
@@ -761,7 +761,7 @@ defaultproperties
 	
     MagCapacity=30
 
-    Mesh=Mesh'BWKF_M50_A.M50_FP_Mesh'
+    Mesh=Mesh'BWKF_WD001_M50_A.M50_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000)
@@ -779,20 +779,20 @@ defaultproperties
     bHasAimingMode=True
 	bModeZeroCanDryFire=True
 
-	HudImage=Texture'BWKF_M50_T.Icons.MedIcon_M50_Unselected'
-    SelectedHudImage=Texture'BWKF_M50_T.Icons.MedIcon_M50_Selected'
-	TraderInfoTexture=Texture'BWKF_M50_T.Icons.MedIcon_M50'
+	HudImage=Texture'BWKF_WD001_M50_T.Icons.MedIcon_M50_Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_M50_T.Icons.MedIcon_M50_Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_M50_T.Icons.MedIcon_M50'
 	
 	WeaponInertiaADSScale=0.01
 
     PlayerViewOffset=(X=2.000000,Y=13.000000,Z=-5.000000)
-    SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M50_SN.M50.M50Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M50_SN.M50.M50Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD001_M806_SN.M806Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD001_KF.Weapon_M50Rifle_SightLEDS'
     SightFXBone="M50"
-    ClipHitSound=(Sound=Sound'BWKF_M50_SN.M50.M50ClipHit')
-    ClipOutSound=(Sound=Sound'BWKF_M50_SN.M50.M50ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_M50_SN.M50.M50ClipIn')
-	CockSound=(Sound=Sound'BWKF_M50_SN.M50.M50Cock')
+    ClipHitSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50ClipHit')
+    ClipOutSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50ClipIn')
+	CockSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50Cock')
 }

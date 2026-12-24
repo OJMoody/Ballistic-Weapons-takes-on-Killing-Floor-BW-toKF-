@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up 9mm JHP Bullets"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_GRS9_SM.Pickups.GRS9_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD004_GRS9_SM.Pickups.GRS9_ClipPickup_SM'
 	 DrawScale=1.200000
 }

@@ -211,7 +211,7 @@ simulated event Destroyed()
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_RSDS_A.DarkStar_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_RSDS_A.DarkStar_TP_Mesh'
     DrawScale=0.300000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_RSDarkStar_FlashEmitterSlow'

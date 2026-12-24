@@ -168,7 +168,7 @@ simulated function ProcessThirdPersonHitEffects(optional BallisticAttachment Tra
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_R9A1_A.R9A1_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_R9A1_A.R9A1_TP_Mesh'
 	DrawScale=0.200000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_FlashEmitter'

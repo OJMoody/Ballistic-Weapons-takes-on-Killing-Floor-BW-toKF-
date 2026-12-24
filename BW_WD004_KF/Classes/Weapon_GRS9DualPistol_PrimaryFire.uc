@@ -82,8 +82,8 @@ defaultproperties
 	bPawnRapidFireAnim=True
 	bAttachSmokeEmitter=True
 	TransientSoundVolume=1.8
-	FireSound=Sound'BWKF_GRS9_SN.GRS9.Glk-Fire'
-	StereoFireSoundRef="BWKF_GRS9_SN.GRS9.Glk-Fire"
+	FireSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Fire'
+	StereoFireSoundRef="BWKF_WD004_GRS9_SN.GRS9.Glk-Fire"
 	NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
 	FireForce="AssaultRifleFire"
 	FireRate=0.07

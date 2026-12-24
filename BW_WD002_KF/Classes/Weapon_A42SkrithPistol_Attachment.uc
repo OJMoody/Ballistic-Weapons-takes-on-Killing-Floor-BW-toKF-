@@ -7,7 +7,7 @@ class Weapon_A42SkrithPistol_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_A42_A.A42S_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_A42_A.A42S_TP_Mesh'
 	DrawScale=0.080000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_A42SkrithPistol_FlashEmitter'

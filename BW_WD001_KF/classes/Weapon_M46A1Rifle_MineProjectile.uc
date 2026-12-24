@@ -195,7 +195,7 @@ defaultproperties
     ImpactManager=Class'BW_WD001_KF.Weapon_M46A1Rifle_Impact'
     TrailClass=Class'BW_WD001_KF.Weapon_M46A1Rifle_MineTrail'
     TrailOffset=(X=-8.000000)
-    StaticMesh=StaticMesh'BWKF_M46_SM.pickups.M46_GrenadeProj_Main'
+    StaticMesh=StaticMesh'BWKF_WD001_M46_SM.pickups.M46_GrenadeProj_Main'
     ShakeRadius=512.000000
     MotionBlurRadius=384.000000
     MotionBlurFactor=3.000000

@@ -36,8 +36,8 @@ simulated event ModeDoFire()
 
 defaultproperties
 {
-    FireSound=SoundGroup'BWKF_A909_SN.A909.A909Slash'
-	StereoFireSoundRef="BWKF_A909_SN.A909.A909Slash"
+    FireSound=SoundGroup'BWKF_WD001_A909_SN.A909.A909Slash'
+	StereoFireSoundRef="BWKF_WD001_A909_SN.A909.A909Slash"
 	
 	FireAnims(0)="fire1"
     FireAnims(1)="fire2"

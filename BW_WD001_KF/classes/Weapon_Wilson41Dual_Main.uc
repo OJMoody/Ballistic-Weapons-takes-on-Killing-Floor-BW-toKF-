@@ -263,7 +263,7 @@ defaultproperties
 
     MagCapacity=18
 
-    Mesh=Mesh'BWKF_Wilson_A.WilsonDual_FP_Mesh'
+    Mesh=Mesh'BWKF_WD001_Wilson_A.WilsonDual_FP_Mesh'
 	SightHipAnim="SightHip"
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
@@ -288,25 +288,25 @@ defaultproperties
 	bAutoAltReloadOnEmpty=True
 	WeaponInertiaADSScale=0.02
 	
-	HudImage=Texture'BWKF_Wilson_T.Icons.MedIcon_Wilson41DBDual_Unselected'
-    SelectedHudImage=Texture'BWKF_Wilson_T.Icons.MedIcon_Wilson41DBDual_Selected'
-	TraderInfoTexture=Texture'BWKF_Wilson_T.Icons.MedIcon_Wilson41DBDual'
-	AltAmmoIcon=Texture'BWKF_Wilson_T.Icons.Hud_ShotgunShell'
+	HudImage=Texture'BWKF_WD001_Wilson_T.Icons.MedIcon_Wilson41DBDual_Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_Wilson_T.Icons.MedIcon_Wilson41DBDual_Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_Wilson_T.Icons.MedIcon_Wilson41DBDual'
+	AltAmmoIcon=Texture'BWKF_WD001_Wilson_T.Icons.Hud_ShotgunShell'
 
-    ClipOutSound=(Sound=Sound'BWKF_Wilson_SN.Wilson.LM-BulletsOut')
-    ClipInSound=(Sound=Sound'BWKF_Wilson_SN.Wilson.LM-BulletsIn')
-	CockSound=(Sound=Sound'BWKF_Wilson_SN.Wilson.LM-Cock')
-	SlideInSound=(Sound=Sound'BWKF_Wilson_SN.Wilson.LM-Close')
-	SlideOutSound=(Sound=Sound'BWKF_Wilson_SN.Wilson.LM-Open')
+    ClipOutSound=(Sound=Sound'BWKF_WD001_Wilson_SN.Wilson.LM-BulletsOut')
+    ClipInSound=(Sound=Sound'BWKF_WD001_Wilson_SN.Wilson.LM-BulletsIn')
+	CockSound=(Sound=Sound'BWKF_WD001_Wilson_SN.Wilson.LM-Cock')
+	SlideInSound=(Sound=Sound'BWKF_WD001_Wilson_SN.Wilson.LM-Close')
+	SlideOutSound=(Sound=Sound'BWKF_WD001_Wilson_SN.Wilson.LM-Open')
 	
-	ClipOutAltSound=(Sound=Sound'BWKF_Wilson_SN.Wilson.LM-ShellOut')
-	ClipInAltSound=(Sound=Sound'BWKF_Wilson_SN.Wilson.LM-ShellIn')
+	ClipOutAltSound=(Sound=Sound'BWKF_WD001_Wilson_SN.Wilson.LM-ShellOut')
+	ClipInAltSound=(Sound=Sound'BWKF_WD001_Wilson_SN.Wilson.LM-ShellIn')
 
 	ZoomInRotation=(Pitch=0,Yaw=0,Roll=0)
     PlayerViewOffset=(X=7.000000,Y=0.000000,Z=-7.000000)
-    SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD001_M806_SN.M806Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD001_M806_SN.M806Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD001_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD001_KF.Weapon_Wilson41_SightLEDs'
     SightFXBone="Front"
 	LeftSightFXClass=Class'BW_WD001_KF.Weapon_Wilson41_SightLEDs'

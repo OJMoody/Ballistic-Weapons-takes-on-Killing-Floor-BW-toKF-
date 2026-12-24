@@ -575,11 +575,11 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_MarlinDualRifle_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_MarlinDualRifle_Attachment'
 
-	SelectSoundRef="BWKF_Marlin_SN.Marlin.Mar-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_Marlin_SN.Marlin.Mar-Cock')
-    ClipInSound=(Sound=SoundGroup'BWKF_Marlin_SN.Marlin.Mar-Shell')
+	SelectSoundRef="BWKF_WD002_Marlin_SN.Marlin.Mar-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD002_Marlin_SN.Marlin.Mar-Cock')
+    ClipInSound=(Sound=SoundGroup'BWKF_WD002_Marlin_SN.Marlin.Mar-Shell')
 	
 	WeaponReloadAnim=Reload_Winchester
     ItemName="Dual Redwood 6000 'Deermaster'"
@@ -587,7 +587,7 @@ defaultproperties
 	
     MagCapacity=16
 
-    Mesh=Mesh'BWKF_Marlin_A.MarlinDual_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_Marlin_A.MarlinDual_FP_Mesh'
 	DrawScale=2.000000
 
 	WeaponModes(0)=(ModeName="Lever Action",ModeID="WM_SemiAuto",Value=1.000000)
@@ -622,9 +622,9 @@ defaultproperties
     bHasAimingMode=True
 	WeaponInertiaADSScale=0.005
 
-	HudImage=Texture'BWKF_Marlin_T.Icons.MedIcon_MarlinDual_Unselected'
-    SelectedHudImage=Texture'BWKF_Marlin_T.Icons.MedIcon_MarlinDual_Selected'
-	TraderInfoTexture=Texture'BWKF_Marlin_T.Icons.MedIcon_MarlinDual'
+	HudImage=Texture'BWKF_WD002_Marlin_T.Icons.MedIcon_MarlinDual_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_Marlin_T.Icons.MedIcon_MarlinDual_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_Marlin_T.Icons.MedIcon_MarlinDual'
 
 	ZoomInRotation=(Pitch=0,Yaw=0,Roll=0)
     PlayerViewOffset=(X=25.000000,Y=-0.500000,Z=-7.000000)

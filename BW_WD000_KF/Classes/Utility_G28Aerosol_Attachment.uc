@@ -2,7 +2,7 @@ class Utility_G28Aerosol_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_G28M_A.G28_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_G28M_A.G28_TP_Mesh'
 	DrawScale=1.000000
 	bDoFiringEffects=False
 

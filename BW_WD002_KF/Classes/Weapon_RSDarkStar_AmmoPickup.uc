@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up a Blood Diamond"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_RSDS_SM.Pickups.DarkStar_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Pickups.DarkStar_ClipPickup_SM'
 	 DrawScale=0.300000
 }

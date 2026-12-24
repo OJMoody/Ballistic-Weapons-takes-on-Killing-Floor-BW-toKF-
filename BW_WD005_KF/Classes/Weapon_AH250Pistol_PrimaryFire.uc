@@ -120,8 +120,8 @@ defaultproperties
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
     TransientSoundVolume=1.8
-    FireSound=SoundGroup'BWKF_AH250_SN.Eagle50-Fire'
-    StereoFireSoundRef="BWKF_AH250_SN.Eagle50-Fire"
+    FireSound=SoundGroup'BWKF_WD005_AH250_SN.Eagle50-Fire'
+    StereoFireSoundRef="BWKF_WD005_AH250_SN.Eagle50-Fire"
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
     FireRate=0.3

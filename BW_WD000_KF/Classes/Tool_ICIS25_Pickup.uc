@@ -14,8 +14,8 @@ defaultproperties
 	PickupMessage="You picked up the FMD ICIS-25 Stim Pack"
 	PickupSound=none // can't ever drop this weapon
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_ICIS_SM.Pickups.ICIS_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_ICIS_SM.Pickups.ICIS_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD000_ICIS_SM.Pickups.ICIS_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD000_ICIS_SM.Pickups.ICIS_MainAtelier_SM'
 	AtelierMeshScale=2.000000
 	CollisionHeight=5.000000
 	CorrespondingPerkIndex=4

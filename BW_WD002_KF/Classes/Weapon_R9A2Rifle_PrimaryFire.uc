@@ -255,8 +255,8 @@ function PlayFiring()
 
 defaultproperties
 {
-    FreezeFireSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.IceRelayExplode',Volume=0.700000,Radius=384.000000,Pitch=1.400000)
-	LaserFireSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.EnergyRelayExplode',Volume=3.000000,Radius=256.000000)
+    FreezeFireSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.IceRelayExplode',Volume=0.700000,Radius=384.000000,Pitch=1.400000)
+	LaserFireSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.EnergyRelayExplode',Volume=3.000000,Radius=256.000000)
 	DamageType=Class'KFMod.DamTypeM14EBR'
     HeatPerShot=20
 	DamageMin=70
@@ -265,8 +265,8 @@ defaultproperties
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
     TransientSoundVolume=1.8
-    FireSound=Sound'BWKF_R9A1_SN.R9A1.USSR-Fire'
-    StereoFireSoundRef="BWKF_R9A1_SN.R9A1.USSR-Fire"
+    FireSound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Fire'
+    StereoFireSoundRef="BWKF_WD002_R9A1_SN.R9A1.USSR-Fire"
     NoAmmoSound=Sound'BWKF_Core_SN.Misc.DryRifle'
     FireForce="AssaultRifleFire"
     FireRate=0.3

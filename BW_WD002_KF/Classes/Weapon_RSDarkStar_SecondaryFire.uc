@@ -363,9 +363,9 @@ defaultproperties
     bAltFire=False
 	NoAmmoSound=None
 
-    FireSoundLoop=Sound'BWKF_RSDS_SN.RSDS.Dark-AltFireLoop'
+    FireSoundLoop=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-AltFireLoop'
     TraceRange=(Min=1800.000000,Max=1800.000000)
-    FireSound=Sound'BWKF_RSDS_SN.RSDS.Dark-AltFireStart'
+    FireSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-AltFireStart'
 
     bPawnRapidFireAnim=True
     FireAnim="SecFireLoop"

@@ -1,6 +1,6 @@
 class Weapon_BOGPistol_GrenadeProj extends BallisticProjectile;
 
-#exec OBJ LOAD FILE="BWKF_BOGP_SN.uax"
+#exec OBJ LOAD FILE="BWKF_WD001_BOGP_SN.uax"
 
 var PanzerfaustTrail SmokeTrail;
 var vector Dir;
@@ -98,7 +98,7 @@ simulated function Explode(vector HitLocation, vector HitNormal)
 		SetPhysics(PHYS_Falling);
 	}
 
-	PlaySound(SoundGroup'BWKF_BOGP_SN.BOGP_Explosion',,2.0);
+	PlaySound(SoundGroup'BWKF_WD001_BOGP_SN.BOGP_Explosion',,2.0);
 
 	if (EffectIsRelevant(Location, false))
 	{
@@ -441,7 +441,7 @@ defaultproperties
     ImpactDamage=200
     ExplosionDecal=Class'KFMod.KFScorchMark'
     DrawType=DT_StaticMesh
-    StaticMeshRef="BWKF_BOGP_SM.Pickups.BOGP_GrenProj_SM"
+    StaticMeshRef="BWKF_WD001_BOGP_SM.Pickups.BOGP_GrenProj_SM"
     LifeSpan=10.000000
     DrawScale=1.000000
     bUnlit=False

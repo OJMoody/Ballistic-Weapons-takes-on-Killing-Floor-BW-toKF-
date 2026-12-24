@@ -274,9 +274,9 @@ defaultproperties
     ProjectileClass=Class'BW_WD002_KF.Weapon_RSDarkStar_ProjectileSlow'
     FlashEmitterClass=Class'BW_WD002_KF.Weapon_RSDarkStar_FlashEmitterSlow'
 	
-	SlowBoltSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire'
-	RapidBoltSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire2'
-	FireBombSound=Sound'BWKF_RSDS_SN.RSDS.Dark-FireBall'
+	SlowBoltSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Fire'
+	RapidBoltSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Fire2'
+	FireBombSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-FireBall'
 	NoAmmoSound=None
 
     KickMomentum=(X=-30.000000,Z=10.000000)
@@ -285,7 +285,7 @@ defaultproperties
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0
     TransientSoundRadius=500.000000
-    FireSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Fire'
+    FireSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Fire'
     FireRate=0.9
     FireAnimRate=1.0
     BotRefireRate=0.200000

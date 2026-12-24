@@ -43,7 +43,7 @@ simulated function DoFlashEmitter()
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_M46_A.M46A1_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD001_M46_A.M46A1_TP_Mesh'
 	DrawScale=0.150000
 
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_M46A1Rifle_PrimaryFlashEmitter'

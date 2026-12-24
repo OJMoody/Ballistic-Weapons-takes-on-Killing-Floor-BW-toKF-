@@ -519,7 +519,7 @@ defaultproperties
     ChainsawTickInterval=0.083125
     ChainsawDamage=10.0
 
-    ChainsawImpactSound=SoundGroup'BWKF_RSDS_SN.RSDS.Dark-Flesh'
+    ChainsawImpactSound=SoundGroup'BWKF_WD002_RSDS_SN.RSDS.Dark-Flesh'
 
     MeleeHitSounds(0)=Sound'KF_AxeSnd.Axe_HitFlesh'
     MeleeHitVolume=1.000000
@@ -527,9 +527,9 @@ defaultproperties
     MeleeHitEffectClass=class'BW_Core_KF.BallisticMeleeWeaponHitEffectsSharp'
 	DamageType=Class'BW_WD002_KF.Weapon_RSDarkStar_MeleeDamageType'
 
-    ChainsawLoopSound=Sound'BWKF_RSDS_SN.RSDS.Dark-Saw'
-    ChainsawStopSound=Sound'BWKF_RSDS_SN.RSDS.Dark-SawClose'
-    ChainsawFireSound=Sound'BWKF_RSDS_SN.RSDS.Dark-SawOpen'
+    ChainsawLoopSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-Saw'
+    ChainsawStopSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-SawClose'
+    ChainsawFireSound=Sound'BWKF_WD002_RSDS_SN.RSDS.Dark-SawOpen'
 
     ChainsawPitchStart=64
     ChainsawPitchEnd=96
@@ -562,8 +562,8 @@ defaultproperties
     FlankDamageMult=1.150000
     BackDamageMult=1.300000
 
-    FireSound=SoundGroup'BWKF_RSDS_SN.RSDS.Dark-Melee'
-    StereoFireSoundRef="BWKF_RSDS_SN.RSDS.Dark-Melee"
+    FireSound=SoundGroup'BWKF_WD002_RSDS_SN.RSDS.Dark-Melee'
+    StereoFireSoundRef="BWKF_WD002_RSDS_SN.RSDS.Dark-Melee"
 
     bFireOnRelease=True
     bWaitForRelease=True

@@ -156,7 +156,7 @@ defaultproperties
          StartSizeRange=(X=(Min=8.000000,Max=8.000000),Y=(Min=8.000000,Max=8.000000),Z=(Min=8.000000,Max=8.000000))
          InitialParticlesPerSecond=5000.000000
          DrawStyle=PTDS_Darken
-         Texture=Texture'BWKF_RSDS_T.DarkStar.HotFlareA2'
+         Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.HotFlareA2'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=3.000000,Max=3.000000)
      End Object
@@ -215,7 +215,7 @@ defaultproperties
          MaxParticles=15
          StartSizeRange=(X=(Min=2.000000,Max=3.000000),Y=(Min=2.000000,Max=3.000000),Z=(Min=2.000000,Max=3.000000))
          InitialParticlesPerSecond=5000.000000
-         Texture=Texture'BWKF_RSDS_T.DarkStar.HotFlareA2'
+         Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.HotFlareA2'
          SecondsBeforeInactive=0.000000
          MinSquaredVelocity=5000.000000
          StartVelocityRange=(X=(Min=-400.000000,Max=400.000000),Y=(Min=-150.000000,Max=150.000000),Z=(Min=100.000000,Max=200.000000))

@@ -29,7 +29,7 @@ defaultproperties
 	DamageRadius=32.000000
 	Speed=2000.000000
 	MaxSpeed=3000.000000
-	StaticMesh=StaticMesh'BWKF_A42_SM.FlashEmitter.A42Projectile'
+	StaticMesh=StaticMesh'BWKF_WD002_A42_SM.FlashEmitter.A42Projectile'
 
     ImpactManager=Class'BW_WD002_KF.Weapon_A42SkrithPistol_ImpactManager'
     bCheckHitSurface=True
@@ -46,7 +46,7 @@ defaultproperties
     bDynamicLight=True
 	bTrueBallistics=False
 
-    AmbientSound=Sound'BWKF_A42_SN.A42.A42-ProjFly'
+    AmbientSound=Sound'BWKF_WD002_A42_SN.A42.A42-ProjFly'
 
     LifeSpan=4.000000
 

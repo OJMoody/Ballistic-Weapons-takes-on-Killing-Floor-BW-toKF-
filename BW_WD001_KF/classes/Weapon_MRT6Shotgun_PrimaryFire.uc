@@ -281,8 +281,8 @@ defaultproperties
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0
     TransientSoundRadius=500.000000
-    FireSoundRef="BWKF_MRT6_SN.MRT6.MRT6Fire"
-    StereoFireSoundRef="BWKF_MRT6_SN.MRT6.MRT6Fire"
+    FireSoundRef="BWKF_WD001_MRT6_SN.MRT6.MRT6Fire"
+    StereoFireSoundRef="BWKF_WD001_MRT6_SN.MRT6.MRT6Fire"
     NoAmmoSoundRef="KF_PumpSGSnd.SG_DryFire"
     FireRate=0.2
     FireAnimRate=1.0

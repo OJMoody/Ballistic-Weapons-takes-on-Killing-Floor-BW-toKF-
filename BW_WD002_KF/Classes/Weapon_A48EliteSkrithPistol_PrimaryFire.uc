@@ -52,8 +52,8 @@ defaultproperties
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0
     TransientSoundRadius=500.000000
-    FireSoundRef="BWKF_A42_SN.A42.A42-Fire"
-    StereoFireSoundRef="BWKF_A42_SN.A42.A42-Fire"
+    FireSoundRef="BWKF_WD002_A42_SN.A42.A42-Fire"
+    StereoFireSoundRef="BWKF_WD002_A42_SN.A42.A42-Fire"
     FireRate=0.18
     FireAnimRate=1.0
     BotRefireRate=0.200000

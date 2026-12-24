@@ -53,6 +53,6 @@ defaultproperties
 {
 	HitEffects(0)=Class'BW_WD004_KF.Weapon_GRS9Pistol_LaserImpactEffects'
 	HitDecals(0)=Class'BW_WD004_KF.Weapon_GRS9Pistol_LaserAD'
-	HitSounds(0)=Sound'BWKF_GRS9_SN.GRS9.Glk-Impact'
+	HitSounds(0)=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Impact'
 	GRS9EffectScale=1.0
 }

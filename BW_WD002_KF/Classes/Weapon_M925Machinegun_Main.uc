@@ -83,10 +83,10 @@ simulated function name GetMachinegunReloadResumeAnimation()
 defaultproperties
 {
     BeltLength=8
-	BoxOnSound=(Sound=Sound'BWKF_M925_SN.M925.M925-BoxOn')
-	BoxOffSound=(Sound=Sound'BWKF_M925_SN.M925.M925-BoxOff')
-	FlapUpSound=(Sound=Sound'BWKF_M925_SN.M925.M925-LeverUp')
-	FlapDownSound=(Sound=Sound'BWKF_M925_SN.M925.M925-LeverDown')
+	BoxOnSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-BoxOn')
+	BoxOffSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-BoxOff')
+	FlapUpSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-LeverUp')
+	FlapDownSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-LeverDown')
 	
 	FireModeClass(0)=Class'BW_WD002_KF.Weapon_M925Machinegun_PrimaryFire'
     FireModeClass(1)=Class'KFMod.NoFire'
@@ -94,12 +94,12 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_M925Machinegun_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_M925Machinegun_Attachment'
 
-	SelectSoundRef="BWKF_M925_SN.M925.M925-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M925_SN.M925.M925-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M925_SN.M925.M925-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_M925_SN.M925.M925-Cock')
-    ClipOutSound=(Sound=Sound'BWKF_M925_SN.M925.M925-ShellOut')
-    ClipInSound=(Sound=Sound'BWKF_M925_SN.M925.M925-ShellIn')
+	SelectSoundRef="BWKF_WD002_M925_SN.M925.M925-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-Cock')
+    ClipOutSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-ShellOut')
+    ClipInSound=(Sound=Sound'BWKF_WD002_M925_SN.M925.M925-ShellIn')
 	
 	WeaponReloadAnim=Reload_Flamethrower
     ItemName="M925 Machinegun"
@@ -107,7 +107,7 @@ defaultproperties
 
     MagCapacity=50
 
-    Mesh=Mesh'BWKF_M925_A.M925_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_M925_A.M925_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000,bUnavailable=True)
 	WeaponModes(1)=(ModeName="2-Round Burst",ModeID="WM_Burst",Value=2.000000)
@@ -128,9 +128,9 @@ defaultproperties
     bHasAimingMode=True
 	WeaponInertiaADSScale=0.005
 
-	HudImage=Texture'BWKF_M925_T.Icons.MedIcon_M925_Unselected'
-    SelectedHudImage=Texture'BWKF_M925_T.Icons.MedIcon_M925_Selected'
-	TraderInfoTexture=Texture'BWKF_M925_T.Icons.MedIcon_M925'
+	HudImage=Texture'BWKF_WD002_M925_T.Icons.MedIcon_M925_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_M925_T.Icons.MedIcon_M925_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_M925_T.Icons.MedIcon_M925'
 
     PlayerViewOffset=(X=-5.000000,Y=10.000000,Z=-8.000000)
 	DrawScale=0.3

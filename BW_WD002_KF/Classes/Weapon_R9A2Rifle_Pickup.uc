@@ -31,17 +31,17 @@ defaultproperties
 	ItemName="R9A2 Rangers Rifle"
 	ItemShortName="R9A2 Rangers Rifle"
 	AmmoItemName="R9A2 Rounds and Battery Pack"
-	AmmoMesh=StaticMesh'BWKF_R9A1_SM.Pickups.R9A1_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD002_R9A1_SM.Pickups.R9A1_ClipPickup_SM'
 	InventoryType=Class'BW_WD002_KF.Weapon_R9A2Rifle_Main'
 	PickupMessage="You got the R9A2 Rangers Rifle"
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_R9A1_SM.Pickups.R9A2_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_R9A1_SM.Pickups.R9A2_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD002_R9A1_SM.Pickups.R9A2_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD002_R9A1_SM.Pickups.R9A2_MainAtelier_SM'
 	DrawScale=0.200000
 	AtelierMeshScale=0.200000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	PickupSound=Sound'BWKF_R9A1_SN.R9A1.USSR-Pullout'
+	PickupSound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Pullout'
 	EquipmentCategoryID=7
 	CorrespondingPerkIndex=7
 }

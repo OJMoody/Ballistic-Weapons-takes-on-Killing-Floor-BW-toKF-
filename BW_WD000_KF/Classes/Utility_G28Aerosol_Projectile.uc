@@ -1,6 +1,6 @@
 class Utility_G28Aerosol_Projectile extends BallisticHandGrenadeProjectile;
 
-#exec OBJ LOAD FILE=BWKF_G28M_SN.uax
+#exec OBJ LOAD FILE=BWKF_WD000_G28M_SN.uax
 
 var() class<Actor> TrailClass;
 var() vector TrailOffset;
@@ -112,7 +112,7 @@ defaultproperties
     ExplodeTimer=1.000000
 
     ImpactSound=SoundGroup'BWKF_Core_SN.NRP57.NRP57-Concrete'
-    StaticMesh=StaticMesh'BWKF_G28M_SM.G28.G28_MainProj_SM'
+    StaticMesh=StaticMesh'BWKF_WD000_G28M_SM.G28.G28_MainProj_SM'
 
     SoundVolume=192
     SoundRadius=128.000000

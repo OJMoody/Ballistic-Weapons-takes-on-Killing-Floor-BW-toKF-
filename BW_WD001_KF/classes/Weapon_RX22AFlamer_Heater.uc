@@ -20,7 +20,7 @@ simulated function SetHeat(float NewHeat)
 defaultproperties
 {
     Begin Object Class=MeshEmitter Name=MeshEmitter1
-        StaticMesh=StaticMesh'BWKF_RX22A_SM.MuzzleFlash.FlamerCanHeater'
+        StaticMesh=StaticMesh'BWKF_WD001_RX22A_SM.MuzzleFlash.FlamerCanHeater'
         UseMeshBlendMode=False
         UseParticleColor=True
         ColorScale(0)=(Color=(B=255,G=255,R=255,A=255))

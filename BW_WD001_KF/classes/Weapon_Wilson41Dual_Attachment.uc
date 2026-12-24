@@ -1,6 +1,6 @@
 class Weapon_Wilson41Dual_Attachment extends BallisticAttachment;
 
-#exec OBJ LOAD FILE="BWKF_Wilson_A.ukx"
+#exec OBJ LOAD FILE="BWKF_WD001_Wilson_A.ukx"
 
 var Weapon_Wilson41Dual_Main myWeap;
 
@@ -74,11 +74,11 @@ simulated function SetDualMesh(bool bOffHand)
 
     if (bIsOffHand)
     {
-        LinkMesh(Mesh'BWKF_Wilson_A.Wilson_TP_Mesh');
+        LinkMesh(Mesh'BWKF_WD001_Wilson_A.Wilson_TP_Mesh');
     }
     else
     {
-        LinkMesh(Mesh'BWKF_Wilson_A.Wilson_TP_Mesh');
+        LinkMesh(Mesh'BWKF_WD001_Wilson_A.Wilson_TP_Mesh');
     }
 }
 
@@ -88,7 +88,7 @@ simulated function SetDualMesh(bool bOffHand)
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_Wilson_A.Wilson_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD001_Wilson_A.Wilson_TP_Mesh'
 
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_Wilson41_FlashEmitter'
     mMuzFlashScale=0.500000

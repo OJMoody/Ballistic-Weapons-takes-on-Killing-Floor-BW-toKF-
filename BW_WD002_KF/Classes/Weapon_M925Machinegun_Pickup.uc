@@ -13,17 +13,17 @@ defaultproperties
 	ItemName="M925 Machinegun"
 	ItemShortName="M925 Machinegun"
 	AmmoItemName=".50 MG Belt Ammo"
-	AmmoMesh=StaticMesh'BWKF_M925_SM.Pickups.M925_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD002_M925_SM.Pickups.M925_ClipPickup_SM'
 	InventoryType=Class'BW_WD002_KF.Weapon_M925Machinegun_Main'
 	PickupMessage="You got the M925 Machinegun"
 	PickupForce="AssaultRiflePickup"
-	StaticMesh=StaticMesh'BWKF_M925_SM.Pickups.M925_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_M925_SM.Pickups.M925_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD002_M925_SM.Pickups.M925_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD002_M925_SM.Pickups.M925_MainAtelier_SM'
 	DrawScale=0.200000
 	AtelierMeshScale=0.150000
 	CollisionRadius=35.000000
 	CollisionHeight=5.000000
-	PickupSound=Sound'BWKF_M925_SN.M925.M925-Pullout'
+	PickupSound=Sound'BWKF_WD002_M925_SN.M925.M925-Pullout'
 	EquipmentCategoryID=3
 	CorrespondingPerkIndex=3
 }

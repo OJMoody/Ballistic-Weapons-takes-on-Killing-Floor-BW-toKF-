@@ -1,7 +1,7 @@
 class Weapon_XK2SMG_Attachment extends BallisticAttachment;
 
 #exec OBJ LOAD FILE=BWKF_Core_T.utx
-#exec OBJ LOAD FILE=BWKF_XK2_T.utx
+#exec OBJ LOAD FILE=BWKF_WD001_XK2_T.utx
 
 //=============================================================================
 // DEFAULT PROPERTIES
@@ -28,13 +28,13 @@ simulated function UpdateAMPVisuals()
 	{
 		if (XK2.bAMPDepleted)
 		{
-			Skins[0] = Shader'BWKF_XK2_T.XK2.XK2_Main-Shiney';
+			Skins[0] = Shader'BWKF_WD001_XK2_T.XK2.XK2_Main-Shiney';
 			Skins[2] = Texture'BWKF_Core_T.Misc.Invisible';
 			Skins[1] = Texture'BWKF_Core_T.AMP.Amp-BaseDepleted';
 		}
 		else
 		{
-			Skins[0] = Shader'BWKF_XK2_T.XK2.XK2_Main-Shiney';
+			Skins[0] = Shader'BWKF_WD001_XK2_T.XK2.XK2_Main-Shiney';
 			Skins[1] = Shader'BWKF_Core_T.AMP.Amp-FinalCyan';
 			Skins[2] = Shader'BWKF_Core_T.AMP.Amp-GlowCyanShader';
 		}
@@ -100,7 +100,7 @@ simulated function PostBeginPlay()
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_XK2_A.XK2_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD001_XK2_A.XK2_TP_Mesh'
 
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_XK2SMG_FlashEmitter'
 	mMuzFlashScale=0.400000

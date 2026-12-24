@@ -703,8 +703,8 @@ defaultproperties
 	SwipePoints(3)=(Weight=4,Offset=(Yaw=-1280),Delay=0.00)
 	SwipePoints(4)=(Weight=2,Offset=(Yaw=-2560),Delay=0.00)
 
-	FireSound=Sound'BWKF_M806_SN.M806.M806MeleeFire'
-    StereoFireSoundRef="BWKF_M806_SN.M806.M806MeleeFire"
+	FireSound=Sound'BWKF_WD001_M806_SN.M806.M806MeleeFire'
+    StereoFireSoundRef="BWKF_WD001_M806_SN.M806.M806MeleeFire"
 
 	WallHitPoint=2
 	NumSwipePoints=5

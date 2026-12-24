@@ -13,6 +13,7 @@ var() int AltAmmoReserveOffsetX;
 
 var bool bShowWeaponBattery;
 var int WeaponBatteryValue;
+var BallisticWeapon WeaponBatteryOwner;
 
 //=============================================================================
 // WEAPON NAME / FIRE MODE
@@ -887,6 +888,19 @@ simulated function DrawWeaponBattery(Canvas C)
 
     if (!bShowWeaponBattery)
         return;
+
+    // Only display the battery for its owning weapon.
+    if (PawnOwner == None
+        || PawnOwner.Weapon == None
+        || WeaponBatteryOwner == None
+        || WeaponBatteryOwner.bDeleteMe
+        || PawnOwner.Weapon != WeaponBatteryOwner)
+    {
+        bShowWeaponBattery = false;
+        WeaponBatteryValue = 0;
+        WeaponBatteryOwner = None;
+        return;
+    }
 
     BatteryBG = FlashlightBG;
     BatteryIcon = FlashlightIcon;

@@ -280,8 +280,8 @@ defaultproperties
     bAttachSmokeEmitter=True
     TransientSoundVolume=2.0
     TransientSoundRadius=500.000000
-    FireSoundRef="BWKF_M290_SN.M290.M290Fire"
-    StereoFireSoundRef="BWKF_M290_SN.M290.M290Fire"
+    FireSoundRef="BWKF_WD002_M290_SN.M290.M290Fire"
+    StereoFireSoundRef="BWKF_WD002_M290_SN.M290.M290Fire"
     NoAmmoSoundRef="KF_PumpSGSnd.SG_DryFire"
     FireRate=0.2
     FireAnimRate=1.0

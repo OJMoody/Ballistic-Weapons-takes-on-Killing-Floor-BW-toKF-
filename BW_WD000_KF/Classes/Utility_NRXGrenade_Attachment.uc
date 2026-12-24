@@ -2,7 +2,7 @@ class Utility_NRXGrenade_Attachment extends BallisticAttachment ;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_NRXS_A.NRXS_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_NRXS_A.NRXS_TP_Mesh'
 	DrawScale=0.200000
 	bDoFiringEffects=False
 

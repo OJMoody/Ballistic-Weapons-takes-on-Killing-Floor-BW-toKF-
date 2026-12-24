@@ -313,7 +313,7 @@ defaultproperties
     
     MagCapacity=10
 
-    Mesh=Mesh'BWKF_M290_A.M290_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_M290_A.M290_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_SemiAuto",Value=3.000000,bUnavailable=True)
@@ -339,23 +339,23 @@ defaultproperties
     ShovelReloadEmptyEndAnimation=ReloadEndEmpty
     bShovelLoadEmptyEnd=True
 	
-	HudImage=Texture'BWKF_M290_T.Icons.MedIcon_M290_Unselected'
-    SelectedHudImage=Texture'BWKF_M290_T.Icons.MedIcon_M290_Selected'
-	TraderInfoTexture=Texture'BWKF_M290_T.Icons.MedIcon_M290'
+	HudImage=Texture'BWKF_WD002_M290_T.Icons.MedIcon_M290_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_M290_T.Icons.MedIcon_M290_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_M290_T.Icons.MedIcon_M290'
 
 	DrawScale=0.300000
     PlayerViewOffset=(X=-35.00000,Y=10.000000,Z=-10.000000)
 	SightOffset=(X=-10.000000)
     SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M290_SN.M290.M290Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M290_SN.M290.M290Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PulloutSound=(Sound=Sound'BWKF_WD002_M290_SN.M290.M290Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_M290_SN.M290.M290Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD002_KF.Weapon_M290Shotgun_SightLEDs'
     SightFXBone="M290"
 	
 	WeaponInertiaADSScale=0.01
 	
-    ClipInSound=(Sound=Sound'BWKF_M290_SN.M290.M290LoadShell')
-	CockSound=(Sound=Sound'BWKF_M290_SN.M290.M290Cock')
+    ClipInSound=(Sound=Sound'BWKF_WD002_M290_SN.M290.M290LoadShell')
+	CockSound=(Sound=Sound'BWKF_WD002_M290_SN.M290.M290Cock')
 	
 	bIsTier2Weapon=True
 }

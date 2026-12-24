@@ -47,7 +47,7 @@ defaultproperties
      Emitters(0)=SpriteEmitter'Weapon_RSDarkStar_FlashEmitterFlame.SpriteEmitter12'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter3
-         StaticMesh=StaticMesh'BWKF_RSDS_SM.MuzzleFlash.RSDS_MuzzleFlash_SM'
+         StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.MuzzleFlash.RSDS_MuzzleFlash_SM'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

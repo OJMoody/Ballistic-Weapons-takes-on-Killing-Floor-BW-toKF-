@@ -10,8 +10,8 @@ defaultproperties
     PowerValue=5
     SpeedValue=60
     RangeValue=0
-	StaticMesh=StaticMesh'BWKF_T10_SM.T10_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_T10_SM.T10_MainPickup_SM'
+	StaticMesh=StaticMesh'BWKF_WD000_T10_SM.T10_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD000_T10_SM.T10_MainPickup_SM'
     Description="T10 Toxic Grenade"
     ItemName="T10 Toxic Grenade"
     ItemShortName="T10 Grenade"

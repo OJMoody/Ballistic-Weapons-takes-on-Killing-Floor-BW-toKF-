@@ -55,8 +55,8 @@ simulated function StartClientEffects()
 	if (AerosolTrail != None && Owner != None)
 		Owner.AttachToBone(AerosolTrail, 'Tip');
 
-    PlaySound(Sound'BWKF_G28M_SN.G28.G28-Ignite',, 0.7,, 128, 1.0, True);
-    AmbientSound = Sound'BWKF_G28M_SN.G28.G28-ToxinLoop';
+    PlaySound(Sound'BWKF_WD000_G28M_SN.G28.G28-Ignite',, 0.7,, 128, 1.0, True);
+    AmbientSound = Sound'BWKF_WD000_G28M_SN.G28.G28-ToxinLoop';
 }
 
 //=============================================================================

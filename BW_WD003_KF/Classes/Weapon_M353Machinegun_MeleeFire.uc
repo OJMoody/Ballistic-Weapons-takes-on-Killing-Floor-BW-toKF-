@@ -30,8 +30,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_M353_SN.M353.M353-Swing'
-	StereoFireSoundRef="BWKF_M353_SN.M353.M353-Swing"
+	FireSound=Sound'BWKF_WD003_M353_SN.M353.M353-Swing'
+	StereoFireSoundRef="BWKF_WD003_M353_SN.M353.M353-Swing"
 	
 	bFireOnRelease=True
 	bWaitForRelease=True

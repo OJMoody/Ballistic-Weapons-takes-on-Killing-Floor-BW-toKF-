@@ -52,7 +52,7 @@ defaultproperties
      Emitters(0)=SpriteEmitter'BW_WD001_KF.Weapon_M763Shotgun_FlashEmitter.SpriteEmitter33'
 
      Begin Object Class=MeshEmitter Name=MeshEmitter9
-         StaticMesh=StaticMesh'BWKF_M763_SM.Pickups.M763_MuzzleFlash_SM'
+         StaticMesh=StaticMesh'BWKF_WD001_M763_SM.Pickups.M763_MuzzleFlash_SM'
          UseMeshBlendMode=False
          RenderTwoSided=True
          UseParticleColor=True

@@ -266,15 +266,15 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_59MachinePistol_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_59MachinePistol_Attachment'
 	
-	StockOutSound1=(Sound=Sound'BWKF_59M_SN.UZI.UZI-StockOut1',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	StockOutSound2=(Sound=Sound'BWKF_59M_SN.UZI.UZI-StockOut2',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	StockInSound=(Sound=Sound'BWKF_59M_SN.UZI.UZI-StockIn',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	SelectSoundRef="BWKF_59M_SN.UZI.UZI-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_59M_SN.UZI.UZI-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_59M_SN.UZI.UZI-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_59M_SN.UZI.UZI-Cock')
-    ClipOutSound=(Sound=Sound'BWKF_59M_SN.UZI.UZI-ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_59M_SN.UZI.UZI-ClipIn')
+	StockOutSound1=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-StockOut1',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	StockOutSound2=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-StockOut2',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	StockInSound=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-StockIn',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	SelectSoundRef="BWKF_WD002_59M_SN.UZI.UZI-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-Cock')
+    ClipOutSound=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD002_59M_SN.UZI.UZI-ClipIn')
 	
 	WeaponReloadAnim=Reload_Single9mm
     ItemName="Fifty-9 Machine Pistol"
@@ -286,7 +286,7 @@ defaultproperties
 	StockOpenAnim="StockOut"
 	StockCloseAnim="StockIn"
 
-    Mesh=Mesh'BWKF_59M_A.59M_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_59M_A.59M_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000)
@@ -306,9 +306,9 @@ defaultproperties
     FastZoomOutTime=0.2
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_59M_T.Icons.MedIcon_Fifty9_Unselected'
-    SelectedHudImage=Texture'BWKF_59M_T.Icons.MedIcon_Fifty9_Selected'
-	TraderInfoTexture=Texture'BWKF_59M_T.Icons.MedIcon_Fifty9'
+	HudImage=Texture'BWKF_WD002_59M_T.Icons.MedIcon_Fifty9_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_59M_T.Icons.MedIcon_Fifty9_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_59M_T.Icons.MedIcon_Fifty9'
 	
 	WeaponInertiaADSScale=0.01
 

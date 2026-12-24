@@ -775,9 +775,9 @@ defaultproperties
 	GRS9Battery=0.000000
 	GRS9RechargeDelay=0.000000
 
-	GRS9ChargeSound=Sound'BWKF_GRS9_SN.GRS9.Glk-Charge'
-	GRS9LaserBurnSound=Sound'BWKF_GRS9_SN.GRS9.Glk-LaserBurn'
-	GRS9LaserFireSound=Sound'BWKF_GRS9_SN.GRS9.Glk-LaserFire'
+	GRS9ChargeSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Charge'
+	GRS9LaserBurnSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-LaserBurn'
+	GRS9LaserFireSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-LaserFire'
 	
 	GRS9QuickDamagePerSecond=50.000000
 	GRS9OverchargeDamagePerSecond=200.000000

@@ -10,8 +10,8 @@ defaultproperties
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
     TransientSoundVolume=1.8
-    FireSound=Sound'BWKF_59M_SN.UZI.UZI-Fire'
-    StereoFireSoundRef="BWKF_59M_SN.UZI.UZI-Fire"
+    FireSound=Sound'BWKF_WD002_59M_SN.UZI.UZI-Fire'
+    StereoFireSoundRef="BWKF_WD002_59M_SN.UZI.UZI-Fire"
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
     FireRate=0.08

@@ -100,8 +100,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_GRS9_SN.GRS9.Glk-MeleeFire'
-	StereoFireSoundRef="BWKF_GRS9_SN.GRS9.Glk-MeleeFire"
+	FireSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-MeleeFire'
+	StereoFireSoundRef="BWKF_WD004_GRS9_SN.GRS9.Glk-MeleeFire"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

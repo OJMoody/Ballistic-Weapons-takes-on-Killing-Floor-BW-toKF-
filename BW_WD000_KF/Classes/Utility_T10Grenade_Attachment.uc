@@ -2,7 +2,7 @@ class Utility_T10Grenade_Attachment extends BallisticAttachment ;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_T10_A.T10_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_T10_A.T10_TP_Mesh'
 	DrawScale=0.200000
 	bDoFiringEffects=False
 

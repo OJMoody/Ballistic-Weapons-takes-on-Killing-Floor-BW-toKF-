@@ -18,7 +18,7 @@ function InvertY()
 defaultproperties
 {
      Begin Object Class=MeshEmitter Name=MeshEmitter1
-         StaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.DarkDiamond'
+         StaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.DarkDiamond'
          UseMeshBlendMode=False
          UseParticleColor=True
          FadeOut=True
@@ -80,7 +80,7 @@ defaultproperties
          MaxParticles=8
          DetailMode=DM_SuperHigh
          StartLocationRange=(X=(Min=-0.250000,Max=0.250000),Y=(Min=-0.250000,Max=0.250000),Z=(Min=-0.250000,Max=0.250000))
-         MeshSpawningStaticMesh=StaticMesh'BWKF_RSDS_SM.Effects.DarkDiamond'
+         MeshSpawningStaticMesh=StaticMesh'BWKF_WD002_RSDS_SM.Effects.DarkDiamond'
          MeshSpawning=PTMS_Linear
          SizeScale(0)=(RelativeSize=2.000000)
          SizeScale(1)=(RelativeTime=0.370000,RelativeSize=1.000000)

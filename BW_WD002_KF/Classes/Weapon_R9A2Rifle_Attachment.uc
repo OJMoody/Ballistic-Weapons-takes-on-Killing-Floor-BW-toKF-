@@ -168,7 +168,7 @@ simulated function ProcessThirdPersonHitEffects(optional BallisticAttachment Tra
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_R9A1_A.R9A1_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD002_R9A1_A.R9A1_TP_Mesh'
 	DrawScale=0.200000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_FlashEmitter'
@@ -250,5 +250,5 @@ defaultproperties
     HitAnims(3)=HitR_M14
     PostFireBlendStandAnim=Blend_M14
     PostFireBlendCrouchAnim=CHBlend_M14
-	Skins(1)=Shader'BWKF_R9A1_T.R9A1.USSR-Shiny'
+	Skins(1)=Shader'BWKF_WD002_R9A1_T.R9A1.USSR-Shiny'
 }

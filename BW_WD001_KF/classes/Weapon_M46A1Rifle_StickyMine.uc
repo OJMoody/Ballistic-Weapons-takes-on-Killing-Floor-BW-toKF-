@@ -81,7 +81,7 @@ simulated function bool IsStationary()
 
 defaultproperties
 {
-    StaticMesh=StaticMesh'BWKF_M46_SM.pickups.M46_GrenadeProj_Main'
+    StaticMesh=StaticMesh'BWKF_WD001_M46_SM.pickups.M46_GrenadeProj_Main'
     ShakeRadius=512.000000
     MotionBlurRadius=384.000000
     MotionBlurFactor=3.000000

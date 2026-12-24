@@ -472,10 +472,10 @@ simulated function BringUp(optional Weapon PrevWeapon)
 
 defaultproperties
 {
-    M46MineLaunchSound=Sound'BWKF_M46_SN.M46.OA-AR_FireGren'
-	GrenOpenSound=Sound'BWKF_M46_SN.M46.OA-AR_GrenOpen'
-	GrenLoadSound=Sound'BWKF_M46_SN.M46.OA-AR_GrenLoad'
-	GrenCloseSound=Sound'BWKF_M46_SN.M46.OA-AR_GrenClose'
+    M46MineLaunchSound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_FireGren'
+	GrenOpenSound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_GrenOpen'
+	GrenLoadSound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_GrenLoad'
+	GrenCloseSound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_GrenClose'
 
 	bHasSecondaryAmmo=True
 	AltAmmoLoaded=1
@@ -494,7 +494,7 @@ defaultproperties
 
     MagCapacity=24
 
-    Mesh=Mesh'BWKF_M46_A.M46A1_FP_Mesh'
+    Mesh=Mesh'BWKF_WD001_M46_A.M46A1_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Semi",ModeID="WM_SemiAuto",Value=1.000000)
 	WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000)
@@ -513,22 +513,22 @@ defaultproperties
 	bModeZeroCanDryFire=True
 	bPlusOne=True
 
-	HudImage=Texture'BWKF_M46_T.Icons.MedIcon_M46A2_Unselected'
-    SelectedHudImage=Texture'BWKF_M46_T.Icons.MedIcon_M46A2_Selected'
-	TraderInfoTexture=Texture'BWKF_M46_T.Icons.MedIcon_M46A2'
+	HudImage=Texture'BWKF_WD001_M46_T.Icons.MedIcon_M46A2_Unselected'
+    SelectedHudImage=Texture'BWKF_WD001_M46_T.Icons.MedIcon_M46A2_Selected'
+	TraderInfoTexture=Texture'BWKF_WD001_M46_T.Icons.MedIcon_M46A2'
 
 	SightOffset=(Y=-0.100000,Z=-0.150000)
     PlayerViewOffset=(X=20.000000,Y=19.000000,Z=-7.000000)
 	PlayerViewPivot=(Yaw=0)
     SelectSoundRef="BWKF_M806_SN.M806Pullout"
-    PulloutSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PulloutSound=(Sound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD001_KF.Weapon_M46A2Rifle_SightLEDs'
     SightFXBone="OA-AR"
-    ClipHitSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_ClipHit')
-    ClipOutSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_ClipIn')
-	CockSound=(Sound=Sound'BWKF_M46_SN.M46.OA-AR_Cock')
+    ClipHitSound=(Sound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_ClipHit')
+    ClipOutSound=(Sound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_ClipIn')
+	CockSound=(Sound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_Cock')
 	
 	WeaponInertiaADSScale=0.01
 }

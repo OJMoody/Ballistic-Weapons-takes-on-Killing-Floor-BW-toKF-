@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up 5.56mm Minigun Rounds"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_XMV_SM.Pickups.XMV850_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD002_XMV_SM.Pickups.XMV850_ClipPickup_SM'
 	 DrawScale=0.350000
 }

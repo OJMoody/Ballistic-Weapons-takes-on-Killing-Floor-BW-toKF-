@@ -2,7 +2,7 @@ class Tool_ICIS25_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-	Mesh=SkeletalMesh'BWKF_ICIS_A.ICISStim_TP_Mesh'
+	Mesh=SkeletalMesh'BWKF_WD000_ICIS_A.ICISStim_TP_Mesh'
 	bDoFiringEffects=False
 
     MovementAnims(0)=JogF_Syringe

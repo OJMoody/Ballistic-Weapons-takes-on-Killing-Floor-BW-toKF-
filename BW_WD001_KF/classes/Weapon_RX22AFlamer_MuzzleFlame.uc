@@ -11,7 +11,7 @@ simulated event PostBeginPlay()
 defaultproperties
 {
     Begin Object Class=MeshEmitter Name=MeshEmitter0
-        StaticMesh=StaticMesh'BWKF_RX22A_SM.MuzzleFlash.RX22AMuzzleFlash1'
+        StaticMesh=StaticMesh'BWKF_WD001_RX22A_SM.MuzzleFlash.RX22AMuzzleFlash1'
         UseMeshBlendMode=False
         RenderTwoSided=True
         UseParticleColor=True

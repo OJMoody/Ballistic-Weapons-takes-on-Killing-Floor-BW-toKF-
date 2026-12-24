@@ -7,6 +7,6 @@ defaultproperties
     PickupMessage="You picked up a tank of flamethrower gas."
 	PickupForce="AssaultAmmoPickup"
 	DrawType=DT_StaticMesh
-    StaticMesh=StaticMesh'BWKF_RX22A_SM.Pickups.RX22A_ClipPickup_SM'
+    StaticMesh=StaticMesh'BWKF_WD001_RX22A_SM.Pickups.RX22A_ClipPickup_SM'
     DrawScale=0.300000
 }

@@ -90,10 +90,10 @@ simulated event TornOff()
 
 defaultproperties
 {
-    StaticMesh=StaticMesh'BWKF_M46_SM.pickups.M46_GrenadeProj_Main'
-    DetonateSound=Sound'BWKF_M46_SN.M46.OA-AR_GrenadeBeep'
+    StaticMesh=StaticMesh'BWKF_WD001_M46_SM.pickups.M46_GrenadeProj_Main'
+    DetonateSound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_GrenadeBeep'
 	ImpactManager=Class'BW_WD001_KF.Weapon_M46A1Rifle_ImpactManager'
-	AttachSound=Sound'BWKF_M46_SN.M46.OA-AR_GrenadeImpact'
+	AttachSound=Sound'BWKF_WD001_M46_SN.M46.OA-AR_GrenadeImpact'
 
     MyRadiusDamageType=None
     MyDamageType=None

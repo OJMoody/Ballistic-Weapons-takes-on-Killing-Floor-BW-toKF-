@@ -64,7 +64,7 @@ defaultproperties
       
         StartSizeRange=(X=(Min=1.000000,Max=3.000000))
         InitialParticlesPerSecond=50.000000
-        Texture=Texture'BWKF_GRS9_T.Effect.GlockLaserFlash'
+        Texture=Texture'BWKF_WD004_GRS9_T.Effect.GlockLaserFlash'
         TextureUSubdivisions=2
         TextureVSubdivisions=2
         SubdivisionStart=1
@@ -97,7 +97,7 @@ defaultproperties
         SizeScale(2)=(RelativeTime=1.000000,RelativeSize=0.400000)
         StartSizeRange=(X=(Min=20.000000,Max=30.000000))
         InitialParticlesPerSecond=100000.000000
-        Texture=Texture'BWKF_GRS9_T.Effect.GlockLaserFlash'
+        Texture=Texture'BWKF_WD004_GRS9_T.Effect.GlockLaserFlash'
         TextureUSubdivisions=2
         TextureVSubdivisions=2
         SubdivisionStart=1
@@ -195,7 +195,7 @@ defaultproperties
         SizeScale(2)=(RelativeTime=1.000000,RelativeSize=0.400000)
         StartSizeRange=(X=(Min=10.000000,Max=15.000000))
         InitialParticlesPerSecond=100000.000000
-        Texture=Texture'BWKF_GRS9_T.Effect.GlockLaserFlash'
+        Texture=Texture'BWKF_WD004_GRS9_T.Effect.GlockLaserFlash'
         TextureUSubdivisions=2
         TextureVSubdivisions=2
         SubdivisionStart=1
@@ -234,7 +234,7 @@ defaultproperties
         SizeScale(2)=(RelativeTime=1.000000,RelativeSize=0.400000)
         StartSizeRange=(X=(Min=5.000000,Max=25.000000))
         InitialParticlesPerSecond=100000.000000
-        Texture=Texture'BWKF_GRS9_T.Effects.LightningChargeT'
+        Texture=Texture'BWKF_WD004_GRS9_T.Effects.LightningChargeT'
         TextureUSubdivisions=2
         TextureVSubdivisions=2
         SubdivisionStart=1

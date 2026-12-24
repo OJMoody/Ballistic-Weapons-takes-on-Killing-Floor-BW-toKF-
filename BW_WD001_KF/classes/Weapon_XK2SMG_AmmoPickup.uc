@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up 9mm XK2 Rounds"
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_XK2_SM.Pickups.XK2_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD001_XK2_SM.Pickups.XK2_ClipPickup_SM'
 	 DrawScale=1.000000
 }

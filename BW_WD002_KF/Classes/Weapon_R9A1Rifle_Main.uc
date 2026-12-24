@@ -650,13 +650,13 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_R9A1Rifle_Attachment'
 	
-	SelectSoundRef="BWKF_R9A1_SN.R9A1.USSR-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-Cock')
-    ClipOutSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-ClipHit')
-    ClipHitSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-ClipIn')
+	SelectSoundRef="BWKF_WD002_R9A1_SN.R9A1.USSR-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Cock')
+    ClipOutSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-ClipHit')
+    ClipHitSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-ClipIn')
 	
 	WeaponReloadAnim=Reload_M14
     ItemName="R9A1 Rangers Rifle"
@@ -664,7 +664,7 @@ defaultproperties
 	
     MagCapacity=10
 
-    Mesh=Mesh'BWKF_R9A1_A.R9A1_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_R9A1_A.R9A1_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Freeze Rounds",ModeID="WM_FreezeRounds",Value=1.000000)
 	WeaponModes(1)=(ModeName="Heat Ray",ModeID="WM_HeatRay",Value=1.000000)
@@ -684,9 +684,9 @@ defaultproperties
     FastZoomOutTime=0.3
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_R9A1_T.Icons.MedIcon_R9A1_Unselected'
-    SelectedHudImage=Texture'BWKF_R9A1_T.Icons.MedIcon_R9A1_Selected'
-	TraderInfoTexture=Texture'BWKF_R9A1_T.Icons.MedIcon_R9A1'
+	HudImage=Texture'BWKF_WD002_R9A1_T.Icons.MedIcon_R9A1_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_R9A1_T.Icons.MedIcon_R9A1_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_R9A1_T.Icons.MedIcon_R9A1'
 	
 	WeaponInertiaADSScale=0.1
 
@@ -695,19 +695,19 @@ defaultproperties
     SightFXBone="tip"
 	
 	bScoped=True
-	ScopeTextureOverlay=Texture'BWKF_R9A1_T.Scope.R9A1ScopeView'
-	ScopeMaskMaterial=Texture'BWKF_R9A1_T.Scope.R9A1ScopeViewRender'
-	ScopeFallbackMaterial=Combiner'BWKF_R9A1_T.Scope.R9A1Lens_cmb'
+	ScopeTextureOverlay=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeView'
+	ScopeMaskMaterial=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeViewRender'
+	ScopeFallbackMaterial=Combiner'BWKF_WD002_R9A1_T.Scope.R9A1Lens_cmb'
 	ScopeLensMaterialID=2
 	ScopePortalFOV=15.0
 	ScopePortalFOVHigh=15.0
 	
-	FreezeScopeMask=Texture'BWKF_R9A1_T.Scope.R9A1ScopeViewRenderBlue'
-	FreezeScopeOverlay=Texture'BWKF_R9A1_T.Scope.R9A1ScopeViewBlue'
+	FreezeScopeMask=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeViewRenderBlue'
+	FreezeScopeOverlay=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeViewBlue'
 
-	HeatScopeMask=Texture'BWKF_R9A1_T.Scope.R9A1ScopeViewRenderRed'
-	HeatScopeOverlay=Texture'BWKF_R9A1_T.Scope.R9A1ScopeViewRed'
+	HeatScopeMask=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeViewRenderRed'
+	HeatScopeOverlay=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeViewRed'
 
-	BulletScopeMask=Texture'BWKF_R9A1_T.Scope.R9A1ScopeViewRender'
-	BulletScopeOverlay=Texture'BWKF_R9A1_T.Scope.R9A1ScopeView'
+	BulletScopeMask=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeViewRender'
+	BulletScopeOverlay=Texture'BWKF_WD002_R9A1_T.Scope.R9A1ScopeView'
 }

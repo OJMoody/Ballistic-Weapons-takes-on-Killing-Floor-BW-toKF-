@@ -30,8 +30,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_R9A1_SN.R9A1.USSR-Melee'
-	StereoFireSoundRef="BWKF_R9A1_SN.R9A1.USSR-Melee"
+	FireSound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Melee'
+	StereoFireSoundRef="BWKF_WD002_R9A1_SN.R9A1.USSR-Melee"
 	
 	bFireOnRelease=True
 	bWaitForRelease=True

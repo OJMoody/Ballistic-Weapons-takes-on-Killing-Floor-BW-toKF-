@@ -1,6 +1,6 @@
 class Weapon_RX22AFlamer_Tank extends Actor;
 
-#exec OBJ LOAD FILE=BWKF_RX22A_A.ukx
+#exec OBJ LOAD FILE=BWKF_WD001_RX22A_A.ukx
 
 var() rotator TankRotation;
 var() vector TankOffset;
@@ -21,7 +21,7 @@ var() vector TankOffset;
 defaultproperties
 {
     DrawType=DT_Mesh
-    Mesh=Mesh'BWKF_RX22A_A.RX22ATank_TP_Mesh'
+    Mesh=Mesh'BWKF_WD001_RX22A_A.RX22ATank_TP_Mesh'
 	DrawScale=0.25
 	TankRotation=(Pitch=0,Yaw=-16384,Roll=16384)
 	TankOffset=(X=-10.000000,Y=5.000000,Z=0.000000)

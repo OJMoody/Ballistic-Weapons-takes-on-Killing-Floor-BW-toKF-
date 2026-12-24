@@ -10,8 +10,8 @@ defaultproperties
     PowerValue=5
     SpeedValue=60
     RangeValue=0
-	StaticMesh=StaticMesh'BWKF_NRXS_SM.pickups.NRXS_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_NRXS_SM.pickups.NRXS_MainAtelier_SM'
+	StaticMesh=StaticMesh'BWKF_WD000_NRXS_SM.pickups.NRXS_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD000_NRXS_SM.pickups.NRXS_MainAtelier_SM'
     Description="NRX-82 'Scarab' Cluster Grenade"
     ItemName="NRX-82 'Scarab' Cluster Grenade"
     ItemShortName="NRX-82 Cluster Grenade"

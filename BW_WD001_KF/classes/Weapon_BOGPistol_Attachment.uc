@@ -7,7 +7,7 @@ class Weapon_BOGPistol_Attachment extends BallisticAttachment;
 
 defaultproperties
 {
-    Mesh=SkeletalMesh'BWKF_BOGP_A.BOGP_TP_Mesh'
+    Mesh=SkeletalMesh'BWKF_WD001_BOGP_A.BOGP_TP_Mesh'
 
     mMuzFlashClass=Class'BW_WD001_KF.Weapon_BOGPistol_FlashEmitter'
     mMuzFlashScale=1.000000

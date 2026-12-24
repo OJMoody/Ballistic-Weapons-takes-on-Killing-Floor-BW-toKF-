@@ -507,13 +507,13 @@ defaultproperties
     PickupClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Pickup'
     AttachmentClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_Attachment'
 	
-	SelectSoundRef="BWKF_R9A1_SN.R9A1.USSR-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-	CockSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-Cock')
-    ClipOutSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-ClipOut')
-    ClipInSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-ClipHit')
-    ClipHitSound=(Sound=Sound'BWKF_R9A1_SN.R9A1.USSR-ClipIn')
+	SelectSoundRef="BWKF_WD002_R9A1_SN.R9A1.USSR-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+	CockSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-Cock')
+    ClipOutSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-ClipOut')
+    ClipInSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-ClipHit')
+    ClipHitSound=(Sound=Sound'BWKF_WD002_R9A1_SN.R9A1.USSR-ClipIn')
 	
 	WeaponReloadAnim=Reload_M14
     ItemName="R9A2 Rangers Rifle"
@@ -521,7 +521,7 @@ defaultproperties
 	
     MagCapacity=10
 
-    Mesh=Mesh'BWKF_R9A1_A.R9A1_FP_Mesh'
+    Mesh=Mesh'BWKF_WD002_R9A1_A.R9A1_FP_Mesh'
 
 	WeaponModes(0)=(ModeName="Freeze Rounds",ModeID="WM_FreezeRounds",Value=1.000000)
 	WeaponModes(1)=(ModeName="Heat Ray",ModeID="WM_HeatRay",Value=1.000000)
@@ -541,9 +541,9 @@ defaultproperties
     FastZoomOutTime=0.3
     bHasAimingMode=True
 
-	HudImage=Texture'BWKF_R9A1_T.Icons.MedIcon_R9A2_Unselected'
-    SelectedHudImage=Texture'BWKF_R9A1_T.Icons.MedIcon_R9A2_Selected'
-	TraderInfoTexture=Texture'BWKF_R9A1_T.Icons.MedIcon_R9A2'
+	HudImage=Texture'BWKF_WD002_R9A1_T.Icons.MedIcon_R9A2_Unselected'
+    SelectedHudImage=Texture'BWKF_WD002_R9A1_T.Icons.MedIcon_R9A2_Selected'
+	TraderInfoTexture=Texture'BWKF_WD002_R9A1_T.Icons.MedIcon_R9A2'
 	
 	WeaponInertiaADSScale=0.01
 
@@ -551,5 +551,5 @@ defaultproperties
     PlayerViewOffset=(X=60.000000,Y=30.000000,Z=-10.000000)
     SightFXClass=Class'BW_WD002_KF.Weapon_R9A2Rifle_SightLEDs'
     SightFXBone="tip"
-	Skins(3)=Shader'BWKF_R9A1_T.R9A1.USSR-Shiny'
+	Skins(3)=Shader'BWKF_WD002_R9A1_T.R9A1.USSR-Shiny'
 }

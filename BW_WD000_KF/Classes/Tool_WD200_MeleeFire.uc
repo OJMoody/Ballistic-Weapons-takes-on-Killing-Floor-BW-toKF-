@@ -39,8 +39,8 @@ defaultproperties
 	FlankDamageMult=1.150000
 	BackDamageMult=1.300000
 
-	FireSound=Sound'BWKF_M806_SN.M806.M806MeleeFire'
-	StereoFireSoundRef="BWKF_M806_SN.M806.M806MeleeFire"
+	FireSound=Sound'BWKF_WD001_M806_SN.M806.M806MeleeFire'
+	StereoFireSoundRef="BWKF_WD001_M806_SN.M806.M806MeleeFire"
 
 	bFireOnRelease=True
 	bWaitForRelease=True

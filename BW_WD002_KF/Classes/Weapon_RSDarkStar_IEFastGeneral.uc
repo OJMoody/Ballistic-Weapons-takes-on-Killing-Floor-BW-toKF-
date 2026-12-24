@@ -96,7 +96,7 @@ defaultproperties
          SizeScale(2)=(RelativeTime=1.000000,RelativeSize=1.000000)
          StartSizeRange=(X=(Min=40.000000,Max=40.000000),Y=(Min=40.000000,Max=40.000000),Z=(Min=40.000000,Max=40.000000))
          InitialParticlesPerSecond=50000.000000
-         Texture=Texture'BWKF_RSDS_T.DarkStar.DarkShock'
+         Texture=Texture'BWKF_WD002_RSDS_T.DarkStar.DarkShock'
          SecondsBeforeInactive=0.000000
          LifetimeRange=(Min=0.400000,Max=0.400000)
      End Object
