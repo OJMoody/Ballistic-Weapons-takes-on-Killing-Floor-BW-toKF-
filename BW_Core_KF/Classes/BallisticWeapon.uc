@@ -653,6 +653,29 @@ simulated function float GetHUDWeaponBattery()
     return -1.0;
 }
 
+simulated final static function Font GetFontSizeIndex(Canvas C, int FontSize)
+{
+    if (C.ClipX >= 512)
+        FontSize++;
+
+    if (C.ClipX >= 640)
+        FontSize++;
+
+    if (C.ClipX >= 800)
+        FontSize++;
+
+    if (C.ClipX >= 1024)
+        FontSize++;
+
+    if (C.ClipX >= 1280)
+        FontSize++;
+
+    if (C.ClipX >= 1600)
+        FontSize++;
+
+    return class'HudBase'.static.LoadFontStatic(Clamp(8 - FontSize, 0, 8));
+}
+
 
 //------------------------------------------------------------------------------
 // HandleSleeveSwapping() - This function will handle sleeve swapping for
@@ -1700,6 +1723,8 @@ simulated function CheckPendingMelee()
 
 exec function ReloadMeNow()
 {
+	local name SavedWeaponReloadAnim;
+	
 	if (ClientState == WS_BringUp)
         return;
 
@@ -1784,10 +1809,19 @@ exec function ReloadMeNow()
 		ResetDualFireAnimationChannels();
 		bBallisticReload = true;
 
+		if (bShovelLoadPrimary)
+		{
+			// Suppress the superclass's initial third-person reload animation.
+			SavedWeaponReloadAnim = WeaponReloadAnim;
+			WeaponReloadAnim = '';
+		}
+
 		Super.ReloadMeNow();
 
 		if (bShovelLoadPrimary)
 		{
+			WeaponReloadAnim = SavedWeaponReloadAnim;
+
 			ShovelReloadMode = 0;
 			BeginBallisticShovelReload();
 		}
@@ -2202,7 +2236,18 @@ simulated function PlayShovelReloadLoopAnimation()
         bShovelReloadLooping = true;
 
         if (Role == ROLE_Authority)
-            ClientPlayShovelReloadAnimation(AnimName, bShovelReloadEmptyStart, ShovelReloadNormalCapacity, ShovelReloadMode);
+        {
+            // Play one third-person reload animation per shovel-load loop.
+            if (Instigator != None)
+                Instigator.SetAnimAction(WeaponReloadAnim);
+
+            ClientPlayShovelReloadAnimation(
+                AnimName,
+                bShovelReloadEmptyStart,
+                ShovelReloadNormalCapacity,
+                ShovelReloadMode
+            );
+        }
 
         PlayAnim(AnimName, ReloadAnimRate, 0.0);
         return;

@@ -1,0 +1,66 @@
+//=============================================================================
+// Weapon_HAMR_BeaconTrail.
+//
+// by Nolan "Dark Carnivour" Richert.
+// Copyright(c) 2007 RuneStorm. All Rights Reserved.
+//=============================================================================
+class Weapon_HAMR_BeaconTrail extends DGVEmitter;
+
+defaultproperties
+{
+     Begin Object Class=SpriteEmitter Name=SpriteEmitter0
+         UniformSize=True
+         AutomaticInitialSpawning=False
+         ColorScale(0)=(Color=(B=255,G=255,R=255,A=255))
+         ColorScale(1)=(RelativeTime=1.000000,Color=(B=255,G=255,R=255,A=255))
+         ColorMultiplierRange=(Y=(Min=0.000000,Max=0.000000),Z=(Min=0.000000,Max=0.000000))
+         CoordinateSystem=PTCS_Relative
+         MaxParticles=1
+         StartSizeRange=(X=(Min=70.000000,Max=70.000000),Y=(Min=70.000000,Max=70.000000),Z=(Min=70.000000,Max=70.000000))
+         InitialParticlesPerSecond=5000.000000
+         Texture=Texture'BWKF_Core_T.Particles.HotFlareA1'
+         SecondsBeforeInactive=0.000000
+         LifetimeRange=(Min=0.500000,Max=0.500000)
+     End Object
+     Emitters(0)=SpriteEmitter'Weapon_HAMR_BeaconTrail.SpriteEmitter0'
+
+     Begin Object Class=SpriteEmitter Name=SpriteEmitter1
+         UniformSize=True
+         AutomaticInitialSpawning=False
+         ColorScale(0)=(Color=(B=255,G=255,R=255,A=255))
+         ColorScale(1)=(RelativeTime=1.000000,Color=(B=255,G=255,R=255,A=255))
+         ColorMultiplierRange=(Y=(Min=0.800000,Max=0.800000),Z=(Min=0.800000,Max=0.800000))
+         CoordinateSystem=PTCS_Relative
+         MaxParticles=1
+         StartSizeRange=(X=(Min=15.000000,Max=15.000000),Y=(Min=15.000000,Max=15.000000),Z=(Min=15.000000,Max=15.000000))
+         InitialParticlesPerSecond=5000.000000
+         Texture=Texture'BWKF_WD004_HAMR_T.Effects.HotFlareA2'
+         SecondsBeforeInactive=0.000000
+         LifetimeRange=(Min=0.500000,Max=0.500000)
+     End Object
+     Emitters(1)=SpriteEmitter'Weapon_HAMR_BeaconTrail.SpriteEmitter1'
+
+     Begin Object Class=TrailEmitter Name=TrailEmitter0
+         TrailShadeType=PTTST_Linear
+         TrailLocation=PTTL_FollowEmitter
+         MaxPointsPerTrail=350
+         DistanceThreshold=30.000000
+         UseCrossedSheets=True
+         PointLifeTime=8.000000
+         UseColorScale=True
+         AutomaticInitialSpawning=False
+         ColorScale(0)=(Color=(B=64,G=64,R=255,A=255))
+         ColorScale(1)=(RelativeTime=1.000000,Color=(B=64,G=64,R=255,A=255))
+         ColorMultiplierRange=(X=(Min=2.000000,Max=2.000000))
+         MaxParticles=1
+         StartSizeRange=(X=(Min=12.000000,Max=12.000000))
+         InitialParticlesPerSecond=50000.000000
+         Texture=Texture'BWKF_Core_T.Glock.LaserBeam'
+         SecondsBeforeInactive=0.000000
+         LifetimeRange=(Min=500.000000,Max=500.000000)
+     End Object
+     Emitters(2)=TrailEmitter'Weapon_HAMR_BeaconTrail.TrailEmitter0'
+
+     AutoDestroy=True
+     bHardAttach=True
+}

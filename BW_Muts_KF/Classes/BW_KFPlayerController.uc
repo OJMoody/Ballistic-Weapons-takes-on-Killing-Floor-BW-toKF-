@@ -13,6 +13,15 @@ var() config byte SlotMemoryMode;
 
 
 //=============================================================================
+// CUSTOM CONTROLS
+//=============================================================================
+
+var() config bool bUseCustomControls;
+var() config byte CustomWeaponModeKey;
+var() config byte CustomMeleeFireKey;
+
+
+//=============================================================================
 // WEAPON MODE MEMORY
 //=============================================================================
 
@@ -1296,4 +1305,9 @@ defaultproperties
 	bAutoSwitchOnEmpty=False
 	WeaponModeMemory=0
 	SlotMemoryMode=0
+	
+	// Custom Controls
+	bUseCustomControls=False
+	CustomWeaponModeKey=0
+	CustomMeleeFireKey=0
 }

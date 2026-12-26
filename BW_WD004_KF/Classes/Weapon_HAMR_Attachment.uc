@@ -1,0 +1,131 @@
+class Weapon_HAMR_Attachment extends BallisticAttachment;
+
+simulated event ThirdPersonEffects()
+{
+    local PlayerController PC;
+
+    if (Level.NetMode == NM_DedicatedServer)
+        return;
+
+    ProcessThirdPersonHitEffects();
+
+    if (FlashCount > 0)
+    {
+        // Preserve primary-fire third-person animations.
+        // Suppress only secondary-fire animations.
+        if (FiringMode == 0 && KFPawn(Instigator) != None)
+            KFPawn(Instigator).StartFiringX(false, bRapidFire);
+
+        if (bDoFiringEffects)
+        {
+            PC = Level.GetLocalPlayerController();
+
+            if ((Level.TimeSeconds - LastRenderTime > 0.2) && (Instigator.Controller != PC))
+                return;
+
+            if (FiringMode == 0)
+				WeaponLight();
+
+            if (FiringMode == 0)
+				DoFlashEmitter();
+
+            EjectBrass();
+        }
+    }
+    else
+    {
+        GotoState('');
+
+        if (KFPawn(Instigator) != None)
+            KFPawn(Instigator).StopFiring();
+    }
+}
+
+
+//=============================================================================
+// DEFAULT PROPERTIES
+//=============================================================================
+
+defaultproperties
+{
+    Mesh=SkeletalMesh'BWKF_WD004_HAMR_A.HAMR_TP_Mesh'
+	DrawScale=0.200000
+
+    mMuzFlashClass=Class'BW_WD004_KF.Weapon_HAMR_FlashEmitter'
+    mMuzFlashScale=1.000000
+
+    mShellCaseEmitterClass=Class'BW_WD004_KF.Weapon_HAMR_Brass'
+    SplashEffect=Class'BulletSplashEmitter'
+	RelativeRotation=(Pitch=4096,Yaw=-24576)
+	RelativeLocation=(X=7.000000,Z=5.000000)
+
+    LightType=LT_Pulse
+    LightRadius=0.000000
+    CullDistance=5000.000000
+
+    //=======================================================================
+    // THIRD PERSON ANIMATIONS
+    //=======================================================================
+
+    IdleRestAnim=HAMR_BW_Idle
+    IdleCrouchAnim=HAMR_BW_CHIdle
+    IdleSwimAnim=Swim_Tread
+    IdleChatAnim=HAMR_BW_Idle
+	IdleWeaponAnim=HAMR_BW_Idle
+    IdleHeavyAnim=HAMR_BW_Idle
+    IdleRifleAnim=HAMR_BW_Idle
+
+	
+	MovementAnims(0)=HAMR_BW_JogF
+    MovementAnims(1)=HAMR_BW_JogB
+    MovementAnims(2)=HAMR_BW_JogL
+    MovementAnims(3)=HAMR_BW_JogR
+    CrouchAnims(0)=HAMR_BW_CHWalkF
+    CrouchAnims(1)=HAMR_BW_CHWalkB
+    CrouchAnims(2)=HAMR_BW_CHWalkL
+    CrouchAnims(3)=HAMR_BW_CHWalkR
+    WalkAnims(0)=HAMR_BW_WalkF
+    WalkAnims(1)=HAMR_BW_WalkB
+    WalkAnims(2)=HAMR_BW_WalkL
+    WalkAnims(3)=HAMR_BW_WalkR
+    AirStillAnim=JumpF_Mid
+    AirAnims(0)=JumpF_Mid 
+    AirAnims(1)=JumpF_Mid
+    AirAnims(2)=JumpL_Mid
+    AirAnims(3)=JumpR_Mid
+    TakeoffStillAnim=JumpF_Takeoff
+    TakeoffAnims(0)=JumpF_Takeoff
+    TakeoffAnims(1)=JumpF_Takeoff
+    TakeoffAnims(2)=JumpL_Takeoff
+    TakeoffAnims(3)=JumpR_Takeoff
+    LandAnims(0)=JumpF_Land
+    LandAnims(1)=JumpF_Land
+    LandAnims(2)=JumpL_Land
+    LandAnims(3)=JumpR_Land
+    TurnRightAnim=HAMR_BW_TurnR
+    TurnLeftAnim=HAMR_BW_TurnL
+    CrouchTurnRightAnim=HAMR_BW_CHTurnR
+    CrouchTurnLeftAnim=HAMR_BW_CHTurnL
+    FireAnims(0)=HAMR_BW_Fire
+    FireAnims(1)=HAMR_BW_Fire
+    FireAnims(2)=HAMR_BW_Fire
+    FireAnims(3)=HAMR_BW_Fire
+    FireAltAnims(0)=HAMR_BW_Fire
+    FireAltAnims(1)=HAMR_BW_Fire
+    FireAltAnims(2)=HAMR_BW_Fire
+    FireAltAnims(3)=HAMR_BW_Fire
+    FireCrouchAnims(0)=HAMR_BW_CHFire
+    FireCrouchAnims(1)=HAMR_BW_CHFire
+    FireCrouchAnims(2)=HAMR_BW_CHFire
+    FireCrouchAnims(3)=HAMR_BW_CHFire
+    FireCrouchAltAnims(0)=HAMR_BW_CHFire
+    FireCrouchAltAnims(1)=HAMR_BW_CHFire
+    FireCrouchAltAnims(2)=HAMR_BW_CHFire
+    FireCrouchAltAnims(3)=HAMR_BW_CHFire
+    HitAnims(0)=HAMR_BW_HitF
+    HitAnims(1)=HAMR_BW_HitB
+    HitAnims(2)=HAMR_BW_HitL
+    HitAnims(3)=HAMR_BW_HitR
+    PostFireBlendStandAnim=HAMR_BW_Blend
+    PostFireBlendCrouchAnim=HAMR_BW_CHBlend
+}

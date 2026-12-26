@@ -14,32 +14,86 @@ var bool bTriggered;
 function bool KeyEvent(out EInputKey Key, out EInputAction Action, float Delta)
 {
     local BW_KFPlayerController BWPC;
+    local BallisticWeapon BW;
 
-    if (Key != IK_E)
+    //=============================================================
+    // WELDER USE - PRESERVE EXISTING BEHAVIOUR
+    //=============================================================
+
+    if (Key == IK_E)
+    {
+        if (ViewportOwner == None)
+            return false;
+
+        BWPC = BW_KFPlayerController(ViewportOwner.Actor);
+
+        if (BWPC == None)
+            return false;
+
+        if (Action == IST_Press)
+        {
+            if (!BWPC.bWelderUseHeld)
+            {
+                BWPC.bWelderUseHeld = true;
+                WelderUseTime = 0.0;
+                bTriggered = false;
+            }
+        }
+        else if (Action == IST_Release)
+        {
+            BWPC.bWelderUseHeld = false;
+            WelderUseTime = 0.0;
+            bTriggered = false;
+        }
+
         return false;
+    }
+
+    //=============================================================
+    // CUSTOM CONTROLS
+    //=============================================================
 
     if (ViewportOwner == None)
         return false;
 
     BWPC = BW_KFPlayerController(ViewportOwner.Actor);
 
-    if (BWPC == None)
+    if (BWPC == None || !BWPC.bUseCustomControls)
         return false;
 
-    if (Action == IST_Press)
+    // Weapon Mode
+    if (BWPC.CustomWeaponModeKey != 0
+        && Key == BWPC.CustomWeaponModeKey)
     {
-        if (!BWPC.bWelderUseHeld)
+        if (Action == IST_Press)
         {
-            BWPC.bWelderUseHeld = true;
-            WelderUseTime = 0.0;
-            bTriggered = false;
+            BW = BallisticWeapon(BWPC.Pawn.Weapon);
+
+            if (BW != None)
+                BW.SwitchWeaponMode();
         }
+
+        return true;
     }
-    else if (Action == IST_Release)
+	
+	// Melee Fire
+    if (BWPC.CustomMeleeFireKey != 0
+        && Key == BWPC.CustomMeleeFireKey)
     {
-        BWPC.bWelderUseHeld = false;
-        WelderUseTime = 0.0;
-        bTriggered = false;
+        if (BWPC.Pawn != None)
+        {
+            BW = BallisticWeapon(BWPC.Pawn.Weapon);
+
+            if (BW != None)
+            {
+                if (Action == IST_Press)
+                    BW.MeleeHold();
+                else if (Action == IST_Release)
+                    BW.MeleeRelease();
+            }
+        }
+
+        return true;
     }
 
     return false;
