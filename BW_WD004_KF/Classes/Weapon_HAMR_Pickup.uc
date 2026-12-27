@@ -20,7 +20,7 @@ defaultproperties
 	Description="J2329-HAMR"
 	ItemName="J2329-HAMR"
 	ItemShortName="J2329-HAMR"
-	AmmoItemName="12 Gauge Shells"
+	AmmoItemName="HAMR Shells"
 	PickupMessage="You picked up the J2329-HAMR"
 	PickupForce="AssaultRiflePickup"
 	CollisionRadius=35.000000

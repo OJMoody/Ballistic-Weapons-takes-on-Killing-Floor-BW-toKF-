@@ -950,6 +950,8 @@ defaultproperties
     HudImage=Texture'BWKF_WD004_HAMR_T.Icons.MedIcon_HAMR_Unselected'
     SelectedHudImage=Texture'BWKF_WD004_HAMR_T.Icons.MedIcon_HAMR_Selected'
     TraderInfoTexture=Texture'BWKF_WD004_HAMR_T.Icons.MedIcon_HAMR'
+	
+	AmmoIcon=Texture'BWKF_WD004_HAMR_T.Icons.Hud_ArtilleryShells'
 
     DrawScale=0.300000
     PlayerViewOffset=(X=20.000000,Y=6.000000,Z=0.000000)
