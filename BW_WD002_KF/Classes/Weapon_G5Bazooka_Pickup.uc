@@ -2,12 +2,12 @@ class Weapon_G5Bazooka_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_WD004_HAMR_SM.HAMR_MainPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD002_G5B_SM.G5_ClipPickup_SM'
 	InventoryType=Class'BW_WD002_KF.Weapon_G5Bazooka_Main'
 	PickupSound=Sound'BWKF_WD002_G5B_SN.G5.G5-Pullout'
-	StaticMesh=StaticMesh'BWKF_WD004_HAMR_SM.HAMR_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_WD004_HAMR_SM.HAMR_MainAtelier_SM'
-	DrawScale=0.50000
+	StaticMesh=StaticMesh'BWKF_WD002_G5B_SM.G5_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD002_G5B_SM.G5_MainAtelier_SM'
+	DrawScale=0.40000
 	AtelierMeshScale=0.150000
 	
 	Weight=13.000000

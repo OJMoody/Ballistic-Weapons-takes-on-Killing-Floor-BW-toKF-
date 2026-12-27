@@ -55,10 +55,11 @@ simulated function DrawWeaponName(Canvas C)
     C.StrLen(ModeText, ModeXL, ModeYL);
     C.StrLen(Divider, DividerXL, DividerYL);
 
+    // Move the complete weapon name/mode display left.
     if (!bLightHud)
-        DividerX = C.ClipX * 0.90;
+        DividerX = C.ClipX * 0.85;
     else
-        DividerX = C.ClipX * 0.89;
+        DividerX = C.ClipX * 0.84;
 
     WeaponX = DividerX - WeaponXL - (DividerXL * 0.5) - (C.ClipX * 0.005);
     ModeX = DividerX + (DividerXL * 0.5) + (C.ClipX * 0.005);

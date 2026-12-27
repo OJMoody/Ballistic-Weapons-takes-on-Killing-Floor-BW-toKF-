@@ -8,5 +8,5 @@ defaultproperties
      PickupMessage="You picked up a pair of G5 rocket propelled grenades."
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_WD004_HAMR_SM.HAMR_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD002_G5B_SM.G5_ClipPickup_SM'
 	 DrawScale=0.500000

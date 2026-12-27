@@ -976,4 +976,6 @@ defaultproperties
     ScopeLensMaterialID=2
     ScopePortalFOV=35.0
     ScopePortalFOVHigh=35.0
+	
+	bIsTier2Weapon=True
 }

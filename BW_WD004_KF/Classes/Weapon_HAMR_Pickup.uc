@@ -2,7 +2,7 @@ class Weapon_HAMR_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_WD004_HAMR_SM.HAMR_MainPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD004_HAMR_SM.HAMR_ClipPickup_SM'
 	InventoryType=Class'BW_WD004_KF.Weapon_HAMR_Main'
 	PickupSound=Sound'BWKF_WD004_HAMR_SN.HAMR.Art-Pullout'
 	StaticMesh=StaticMesh'BWKF_WD004_HAMR_SM.HAMR_MainPickup_SM'

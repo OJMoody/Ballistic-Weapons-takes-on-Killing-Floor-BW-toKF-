@@ -5,6 +5,9 @@ var bool bLaserOn;
 var Weapon_G5Bazooka_LaserActor Laser;
 var Rotator LaserRot;
 
+var BallisticEmitter BackFlash3rd;
+var() class<BallisticEmitter> BackFlashClass;
+
 replication
 {
     reliable if (Role == ROLE_Authority)
@@ -101,6 +104,37 @@ simulated function Tick(float DT)
     Laser.SetDrawScale3D(Scale3D);
 }
 
+simulated function DoFlashEmitter()
+{
+    // Preserve the standard front muzzle flash.
+    Super.DoFlashEmitter();
+
+    // Create the rear backblast emitter.
+    if (BackFlash3rd == None)
+    {
+        if (BackFlashClass == None)
+            return;
+
+        BackFlash3rd = Spawn(BackFlashClass);
+
+        if (BackFlash3rd == None)
+            return;
+
+        // Scale the actual particle emitter.
+        class'BallisticEmitter'.static.ScaleEmitter(
+			BackFlash3rd,
+			0.5
+		);
+
+        BackFlash3rd.SetDrawScale(0.5);
+
+        AttachToBone(BackFlash3rd, 'tip2');
+    }
+
+    // Trigger the rear backblast.
+    BackFlash3rd.SpawnParticle(1);
+}
+
 simulated event ThirdPersonEffects()
 {
     local PlayerController PC;
@@ -147,6 +181,9 @@ simulated function Destroyed()
     if (Laser != None)
         Laser.Destroy();
 
+    if (BackFlash3rd != None)
+        BackFlash3rd.Destroy();
+
     Super.Destroyed();
 }
 
@@ -158,14 +195,15 @@ simulated function Destroyed()
 defaultproperties
 {
     Mesh=SkeletalMesh'BWKF_WD002_G5B_A.G5B_TP_Mesh'
-	DrawScale=0.200000
+	DrawScale=0.230000
 
     mMuzFlashClass=Class'BW_WD002_KF.Weapon_G5Bazooka_FlashEmitter'
     mMuzFlashScale=1.000000
+	BackFlashClass=Class'BW_WD002_KF.Weapon_G5Bazooka_FlashEmitterRear'
 
     SplashEffect=Class'BulletSplashEmitter'
 	RelativeRotation=(Pitch=4096,Yaw=-24576)
-	RelativeLocation=(X=7.000000,Z=5.000000)
+	RelativeLocation=(y=-10.000000,Z=8.000000)
 
     LightType=LT_Pulse
     LightRadius=0.000000
