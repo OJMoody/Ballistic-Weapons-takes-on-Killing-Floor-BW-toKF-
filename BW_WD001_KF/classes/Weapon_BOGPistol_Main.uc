@@ -695,4 +695,8 @@ defaultproperties
     PutAwaySound=(Sound=Sound'BWKF_WD001_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 	SightFXClass=Class'BW_WD001_KF.Weapon_BOGPistol_SightLEDs'
     SightFXBone="GrenadePistolBarrel"
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_BOGP_CamoFlame'
+	CamoWeights(1)=25
 }

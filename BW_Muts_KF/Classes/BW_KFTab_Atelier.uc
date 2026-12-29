@@ -73,6 +73,11 @@ var float PreviewLastMouseY;
 var bool bPreviewMousePositionValid;
 var float PreviewSavedYaw;
 
+var int SelectedCamoIndex;
+var bool bUpdatingCamoList;
+var int PreviewCamoIndex;
+var bool bRandomCamoSelected;
+
 
 //=============================================================================
 // GUI COMPONENTS
@@ -87,6 +92,9 @@ var automated GUIImage PreviewFrame;
 var automated GUIImage WeaponDescriptionBackground;
 var automated GUIImage AtelierDescriptionBackground;
 var automated GUIScrollTextBox AtelierDescriptionText;
+var automated GUIComboBox CamoSelectionCombo;
+var automated GUILabel CamoSelectionLabel;
+var automated GUIButton CamoPaintButton;
 
 
 //=============================================================================
@@ -101,6 +109,12 @@ function InitComponent(GUIController MyController, GUIComponent MyOwner)
 
     if (WeaponList != None)
         WeaponList.OnChange = WeaponListChanged;
+		
+	if (CamoPaintButton != None)
+		CamoPaintButton.OnClick = PaintSelectedCamo;
+		
+	if (CamoSelectionCombo != None)
+        CamoSelectionCombo.OnChange = CamoSelectionChanged;
 
     if (PreviewBackground != None)
     {
@@ -517,12 +531,169 @@ function CreatePreviewActor()
 
 
 //=============================================================================
+// ATELIER - POPULATE CAMO LIST
+//=============================================================================
+
+function PopulateCamoList()
+{
+    local BallisticWeapon OwnedWeapon;
+    local BW_KFPlayerController BWPC;
+    local class<BW_Camo> CamoClass;
+    local byte CamoIndex;
+    local byte RandomMode;
+    local int i;
+
+    if (CamoSelectionCombo == None)
+        return;
+
+    bUpdatingCamoList = true;
+
+    CamoSelectionCombo.Clear();
+
+    // Random is an Atelier selection, not a CamoClasses entry.
+    CamoSelectionCombo.AddItem("Random");
+
+    OwnedWeapon = GetOwnedAtelierWeapon();
+    BWPC = BW_KFPlayerController(PlayerOwner());
+
+    if (OwnedWeapon != None && OwnedWeapon.bHasCamos)
+    {
+        for (i = 0; i < OwnedWeapon.CamoClasses.Length; i++)
+        {
+            CamoClass = class<BW_Camo>(OwnedWeapon.CamoClasses[i]);
+
+            if (CamoClass == None)
+            {
+                if (i == 0)
+                    CamoSelectionCombo.AddItem("Default");
+                else
+                    CamoSelectionCombo.AddItem("Unavailable");
+
+                continue;
+            }
+
+            CamoSelectionCombo.AddItem(CamoClass.default.CamoName);
+        }
+
+        // Preview always reflects the weapon's currently applied camo.
+        PreviewCamoIndex = OwnedWeapon.CurrentCamo;
+
+        if (PreviewCamoIndex >= OwnedWeapon.CamoClasses.Length)
+            PreviewCamoIndex = 0;
+
+        // Default selection is the currently applied camo.
+        SelectedCamoIndex = PreviewCamoIndex + 1;
+        bRandomCamoSelected = false;
+
+        // Restore the saved purchase preference.
+        if (BWPC != None
+            && BWPC.GetGlobalWeaponCamoPreference(
+                string(SelectedWeapon.Name),
+                CamoIndex,
+                RandomMode))
+        {
+            if (RandomMode != 0)
+            {
+                // Random is selected, but the preview remains unchanged.
+                bRandomCamoSelected = true;
+                SelectedCamoIndex = 0;
+            }
+            else if (CamoIndex < OwnedWeapon.CamoClasses.Length)
+            {
+                SelectedCamoIndex = CamoIndex + 1;
+            }
+        }
+    }
+    else
+    {
+        // Fallback when no owned weapon or camo configuration exists.
+        CamoSelectionCombo.AddItem("Default");
+
+        PreviewCamoIndex = 0;
+        SelectedCamoIndex = 1;
+        bRandomCamoSelected = false;
+    }
+
+    if (SelectedCamoIndex < CamoSelectionCombo.ItemCount())
+    {
+        CamoSelectionCombo.SetIndex(SelectedCamoIndex);
+
+        CamoSelectionCombo.SetText(
+            CamoSelectionCombo.GetItem(SelectedCamoIndex));
+    }
+    else
+    {
+        SelectedCamoIndex = 1;
+        PreviewCamoIndex = 0;
+        bRandomCamoSelected = false;
+
+        CamoSelectionCombo.SetIndex(SelectedCamoIndex);
+
+        CamoSelectionCombo.SetText(
+            CamoSelectionCombo.GetItem(SelectedCamoIndex));
+    }
+
+    bUpdatingCamoList = false;
+}
+
+function bool PaintSelectedCamo(GUIComponent Sender)
+{
+    local BallisticWeapon OwnedWeapon;
+    local BW_KFPlayerController BWPC;
+    local byte CamoIndex;
+    local byte RandomMode;
+
+    OwnedWeapon = GetOwnedAtelierWeapon();
+
+    if (OwnedWeapon == None)
+        return true;
+
+    BWPC = BW_KFPlayerController(PlayerOwner());
+
+    if (BWPC == None)
+        return true;
+
+    RandomMode = byte(bRandomCamoSelected);
+
+    if (bRandomCamoSelected)
+    {
+        CamoIndex = 0;
+    }
+    else
+    {
+        if (SelectedCamoIndex <= 0)
+            return true;
+
+        CamoIndex = byte(SelectedCamoIndex - 1);
+    }
+
+    // Save the persistent client preference.
+    BWPC.SetGlobalWeaponCamoPreference(string(SelectedWeapon.Name), CamoIndex, bRandomCamoSelected);
+
+    // Update the server's temporary preference.
+    BWPC.ServerSetWeaponCamoPreference(string(SelectedWeapon.Name), CamoIndex, RandomMode);
+
+    // Random is a purchase preference only; do not repaint the current weapon.
+    if (bRandomCamoSelected)
+        return true;
+
+    // Apply the selected camo to the currently owned weapon.
+    OwnedWeapon.ServerSetCamo(CamoIndex, false);
+
+    return true;
+}
+
+
+//=============================================================================
 // UPDATE PREVIEW MESH
 //=============================================================================
 
 function UpdatePreviewMesh()
 {
     local class<BallisticPickup> AtelierPickupClass;
+	local BallisticWeapon OwnedWeapon;
+	local class<BW_Camo> CamoClass;
+	local int i;
 
     if (SelectedWeapon == None)
     {
@@ -559,8 +730,8 @@ function UpdatePreviewMesh()
 
     PreviewActor.LinkMesh(None);
 
-    PreviewActor.Skins[0] = None;
-    PreviewActor.Skins[1] = None;
+    for (i = 0; i < PreviewActor.Skins.Length; i++)
+		PreviewActor.Skins[i] = None;
 
     PreviewActor.SetDrawType(DT_StaticMesh);
 
@@ -571,7 +742,24 @@ function UpdatePreviewMesh()
         AtelierPickupClass.default.AtelierMeshScale);
 
     PreviewActor.SetDrawScale3D(vect(1,1,1));
+	
+	//=============================================================
+    // APPLY PREVIEW CAMO
+    //=============================================================
 
+    OwnedWeapon = GetOwnedAtelierWeapon();
+
+    if (OwnedWeapon != None)
+    {
+        if (PreviewCamoIndex >= 0
+            && PreviewCamoIndex < OwnedWeapon.CamoClasses.Length)
+        {
+            CamoClass = class<BW_Camo>(OwnedWeapon.CamoClasses[PreviewCamoIndex]);
+
+            ApplyAtelierCamoMaterials(CamoClass);
+        }
+    }
+	
     //=============================================================
     // RESET PREVIEW ORIENTATION
     //=============================================================
@@ -1078,6 +1266,134 @@ function int FindAtelierWeapon(class<BallisticWeapon> WeaponClass)
     return -1;
 }
 
+function PopulateCamoSelection()
+{
+    local int i;
+    local BallisticWeapon OwnedWeapon;
+    local class<BW_Camo> CamoClass;
+
+    if (CamoSelectionCombo == None)
+        return;
+
+    bUpdatingCamoList = true;
+
+    CamoSelectionCombo.List.Clear();
+
+    OwnedWeapon = GetOwnedAtelierWeapon();
+
+    SelectedCamoIndex = 0;
+
+    if (OwnedWeapon != None && OwnedWeapon.bHasCamos)
+    {
+        for (i = 0; i < OwnedWeapon.CamoClasses.Length; i++)
+        {
+            CamoClass = class<BW_Camo>(OwnedWeapon.CamoClasses[i]);
+
+            if (CamoClass == None)
+                continue;
+
+            CamoSelectionCombo.List.Add(CamoClass.default.CamoName);
+        }
+
+        SelectedCamoIndex = OwnedWeapon.CurrentCamo;
+    }
+
+    if (SelectedCamoIndex >= 0
+        && SelectedCamoIndex < CamoSelectionCombo.List.ItemCount)
+        CamoSelectionCombo.List.SetIndex(SelectedCamoIndex);
+    else
+        SelectedCamoIndex = 0;
+
+    bUpdatingCamoList = false;
+}
+
+function CamoSelectionChanged(GUIComponent Sender)
+{
+    local BallisticWeapon OwnedWeapon;
+
+    if (bUpdatingCamoList || CamoSelectionCombo == None)
+        return;
+
+    SelectedCamoIndex = CamoSelectionCombo.GetIndex();
+
+    OwnedWeapon = GetOwnedAtelierWeapon();
+
+    if (SelectedCamoIndex == 0)
+    {
+        // Random has no actual camo index.
+        // Preview the currently applied camo until Paint is pressed.
+        bRandomCamoSelected = true;
+
+        PreviewCamoIndex = 0;
+
+        if (OwnedWeapon != None)
+            PreviewCamoIndex = OwnedWeapon.CurrentCamo;
+    }
+    else
+    {
+        bRandomCamoSelected = false;
+
+        // Remove the Random entry's dropdown offset.
+        PreviewCamoIndex = SelectedCamoIndex - 1;
+    }
+
+    UpdatePreviewMesh();
+}
+
+function BallisticWeapon GetOwnedAtelierWeapon()
+{
+    local Inventory Inv;
+    local BallisticWeapon BW;
+
+    if (PlayerOwner() == None || PlayerOwner().Pawn == None)
+        return None;
+
+    for (Inv = PlayerOwner().Pawn.Inventory; Inv != None; Inv = Inv.Inventory)
+    {
+        BW = BallisticWeapon(Inv);
+
+        if (BW != None && BW.Class == SelectedWeapon)
+            return BW;
+    }
+
+    return None;
+}
+
+function ApplyAtelierCamoMaterials(class<BW_Camo> CamoClass)
+{
+    local int i;
+    local int MaterialIndex;
+    local Material CamoMaterial;
+
+    if (PreviewActor == None || CamoClass == None)
+        return;
+
+    for (i = 0; i < CamoClass.default.AtelierMaterials.Length; i++)
+    {
+        MaterialIndex = CamoClass.default.AtelierMaterials[i].MaterialIndex;
+
+        if (MaterialIndex < 0)
+            continue;
+
+        if (CamoClass.default.AtelierMaterials[i].MaterialReference == "")
+            continue;
+
+        CamoMaterial = Material(DynamicLoadObject(
+            CamoClass.default.AtelierMaterials[i].MaterialReference,
+            class'Material',
+            true
+        ));
+
+        if (CamoMaterial == None)
+            continue;
+
+        if (MaterialIndex >= PreviewActor.Skins.Length)
+            PreviewActor.Skins.Length = MaterialIndex + 1;
+
+        PreviewActor.Skins[MaterialIndex] = CamoMaterial;
+    }
+}
+
 
 //=============================================================================
 // GUI LIST SELECTION
@@ -1166,6 +1482,8 @@ function SelectWeapon(int NewIndex)
 
         bUpdatingWeaponList = false;
     }
+
+	PopulateCamoList();
 
     UpdateWeaponInfo();
 }
@@ -1401,4 +1719,49 @@ defaultproperties
         StyleName="TraderNoBackground"
     End Object
     AtelierDescriptionText=AtelierInfoText
+	
+	//=============================================================
+	// CAMO SELECTION LABEL
+	//=============================================================
+
+	Begin Object Class=GUILabel Name=AtelierCamoLabel
+		Caption="Camo Selection"
+		WinLeft=0.68000
+		WinTop=0.70000
+		WinWidth=0.11000
+		WinHeight=0.04500
+		TextColor=(B=158,G=176,R=175)
+		TextFont="UT2SmallFont"
+		FontScale=FNS_Medium
+	End Object
+	CamoSelectionLabel=AtelierCamoLabel
+
+	//=============================================================
+	// CAMO SELECTION DROPDOWN
+	//=============================================================
+
+	Begin Object Class=GUIComboBox Name=AtelierCamoCombo
+		WinLeft=0.79000
+		WinTop=0.70000
+		WinWidth=0.18000
+		WinHeight=0.04500
+		bReadOnly=True
+		bValueReadOnly=False
+		Hint="Select a camo to preview"
+	End Object
+	CamoSelectionCombo=AtelierCamoCombo
+	
+	//=============================================================
+	// CAMO PAINT BUTTON
+	//=============================================================
+	
+	Begin Object Class=GUIButton Name=AtelierCamoPaintButton
+		Caption="Paint"
+		WinLeft=0.79000
+		WinTop=0.75500
+		WinWidth=0.18000
+		WinHeight=0.04500
+		Hint="Apply the selected camo"
+	End Object
+	CamoPaintButton=AtelierCamoPaintButton
 }

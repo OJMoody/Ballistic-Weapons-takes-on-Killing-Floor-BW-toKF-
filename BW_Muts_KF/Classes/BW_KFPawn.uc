@@ -144,210 +144,231 @@ function bool AddInventory(Inventory NewItem)
 // SERVER BUY WEAPON
 //=============================================================================
 
-function ServerBuyWeapon( Class<Weapon> WClass, float ItemWeight )
+function ServerBuyWeapon(Class<Weapon> WClass, float ItemWeight)
 {
-	local Inventory I, J;
-	local float Price;
-	local bool bIsDualWeapon, bHasDual9mms, bHasDualHCs, bHasDualRevolvers;
+    local Inventory I, J;
+    local float Price;
+    local bool bIsDualWeapon, bHasDual9mms, bHasDualHCs, bHasDualRevolvers;
+    local BW_KFPlayerController BWPC;
+    local byte CamoIndex;
+    local byte RandomMode;
 
-	if ( !CanBuyNow() || Class<KFWeapon>(WClass) == none || Class<KFWeaponPickup>(WClass.Default.PickupClass) == none )
-	{
-		return;
-	}
+    if (!CanBuyNow() || Class<KFWeapon>(WClass) == None || Class<KFWeaponPickup>(WClass.Default.PickupClass) == None)
+        return;
 
-	if ( Class<KFWeapon>(WClass).Default.AppID > 0 && Class<KFWeapon>(WClass).Default.UnlockedByAchievement != -1 )
-	{
-		if ( KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) == none ||
-			(!KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).PlayerOwnsWeaponDLC(Class<KFWeapon>(WClass).Default.AppID) &&
-			KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).Achievements[Class<KFWeapon>(WClass).Default.UnlockedByAchievement].bCompleted != 1) )
-		{
-			return;
-		}
-	}
-	else if ( Class<KFWeapon>(WClass).Default.AppID > 0 )
-	{
-		if ( KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) == none ||
-			!KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).PlayerOwnsWeaponDLC(Class<KFWeapon>(WClass).Default.AppID) )
-		{
-			return;
-		}
-	}
-	else if ( Class<KFWeapon>(WClass).Default.UnlockedByAchievement != -1 )
-	{
-		if ( KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) == none ||
-			KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).Achievements[Class<KFWeapon>(WClass).Default.UnlockedByAchievement].bCompleted != 1 )
-		{
-			return;
-		}
-	}
+    //=========================================================================
+    // CAMO PREFERENCE SYNCHRONISATION CHECK
+    //=========================================================================
 
-	Price = class<KFWeaponPickup>(WClass.Default.PickupClass).Default.Cost;
+    BWPC = BW_KFPlayerController(Controller);
 
-	if ( KFPlayerReplicationInfo(PlayerReplicationInfo).ClientVeteranSkill != none )
-	{
-		Price *= KFPlayerReplicationInfo(PlayerReplicationInfo).ClientVeteranSkill.static.GetCostScaling(KFPlayerReplicationInfo(PlayerReplicationInfo), WClass.Default.PickupClass);
-	}
+    if (BWPC != None && !BWPC.bServerCamoPreferencesReady)
+    {
+        SetTraderUpdate();
+        return;
+    }
 
-	for ( I = Inventory; I != None; I = I.Inventory )
-	{
-		if ( I.Class == WClass )
-		{
-			return;
-		}
+    if (Class<KFWeapon>(WClass).Default.AppID > 0 && Class<KFWeapon>(WClass).Default.UnlockedByAchievement != -1)
+    {
+        if (KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) == None ||
+            (!KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).PlayerOwnsWeaponDLC(Class<KFWeapon>(WClass).Default.AppID) &&
+            KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).Achievements[Class<KFWeapon>(WClass).Default.UnlockedByAchievement].bCompleted != 1))
+        {
+            return;
+        }
+    }
+    else if (Class<KFWeapon>(WClass).Default.AppID > 0)
+    {
+        if (KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) == None ||
+            !KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).PlayerOwnsWeaponDLC(Class<KFWeapon>(WClass).Default.AppID))
+        {
+            return;
+        }
+    }
+    else if (Class<KFWeapon>(WClass).Default.UnlockedByAchievement != -1)
+    {
+        if (KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) == None ||
+            KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).Achievements[Class<KFWeapon>(WClass).Default.UnlockedByAchievement].bCompleted != 1)
+        {
+            return;
+        }
+    }
 
-		//=========================================================================
-		// WILSON-41 SINGLE / DUAL EXCLUSION
-		//=========================================================================
+    Price = class<KFWeaponPickup>(WClass.Default.PickupClass).Default.Cost;
 
-		if ( WClass == class'Weapon_Wilson41_Main' && I.Class == class'Weapon_Wilson41Dual_Main' )
-		{
-			return;
-		}
+    if (KFPlayerReplicationInfo(PlayerReplicationInfo).ClientVeteranSkill != None)
+    {
+        Price *= KFPlayerReplicationInfo(PlayerReplicationInfo).ClientVeteranSkill.static.GetCostScaling(KFPlayerReplicationInfo(PlayerReplicationInfo), WClass.Default.PickupClass);
+    }
 
-		if ( I.Class == class'Dualies' )
-		{
-			bHasDual9mms = true;
-		}
-		else if ( I.Class == class'DualDeagle' || I.Class == class'GoldenDualDeagle' )
-		{
-			bHasDualHCs = true;
-		}
-		else if ( I.Class == class'Dual44Magnum' )
-		{
-			bHasDualRevolvers = true;
-		}
-	}
+    for (I = Inventory; I != None; I = I.Inventory)
+    {
+        if (I.Class == WClass)
+            return;
 
-	if ( WClass == class'DualDeagle' )
-	{
-		for ( J = Inventory; J != None; J = J.Inventory )
-		{
-			if ( J.Class == class'Deagle' )
-			{
-				Price = Price / 2;
-				break;
-			}
-		}
+        //=========================================================================
+        // WILSON-41 SINGLE / DUAL EXCLUSION
+        //=========================================================================
 
-		bIsDualWeapon = true;
-		bHasDualHCs = true;
-	}
+        if (WClass == class'Weapon_Wilson41_Main' && I.Class == class'Weapon_Wilson41Dual_Main')
+            return;
 
-	if ( WClass == class'GoldenDualDeagle' )
-	{
-		for ( J = Inventory; J != None; J = J.Inventory )
-		{
-			if ( J.Class == class'GoldenDeagle' )
-			{
-				Price = Price / 2;
-				break;
-			}
-		}
+        if (I.Class == class'Dualies')
+        {
+            bHasDual9mms = true;
+        }
+        else if (I.Class == class'DualDeagle' || I.Class == class'GoldenDualDeagle')
+        {
+            bHasDualHCs = true;
+        }
+        else if (I.Class == class'Dual44Magnum')
+        {
+            bHasDualRevolvers = true;
+        }
+    }
 
-		bIsDualWeapon = true;
-		bHasDualHCs = true;
-	}
+    if (WClass == class'DualDeagle')
+    {
+        for (J = Inventory; J != None; J = J.Inventory)
+        {
+            if (J.Class == class'Deagle')
+            {
+                Price = Price / 2;
+                break;
+            }
+        }
 
-	if ( WClass == class'Dual44Magnum' )
-	{
-		for ( J = Inventory; J != None; J = J.Inventory )
-		{
-			if ( J.Class == class'Magnum44Pistol' )
-			{
-				Price = Price / 2;
-				break;
-			}
-		}
+        bIsDualWeapon = true;
+        bHasDualHCs = true;
+    }
 
-		bIsDualWeapon = true;
-		bHasDualRevolvers = true;
-	}
+    if (WClass == class'GoldenDualDeagle')
+    {
+        for (J = Inventory; J != None; J = J.Inventory)
+        {
+            if (J.Class == class'GoldenDeagle')
+            {
+                Price = Price / 2;
+                break;
+            }
+        }
 
-	if ( WClass == class'DualMK23Pistol' )
-	{
-		for ( J = Inventory; J != None; J = J.Inventory )
-		{
-			if ( J.Class == class'MK23Pistol' )
-			{
-				Price = Price / 2;
-				break;
-			}
-		}
+        bIsDualWeapon = true;
+        bHasDualHCs = true;
+    }
 
-		bIsDualWeapon = true;
-	}
+    if (WClass == class'Dual44Magnum')
+    {
+        for (J = Inventory; J != None; J = J.Inventory)
+        {
+            if (J.Class == class'Magnum44Pistol')
+            {
+                Price = Price / 2;
+                break;
+            }
+        }
 
-	if ( WClass == class'DualFlareRevolver' )
-	{
-		for ( J = Inventory; J != None; J = J.Inventory )
-		{
-			if ( J.Class == class'FlareRevolver' )
-			{
-				Price = Price / 2;
-				break;
-			}
-		}
+        bIsDualWeapon = true;
+        bHasDualRevolvers = true;
+    }
 
-		bIsDualWeapon = true;
-	}
+    if (WClass == class'DualMK23Pistol')
+    {
+        for (J = Inventory; J != None; J = J.Inventory)
+        {
+            if (J.Class == class'MK23Pistol')
+            {
+                Price = Price / 2;
+                break;
+            }
+        }
 
-	//=========================================================================
-	// WILSON-41 DUAL
-	//=========================================================================
+        bIsDualWeapon = true;
+    }
 
-	if ( WClass == class'Weapon_Wilson41Dual_Main' )
-	{
-		for ( J = Inventory; J != None; J = J.Inventory )
-		{
-			if ( J.Class == class'Weapon_Wilson41_Main' )
-			{
-				Price = Price / 2;
-				break;
-			}
-		}
+    if (WClass == class'DualFlareRevolver')
+    {
+        for (J = Inventory; J != None; J = J.Inventory)
+        {
+            if (J.Class == class'FlareRevolver')
+            {
+                Price = Price / 2;
+                break;
+            }
+        }
 
-		bIsDualWeapon = true;
-	}
+        bIsDualWeapon = true;
+    }
 
-	bIsDualWeapon = bIsDualWeapon || WClass == class'Dualies';
+    //=========================================================================
+    // WILSON-41 DUAL
+    //=========================================================================
 
-	if ( !CanCarry(ItemWeight) )
-	{
-		return;
-	}
+    if (WClass == class'Weapon_Wilson41Dual_Main')
+    {
+        for (J = Inventory; J != None; J = J.Inventory)
+        {
+            if (J.Class == class'Weapon_Wilson41_Main')
+            {
+                Price = Price / 2;
+                break;
+            }
+        }
 
-	if ( PlayerReplicationInfo.Score < Price )
-	{
-		return;
-	}
+        bIsDualWeapon = true;
+    }
 
-	I = Spawn(WClass);
+    bIsDualWeapon = bIsDualWeapon || WClass == class'Dualies';
 
-	if ( I != none )
-	{
-		if ( KFGameType(Level.Game) != none )
-		{
-			KFGameType(Level.Game).WeaponSpawned(I);
-		}
+    if (!CanCarry(ItemWeight))
+        return;
 
-		KFWeapon(I).UpdateMagCapacity(PlayerReplicationInfo);
-		KFWeapon(I).FillToInitialAmmo();
-		KFWeapon(I).SellValue = Price * 0.75;
-		I.GiveTo(self);
-		PlayerReplicationInfo.Score -= Price;
+    if (PlayerReplicationInfo.Score < Price)
+        return;
 
-		if ( bIsDualWeapon )
-		{
-			if ( KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) != none )
-			{
-				KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).OnDualsAddedToInventory(bHasDual9mms, bHasDualHCs, bHasDualRevolvers);
-			}
-		}
+    I = Spawn(WClass);
 
-		ClientForceChangeWeapon(I);
-	}
+    if (I != None)
+    {
+        if (KFGameType(Level.Game) != None)
+        {
+            KFGameType(Level.Game).WeaponSpawned(I);
+        }
 
-	SetTraderUpdate();
+        KFWeapon(I).UpdateMagCapacity(PlayerReplicationInfo);
+        KFWeapon(I).FillToInitialAmmo();
+        KFWeapon(I).SellValue = Price * 0.75;
+
+        //=========================================================================
+        // APPLY SAVED CAMO PREFERENCE
+        //=========================================================================
+
+        if (BallisticWeapon(I) != None)
+        {
+            if (BWPC != None && BWPC.GetServerWeaponCamoPreference(string(WClass.Name), CamoIndex, RandomMode))
+            {
+                if (RandomMode != 0)
+                    BallisticWeapon(I).SelectRandomCamo();
+                else
+                    BallisticWeapon(I).ServerSetCamo(CamoIndex, false);
+            }
+        }
+
+        I.GiveTo(self);
+        PlayerReplicationInfo.Score -= Price;
+
+        if (bIsDualWeapon)
+        {
+            if (KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements) != None)
+            {
+                KFSteamStatsAndAchievements(PlayerReplicationInfo.SteamStatsAndAchievements).OnDualsAddedToInventory(bHasDual9mms, bHasDualHCs, bHasDualRevolvers);
+            }
+        }
+
+        ClientForceChangeWeapon(I);
+    }
+
+    SetTraderUpdate();
 }
 
 simulated exec function QuickHeal()

@@ -49,6 +49,26 @@ var array<BWSlotMemoryType> SessionSlotMemory;
 
 
 //=============================================================================
+// GLOBAL CAMO PREFERENCE
+//=============================================================================
+
+struct BWWeaponCamoPreferenceType
+{
+    var string WeaponClassName;
+    var byte CamoIndex;
+    var bool bRandom;
+};
+
+var config array<BWWeaponCamoPreferenceType> GlobalWeaponCamoPreferences;
+var array<BWWeaponCamoPreferenceType> ServerWeaponCamoPreferences;
+var bool bCamoPreferencesSynced;
+
+var bool bCamoPreferencesSyncPending;
+var bool bServerCamoPreferencesReady;
+var bool bClientCamoPreferencesReady;
+
+
+//=============================================================================
 // THIRD-PERSON CAMERA
 //=============================================================================
 
@@ -123,6 +143,15 @@ replication
 	reliable if (Role == ROLE_Authority)
 		ClientStartDarkRampageOverlay,
 		ClientStopDarkRampageOverlay;
+		
+	reliable if (Role < ROLE_Authority)
+		ServerSetWeaponCamoPreference;
+		
+	reliable if (Role < ROLE_Authority)
+		ServerFinishCamoPreferenceSync;
+		
+	reliable if (Role == ROLE_Authority)
+		ClientCamoPreferencesSyncComplete;
 }
 
 function SetPawnClass(string inClass, string inCharacter)
@@ -159,7 +188,52 @@ event PlayerTick(float DeltaTime)
 {
     local BallisticWeapon BW;
     local BW_PlayerReplicationInfo BWPRI;
-	local string ModeID;
+    local string ModeID;
+    local int i;
+
+    //=========================================================================
+    // LOCAL SERVER CAMO PREFERENCE INITIALISATION
+    //=========================================================================
+
+    if (Role == ROLE_Authority
+        && Level.NetMode != NM_DedicatedServer
+        && !bServerCamoPreferencesReady)
+    {
+        for (i = 0; i < GlobalWeaponCamoPreferences.Length; i++)
+        {
+            ServerSetWeaponCamoPreference(
+                GlobalWeaponCamoPreferences[i].WeaponClassName,
+                GlobalWeaponCamoPreferences[i].CamoIndex,
+                byte(GlobalWeaponCamoPreferences[i].bRandom)
+            );
+        }
+
+        bServerCamoPreferencesReady = true;
+        bClientCamoPreferencesReady = true;
+    }
+
+    //=========================================================================
+    // CLIENT CAMO PREFERENCE SYNCHRONISATION
+    //=========================================================================
+
+    if (Role < ROLE_Authority && Player != None && !bCamoPreferencesSynced)
+    {
+        for (i = 0; i < GlobalWeaponCamoPreferences.Length; i++)
+        {
+            ServerSetWeaponCamoPreference(
+                GlobalWeaponCamoPreferences[i].WeaponClassName,
+                GlobalWeaponCamoPreferences[i].CamoIndex,
+                byte(GlobalWeaponCamoPreferences[i].bRandom)
+            );
+        }
+
+        ServerFinishCamoPreferenceSync();
+        bCamoPreferencesSynced = true;
+    }
+
+    //=========================================================================
+    // WEAPON MODE MEMORY
+    //=========================================================================
 
     if (Level.NetMode != NM_DedicatedServer && Pawn != None)
     {
@@ -171,7 +245,7 @@ event PlayerTick(float DeltaTime)
             // Save Global weapon mode.
             if (BW.bWeaponModeMemoryPending)
             {
-				BW.bWeaponModeMemoryPending = false;
+                BW.bWeaponModeMemoryPending = false;
 
                 if (WeaponModeMemory == 2
                     && BW.IsWeaponModeMemoryEligible(BW.CurrentWeaponMode)
@@ -186,17 +260,17 @@ event PlayerTick(float DeltaTime)
 
             // Restore Global weapon mode when a weapon is brought up.
             if (BW.bWeaponModeMemoryRestorePending)
-			{
-				BW.bWeaponModeMemoryRestorePending = false;
+            {
+                BW.bWeaponModeMemoryRestorePending = false;
 
-				if (WeaponModeMemory == 1)
-					BW.ServerRestoreSessionWeaponModeMemory();
-				else if (WeaponModeMemory == 2)
-				{
-					if (GetGlobalWeaponModeMemory(string(BW.Class.Name), ModeID))
-						BW.ServerRestoreWeaponModeMemory(ModeID);
-				}
-			}
+                if (WeaponModeMemory == 1)
+                    BW.ServerRestoreSessionWeaponModeMemory();
+                else if (WeaponModeMemory == 2)
+                {
+                    if (GetGlobalWeaponModeMemory(string(BW.Class.Name), ModeID))
+                        BW.ServerRestoreWeaponModeMemory(ModeID);
+                }
+            }
         }
     }
 
@@ -315,6 +389,143 @@ function SetGlobalSlotMemory(string WeaponClassName, byte InventoryGroup)
     GlobalSlotMemory[Index].InventoryGroup = Clamp(InventoryGroup, 1, 5);
 
     SaveConfig();
+}
+
+//=============================================================================
+// GLOBAL CAMO PREFERENCE - GET
+//=============================================================================
+
+function bool GetGlobalWeaponCamoPreference(string WeaponClassName, out byte CamoIndex, out byte RandomMode)
+{
+    local int i;
+
+    for (i = 0; i < GlobalWeaponCamoPreferences.Length; i++)
+    {
+        if (GlobalWeaponCamoPreferences[i].WeaponClassName ~= WeaponClassName)
+        {
+            CamoIndex = GlobalWeaponCamoPreferences[i].CamoIndex;
+            RandomMode = byte(GlobalWeaponCamoPreferences[i].bRandom);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+//=============================================================================
+// GLOBAL CAMO PREFERENCE - SET
+//=============================================================================
+
+function SetGlobalWeaponCamoPreference(string WeaponClassName, byte CamoIndex, bool bRandom)
+{
+    local int i;
+    local int Index;
+
+    if (WeaponClassName == "")
+        return;
+
+    Index = -1;
+
+    for (i = 0; i < GlobalWeaponCamoPreferences.Length; i++)
+    {
+        if (GlobalWeaponCamoPreferences[i].WeaponClassName ~= WeaponClassName)
+        {
+            Index = i;
+            break;
+        }
+    }
+
+    if (Index == -1)
+    {
+        Index = GlobalWeaponCamoPreferences.Length;
+        GlobalWeaponCamoPreferences.Length = Index + 1;
+    }
+
+    GlobalWeaponCamoPreferences[Index].WeaponClassName = WeaponClassName;
+    GlobalWeaponCamoPreferences[Index].CamoIndex = CamoIndex;
+    GlobalWeaponCamoPreferences[Index].bRandom = bRandom;
+
+    SaveConfig();
+}
+
+
+//=============================================================================
+// WEAPON CAMO PREFERENCE - SERVER UPDATE
+//=============================================================================
+
+function ServerSetWeaponCamoPreference(string WeaponClassName, byte CamoIndex, byte RandomMode)
+{
+    local int i;
+    local int Index;
+
+    if (Role != ROLE_Authority || WeaponClassName == "")
+        return;
+
+    Index = -1;
+
+    for (i = 0; i < ServerWeaponCamoPreferences.Length; i++)
+    {
+        if (ServerWeaponCamoPreferences[i].WeaponClassName ~= WeaponClassName)
+        {
+            Index = i;
+            break;
+        }
+    }
+
+    if (Index == -1)
+    {
+        Index = ServerWeaponCamoPreferences.Length;
+        ServerWeaponCamoPreferences.Length = Index + 1;
+    }
+
+    ServerWeaponCamoPreferences[Index].WeaponClassName = WeaponClassName;
+    ServerWeaponCamoPreferences[Index].CamoIndex = CamoIndex;
+    ServerWeaponCamoPreferences[Index].bRandom = (RandomMode != 0);
+}
+
+
+//=============================================================================
+// WEAPON CAMO PREFERENCE - SERVER GET
+//=============================================================================
+
+function bool GetServerWeaponCamoPreference(string WeaponClassName, out byte CamoIndex, out byte RandomMode)
+{
+    local int i;
+
+    for (i = 0; i < ServerWeaponCamoPreferences.Length; i++)
+    {
+        if (ServerWeaponCamoPreferences[i].WeaponClassName ~= WeaponClassName)
+        {
+            CamoIndex = ServerWeaponCamoPreferences[i].CamoIndex;
+            RandomMode = byte(ServerWeaponCamoPreferences[i].bRandom);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+//=============================================================================
+// WEAPON CAMO PREFERENCE - SYNC COMPLETE
+//=============================================================================
+
+function ServerFinishCamoPreferenceSync()
+{
+    if (Role != ROLE_Authority)
+        return;
+
+    bServerCamoPreferencesReady = true;
+    ClientCamoPreferencesSyncComplete();
+}
+
+function ClientCamoPreferencesSyncComplete()
+{
+    if (Role == ROLE_Authority)
+        return;
+
+    bClientCamoPreferencesReady = true;
 }
 
 

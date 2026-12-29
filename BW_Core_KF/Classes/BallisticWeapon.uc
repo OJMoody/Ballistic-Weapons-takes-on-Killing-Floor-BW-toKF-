@@ -16,6 +16,35 @@ var bool bWeaponModeMemoryRestorePending;
 
 
 //=============================================================================
+// WEAPON CAMOS
+//=============================================================================
+
+var() bool bHasCamos;
+
+var() int DefaultCamoWeight;
+
+var() array<class> CamoClasses;
+var() array<int> CamoWeights;
+
+// 0 = Standard appearance
+// 1+ = CamoClasses index + 1
+var byte CurrentCamo;
+
+var array<Material> OriginalFirstPersonSkins;
+var array<Material> OriginalThirdPersonSkins;
+var array<Material> OriginalAltThirdPersonSkins;
+
+var Actor CamoCachedThirdPersonActor;
+var Actor CamoCachedAltThirdPersonActor;
+
+var bool bCamoFirstPersonSkinsCached;
+var bool bCamoMaterialsReady;
+
+var bool bCamoRestoredFromPickup;
+var byte PendingPickupCamo;
+
+
+//=============================================================================
 // FIRE MODES
 //=============================================================================
 
@@ -377,10 +406,10 @@ var() float FPBrassScale;
 replication
 {
     reliable if (Role < ROLE_Authority)
-        ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt, ServerRestoreWeaponModeMemory, ServerRestoreSessionWeaponModeMemory;
+        ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt, ServerRestoreWeaponModeMemory, ServerRestoreSessionWeaponModeMemory, ServerSetCamo;
 
     reliable if (Role == ROLE_Authority)
-		ClientSwitchWeaponMode, ClientSaveWeaponModeMemory, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload;
+		ClientSwitchWeaponMode, ClientSaveWeaponModeMemory, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload, CurrentCamo;
 }
 
 simulated function SetupDualFireAnimationChannels()
@@ -482,6 +511,295 @@ simulated function ResetDualFireAnimationChannels()
 	bDualFireRightPlaying = false;
 }
 
+
+//=============================================================================
+// WEAPON CAMOS
+//=============================================================================
+
+function ServerSetCamo(byte NewCamoIndex, bool bRandom)
+{
+    Log("CAMO SERVER: ServerSetCamo called. Role="$Role$" NewIndex="$NewCamoIndex$" Random="$bRandom$" Current="$CurrentCamo);
+
+    if (Role != ROLE_Authority || !bHasCamos)
+    {
+        Log("CAMO SERVER: Rejected. HasCamos="$bHasCamos);
+        return;
+    }
+
+    if (bRandom)
+    {
+        SelectRandomCamo();
+    }
+    else
+    {
+        if (NewCamoIndex >= CamoClasses.Length)
+        {
+            Log("CAMO SERVER: Rejected invalid index. Length="$CamoClasses.Length);
+            return;
+        }
+
+        if (NewCamoIndex > 0 && CamoClasses[NewCamoIndex] == None)
+		{
+			Log("CAMO SERVER: Rejected empty camo class.");
+			return;
+		}
+
+        CurrentCamo = NewCamoIndex;
+    }
+
+    Log("CAMO SERVER: Selection complete. CurrentCamo="$CurrentCamo);
+    ApplyCamoMaterials();
+}
+
+function SelectRandomCamo()
+{
+    local int i;
+    local int TotalWeight;
+    local int RandomWeight;
+    local int EntryWeight;
+    local int DefaultWeight;
+
+    if (!bHasCamos || CamoClasses.Length == 0)
+    {
+        CurrentCamo = 0;
+        return;
+    }
+
+    DefaultWeight = Max(0, DefaultCamoWeight);
+    TotalWeight = DefaultWeight;
+
+    for (i = 1; i < CamoClasses.Length; i++)
+    {
+        if (CamoClasses[i] == None)
+            continue;
+
+        EntryWeight = 0;
+
+        if (i < CamoWeights.Length)
+            EntryWeight = CamoWeights[i];
+
+        if (EntryWeight > 0)
+            TotalWeight += EntryWeight;
+    }
+
+    if (TotalWeight <= 0)
+    {
+        CurrentCamo = 0;
+        return;
+    }
+
+    RandomWeight = Rand(TotalWeight);
+
+    if (RandomWeight < DefaultWeight)
+    {
+        CurrentCamo = 0;
+        return;
+    }
+
+    RandomWeight -= DefaultWeight;
+
+    for (i = 1; i < CamoClasses.Length; i++)
+    {
+        if (CamoClasses[i] == None)
+            continue;
+
+        EntryWeight = 0;
+
+        if (i < CamoWeights.Length)
+            EntryWeight = CamoWeights[i];
+
+        if (EntryWeight <= 0)
+            continue;
+
+        if (RandomWeight < EntryWeight)
+        {
+            CurrentCamo = i;
+            return;
+        }
+
+        RandomWeight -= EntryWeight;
+    }
+
+    CurrentCamo = 0;
+}
+
+simulated function class<BW_Camo> GetCurrentCamoClass()
+{
+    if (!bHasCamos)
+        return None;
+
+    if (CurrentCamo < 0 || CurrentCamo >= CamoClasses.Length)
+        return None;
+
+    return class<BW_Camo>(CamoClasses[CurrentCamo]);
+}
+
+
+//=============================================================================
+// CAMO MATERIAL APPLICATION
+//=============================================================================
+
+simulated function ApplyCamoToActor(Actor Target, class<BW_Camo> CamoClass)
+{
+    local int i;
+    local int MaterialIndex;
+    local Material CamoMaterial;
+
+    if (Target == None || CamoClass == None)
+        return;
+
+    for (i = 0; i < CamoClass.default.ThirdPersonMaterials.Length; i++)
+    {
+        MaterialIndex = CamoClass.default.ThirdPersonMaterials[i].MaterialIndex;
+
+        if (MaterialIndex < 0)
+            continue;
+
+        if (MaterialIndex >= Target.Skins.Length)
+            Target.Skins.Length = MaterialIndex + 1;
+
+        if (CamoClass.default.ThirdPersonMaterials[i].MaterialReference == "")
+            continue;
+
+        CamoMaterial = Material(DynamicLoadObject(
+            CamoClass.default.ThirdPersonMaterials[i].MaterialReference,
+            class'Material',
+            true
+        ));
+
+        if (CamoMaterial == None)
+            continue;
+
+        Target.Skins[MaterialIndex] = CamoMaterial;
+    }
+}
+
+simulated function CacheCamoMaterials()
+{
+    if (!bCamoFirstPersonSkinsCached)
+    {
+        OriginalFirstPersonSkins = Skins;
+        bCamoFirstPersonSkinsCached = true;
+    }
+
+    if (ThirdPersonActor != None &&
+        CamoCachedThirdPersonActor != ThirdPersonActor)
+    {
+        OriginalThirdPersonSkins = ThirdPersonActor.Skins;
+        CamoCachedThirdPersonActor = ThirdPersonActor;
+    }
+
+    if (AltThirdPersonActor != None &&
+        CamoCachedAltThirdPersonActor != AltThirdPersonActor)
+    {
+        OriginalAltThirdPersonSkins = AltThirdPersonActor.Skins;
+        CamoCachedAltThirdPersonActor = AltThirdPersonActor;
+    }
+}
+
+simulated function RestoreCamoMaterials()
+{
+    local int i;
+
+    if (bCamoFirstPersonSkinsCached)
+    {
+        for (i = 2; i < OriginalFirstPersonSkins.Length; i++)
+        {
+            if (i < Skins.Length)
+                Skins[i] = OriginalFirstPersonSkins[i];
+        }
+    }
+
+    if (ThirdPersonActor != None &&
+        CamoCachedThirdPersonActor == ThirdPersonActor)
+    {
+        ThirdPersonActor.Skins = OriginalThirdPersonSkins;
+    }
+
+    if (AltThirdPersonActor != None &&
+        CamoCachedAltThirdPersonActor == AltThirdPersonActor)
+    {
+        AltThirdPersonActor.Skins = OriginalAltThirdPersonSkins;
+    }
+}
+
+simulated function ApplyCamoMaterials()
+{
+    local int i;
+    local int MaterialIndex;
+    local Material CamoMaterial;
+    local class<BW_Camo> CamoClass;
+
+    Log("CAMO APPLY: Called. Role="$Role$" CurrentCamo="$CurrentCamo$" Ready="$bCamoMaterialsReady);
+
+    if (!bHasCamos || !bCamoMaterialsReady)
+    {
+        Log("CAMO APPLY: Exiting. HasCamos="$bHasCamos$" Ready="$bCamoMaterialsReady);
+        return;
+    }
+
+    if (Level.NetMode == NM_DedicatedServer)
+    {
+        Log("CAMO APPLY: Exiting on dedicated server.");
+        return;
+    }
+
+    CacheCamoMaterials();
+    RestoreCamoMaterials();
+
+    CamoClass = GetCurrentCamoClass();
+
+    Log("CAMO APPLY: Resolved class="$CamoClass);
+
+    if (CamoClass == None)
+        return;
+
+    // First-person weapon materials
+    for (i = 0; i < CamoClass.default.FirstPersonMaterials.Length; i++)
+    {
+        MaterialIndex = CamoClass.default.FirstPersonMaterials[i].MaterialIndex;
+		
+		// Material slots 0 and 1 are reserved for hands.
+		if (MaterialIndex < 2)
+			continue;
+
+        if (MaterialIndex < 0)
+            continue;
+
+        if (MaterialIndex >= Skins.Length)
+            Skins.Length = MaterialIndex + 1;
+
+        CamoMaterial = Material(DynamicLoadObject(
+            CamoClass.default.FirstPersonMaterials[i].MaterialReference,
+            class'Material',
+            true
+        ));
+
+        if (CamoMaterial == None)
+            continue;
+
+        Skins[MaterialIndex] = CamoMaterial;
+    }
+
+    ApplyCamoToActor(ThirdPersonActor, CamoClass);
+    ApplyCamoToActor(AltThirdPersonActor, CamoClass);
+}
+
+function RestorePickupCamo(byte SavedCamo)
+{
+    if (Role != ROLE_Authority || !bHasCamos)
+        return;
+
+    if (SavedCamo >= CamoClasses.Length)
+        return;
+
+    if (SavedCamo > 0 && CamoClasses[SavedCamo] == None)
+        return;
+
+    CurrentCamo = SavedCamo;
+    ApplyCamoMaterials();
+}
+
 simulated event PostBeginPlay()
 {
     bHasScope = bScoped;
@@ -543,7 +861,11 @@ simulated event PostBeginPlay()
 simulated event PostNetReceive()
 {
     Super.PostNetReceive();
-
+	
+	Log("CAMO NET: PostNetReceive. CurrentCamo="$CurrentCamo);
+	
+	ApplyCamoMaterials();
+	
     //=============================================================================
     // LASER STATE
     //=============================================================================
@@ -3023,7 +3345,12 @@ simulated function AttachToPawn(Pawn P)
     Super.AttachToPawn(P);
 
     if (!bDualWeapon)
+    {
+        bCamoMaterialsReady = true;
+        CacheCamoMaterials();
+        ApplyCamoMaterials();
         return;
+    }
 
     if (AltThirdPersonActor == None)
     {
@@ -3041,7 +3368,12 @@ simulated function AttachToPawn(Pawn P)
         AltThirdPersonActor.NetUpdateTime = Level.TimeSeconds - 1;
 
     if (AltThirdPersonActor == None)
+    {
+        bCamoMaterialsReady = true;
+        CacheCamoMaterials();
+        ApplyCamoMaterials();
         return;
+    }
 
     BoneName = P.GetOffhandBoneFor(self);
 
@@ -3052,6 +3384,11 @@ simulated function AttachToPawn(Pawn P)
     }
     else
         P.AttachToBone(AltThirdPersonActor, BoneName);
+
+    bCamoMaterialsReady = true;
+
+    CacheCamoMaterials();
+    ApplyCamoMaterials();
 }
 
 simulated function PlayAltThirdPersonFlash()
@@ -4578,4 +4915,8 @@ defaultproperties
 	
 	SkinRefs(0)=Texture'BWKF_Core_T.Misc.Invisible-Tex'
     SkinRefs(1)=Texture'BWKF_Core_T.Misc.Invisible-Tex'
+	
+	bHasCamos=True
+	DefaultCamoWeight=100
+	CamoClasses='BW_Core_KF.CamoDefault'
 }
