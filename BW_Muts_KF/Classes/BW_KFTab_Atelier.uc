@@ -741,7 +741,15 @@ function bool AreCamoMaterialsAvailable(BallisticWeapon OwnedWeapon)
             ));
 
             if (CamoMaterial == None)
+            {
+                log("BW CAMO ERROR: Failed to load Atelier material!");
+                log("Weapon: "$OwnedWeapon.Class);
+                log("Camo: "$CamoClass);
+                log("Material Index: "$CamoClass.default.AtelierMaterials[j].MaterialIndex);
+                log("Material Reference: "$CamoClass.default.AtelierMaterials[j].MaterialReference);
+
                 return false;
+            }
         }
     }
 

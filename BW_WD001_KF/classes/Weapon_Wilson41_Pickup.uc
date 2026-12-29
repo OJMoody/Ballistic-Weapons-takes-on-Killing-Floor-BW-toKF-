@@ -4,20 +4,31 @@ function inventory SpawnCopy( pawn Other )
 {
 	local Inventory I;
 	local Inventory Result;
+	local BallisticWeapon BW;
 
 	For( I=Other.Inventory; I!=None; I=I.Inventory )
 	{
-		if(Weapon_Wilson41Dual_Main(I)!=None)
-		{
+		if (Weapon_Wilson41Dual_Main(I)!=None)
 			return None;
-		}
 
-		if(Weapon_Wilson41_Main(I)!=None)
+		BW = BallisticWeapon(I);
+
+		if (Weapon_Wilson41_Main(I)!=None)
 		{
+			// Preserve the existing revolver's actual camo.
+			if (BW!=None)
+			{
+				PickupCamo = BW.CurrentCamo;
+				bForcePickupCamo = true;
+			}
+
 			InventoryType = Class'Weapon_Wilson41Dual_Main';
 			I.Destroy();
 
 			Result = Super.SpawnCopy(Other);
+
+			bForcePickupCamo = false;
+
 			return Result;
 		}
 	}

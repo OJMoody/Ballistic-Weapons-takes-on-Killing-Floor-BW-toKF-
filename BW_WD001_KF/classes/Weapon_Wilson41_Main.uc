@@ -85,4 +85,14 @@ defaultproperties
     PutAwaySound=(Sound=Sound'BWKF_WD001_M806_SN.M806Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
     SightFXClass=Class'BW_WD001_KF.Weapon_Wilson41_SightLEDs'
     SightFXBone="Front"
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_Wilson41_CamoRust'
+	CamoWeights(1)=50
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_Wilson41_CamoBlue'
+	CamoWeights(2)=50
+	CamoClasses(3)=Class'BW_WD001_KF.Weapon_Wilson41_CamoChrome'
+	CamoWeights(3)=25
+	CamoClasses(4)=Class'BW_WD001_KF.Weapon_Wilson41_CamoGold'
+	CamoWeights(4)=5
 }

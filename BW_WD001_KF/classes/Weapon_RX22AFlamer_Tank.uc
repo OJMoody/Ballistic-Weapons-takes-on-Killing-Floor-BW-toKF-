@@ -1,4 +1,4 @@
-class Weapon_RX22AFlamer_Tank extends Actor;
+class Weapon_RX22AFlamer_Tank extends ExtraAttachments;
 
 #exec OBJ LOAD FILE=BWKF_WD001_RX22A_A.ukx
 

@@ -795,4 +795,10 @@ defaultproperties
     ClipOutSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50ClipOut')
     ClipInSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50ClipIn')
 	CockSound=(Sound=Sound'BWKF_WD001_M50_SN.M50.M50Cock')
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_M50Rifle_CamoUrbanTiger'
+	CamoWeights(1)=100
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_M50Rifle_CamoGold'
+	CamoWeights(2)=10
 }

@@ -31,8 +31,12 @@ function DropFrom(vector StartLocation)
     local Inventory I;
     local int AmmoThrown, OtherAmmo;
     local int AltAmmoThrown, OtherAltAmmo;
+	local byte SavedWilsonCamo;
+	local BW_PlayerReplicationInfo BWPRI;
 
-    if (!bCanThrow)
+    SavedWilsonCamo = CurrentCamo;
+	
+	if (!bCanThrow)
         return;
 
     AmmoThrown = AmmoAmount(0);
@@ -60,11 +64,24 @@ function DropFrom(vector StartLocation)
         I = Spawn(Class'Weapon_Wilson41_Main');
 
         if (I != None)
-        {
-            I.GiveTo(Instigator);
+		{
+			I.GiveTo(Instigator);
 
-            Weapon(I).Ammo[0].AmmoAmount = OtherAmmo;
-            Weapon(I).Ammo[1].AmmoAmount = OtherAltAmmo;
+			Weapon_Wilson41_Main(I).RestorePickupCamo(SavedWilsonCamo);
+
+			// Update the single Wilson's saved Atelier preference.
+			BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+			if (BWPRI != None)
+			{
+				BWPRI.QueueWeaponCamoPreferenceUpdate(
+					"Weapon_Wilson41_Main",
+					SavedWilsonCamo
+				);
+			}
+
+			Weapon(I).Ammo[0].AmmoAmount = OtherAmmo;
+			Weapon(I).Ammo[1].AmmoAmount = OtherAltAmmo;
 
             Weapon_Wilson41_Main(I).MagAmmoRemaining = MagAmmoRemaining / 2;
             Weapon_Wilson41_Main(I).AltAmmoLoaded = 1;
@@ -108,6 +125,8 @@ function GiveTo(pawn Other, optional Pickup Pickup)
 	local int OldAmmo;
 	local int OldAltAmmo;
 	local bool bNoPickup;
+	local bool bTransferSingleCamo;
+	local byte ExistingCamo;
 
 	MagAmmoRemaining = 0;
 
@@ -115,6 +134,10 @@ function GiveTo(pawn Other, optional Pickup Pickup)
 	{
 		if (Weapon_Wilson41_Main(I) != None)
 		{
+			// The dual weapon inherits the existing single's actual camo.
+			ExistingCamo = Weapon_Wilson41_Main(I).CurrentCamo;
+			bTransferSingleCamo = true;
+			
 			if (WeaponPickup(Pickup) != None)
 			{
 				WeaponPickup(Pickup).AmmoAmount[0] += Weapon(I).AmmoAmount(0);
@@ -149,6 +172,20 @@ function GiveTo(pawn Other, optional Pickup Pickup)
 		AddAmmo(OldAltAmmo, 1);
 		Clamp(Ammo[0].AmmoAmount, 0, MaxAmmo(0));
 		Clamp(Ammo[1].AmmoAmount, 0, MaxAmmo(1));
+	}
+	
+	// Apply the existing single Wilson's actual camo.
+	if (bTransferSingleCamo)
+	{
+		RestorePickupCamo(ExistingCamo);
+
+		if (BW_PlayerReplicationInfo(Other.PlayerReplicationInfo) != None)
+		{
+			BW_PlayerReplicationInfo(Other.PlayerReplicationInfo).QueueWeaponCamoPreferenceUpdate(
+				"Weapon_Wilson41Dual_Main",
+				ExistingCamo
+			);
+		}
 	}
 }
 
@@ -311,4 +348,14 @@ defaultproperties
     SightFXBone="Front"
 	LeftSightFXClass=Class'BW_WD001_KF.Weapon_Wilson41_SightLEDs'
     LeftSightFXBone="Front-2"
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_Wilson41_CamoRust'
+	CamoWeights(1)=50
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_Wilson41_CamoBlue'
+	CamoWeights(2)=50
+	CamoClasses(3)=Class'BW_WD001_KF.Weapon_Wilson41_CamoChrome'
+	CamoWeights(3)=25
+	CamoClasses(4)=Class'BW_WD001_KF.Weapon_Wilson41_CamoGold'
+	CamoWeights(4)=5
 }

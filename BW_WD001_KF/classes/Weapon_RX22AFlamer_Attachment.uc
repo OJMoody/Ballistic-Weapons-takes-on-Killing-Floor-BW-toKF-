@@ -17,6 +17,12 @@ var Weapon_RX22AFlamer_FireHit FlameHitFX;
 var float KillFlameTime;
 var float SprayLastUpdateTime;
 
+replication
+{
+    reliable if (Role == ROLE_Authority)
+        RX22ATank;
+}
+
 function InitFor(Inventory I)
 {
     Super.InitFor(I);
@@ -41,7 +47,17 @@ function SpawnRX22ATank()
         else
             RX22ATank.SetRelativeRotation(RX22ATank.TankRotation);
 			RX22ATank.SetRelativeLocation(RX22ATank.TankOffset);
+			
+			ApplyTankCamo(Weapon_RX22AFlamer_Main(Instigator.Weapon).GetCurrentCamoClass());
     }
+}
+
+simulated function ApplyTankCamo(class<BW_Camo> CamoClass)
+{
+    if (RX22ATank == None)
+        return;
+
+    RX22ATank.ApplyExtraCamo(CamoClass);
 }
 
 simulated function InstantFireEffects(byte Mode)

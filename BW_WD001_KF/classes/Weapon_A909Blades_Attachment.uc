@@ -11,16 +11,16 @@ simulated function PostNetBeginPlay()
         LeftOne = Spawn(class'Weapon_A909Blades_AttachmentLeft');
         Instigator.AttachToBone(LeftOne, 'lefthand');
 
-        ApplyLeftCamo();
+        ApplyLeftCamo(None);
     }
 }
 
-simulated function ApplyLeftCamo()
+simulated function ApplyLeftCamo(class<BW_Camo> CamoClass)
 {
     if (LeftOne == None)
         return;
 
-    LeftOne.Skins = Skins;
+    ExtraAttachments(LeftOne).ApplyExtraCamo(CamoClass);
 }
 
 simulated function Destroyed()

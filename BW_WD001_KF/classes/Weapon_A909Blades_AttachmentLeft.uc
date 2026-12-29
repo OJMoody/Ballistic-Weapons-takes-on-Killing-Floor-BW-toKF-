@@ -1,4 +1,4 @@
-class Weapon_A909Blades_AttachmentLeft extends Actor;
+class Weapon_A909Blades_AttachmentLeft extends ExtraAttachments;
 
 defaultproperties
 {

@@ -31,6 +31,9 @@ var() array<BW_CamoMaterial> PickupMaterials;
 // Atelier preview materials
 var() array<BW_CamoMaterial> AtelierMaterials;
 
+// Additonal Attachments - A909, RX22A Ect
+var() array<BW_CamoMaterial> ExtraAttachmentMaterials;
+
 defaultproperties
 {
 }

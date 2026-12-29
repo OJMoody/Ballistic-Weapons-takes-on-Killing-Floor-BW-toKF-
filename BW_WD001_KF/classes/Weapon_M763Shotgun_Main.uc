@@ -233,4 +233,14 @@ defaultproperties
     ClipInSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763LoadShell1')
 	CockSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763Cock1')
 	ShellAltInSound=(Sound=Sound'BWKF_WD001_M763_SN.M763.M763LoadShell1')
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_M763Shotgun_CamoGrey'
+	CamoWeights(1)=50
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_M763Shotgun_CamoGreen'
+	CamoWeights(2)=25
+	CamoClasses(3)=Class'BW_WD001_KF.Weapon_M763Shotgun_CamoWooden'
+	CamoWeights(3)=25
+	CamoClasses(4)=Class'BW_WD001_KF.Weapon_M763Shotgun_CamoWoodenOld'
+	CamoWeights(4)=10
 }

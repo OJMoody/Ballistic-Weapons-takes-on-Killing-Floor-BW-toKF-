@@ -37,4 +37,8 @@ defaultproperties
     HudImage=texture'BWKF_WD001_EKS43_T.Icon.MedIcon_EKS43_Unselected'
     SelectedHudImage=texture'BWKF_WD001_EKS43_T.Icon.MedIcon_EKS43_Selected'
    	TraderInfoTexture=texture'BWKF_WD001_EKS43_T.Icon.MedIcon_EKS43'
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_EKS43Katana_CamoForged'
+	CamoWeights(1)=25
 }

@@ -10,7 +10,7 @@ simulated function ApplyCamoToActor(Actor Target, class<BW_Camo> CamoClass)
     if (Target == ThirdPersonActor
         && Weapon_A909Blades_Attachment(Target) != None)
     {
-        Weapon_A909Blades_Attachment(Target).ApplyLeftCamo();
+        Weapon_A909Blades_Attachment(Target).ApplyLeftCamo(GetCurrentCamoClass());
     }
 }
 
@@ -19,7 +19,7 @@ simulated function ApplyCamoMaterials()
     Super.ApplyCamoMaterials();
 
     if (Weapon_A909Blades_Attachment(ThirdPersonActor) != None)
-        Weapon_A909Blades_Attachment(ThirdPersonActor).ApplyLeftCamo();
+        Weapon_A909Blades_Attachment(ThirdPersonActor).ApplyLeftCamo(GetCurrentCamoClass());
 }
 
 simulated function RestoreCamoMaterials()
@@ -27,7 +27,7 @@ simulated function RestoreCamoMaterials()
     Super.RestoreCamoMaterials();
 
     if (Weapon_A909Blades_Attachment(ThirdPersonActor) != None)
-        Weapon_A909Blades_Attachment(ThirdPersonActor).ApplyLeftCamo();
+        Weapon_A909Blades_Attachment(ThirdPersonActor).ApplyLeftCamo(GetCurrentCamoClass());
 }
 
 defaultproperties

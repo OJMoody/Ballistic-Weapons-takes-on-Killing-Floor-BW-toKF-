@@ -224,6 +224,14 @@ simulated event Destroyed()
     Super.Destroyed();
 }
 
+simulated function ApplyCamoMaterials()
+{
+    Super.ApplyCamoMaterials();
+
+    if (Weapon_RX22AFlamer_Attachment(ThirdPersonActor) != None)
+        Weapon_RX22AFlamer_Attachment(ThirdPersonActor).ApplyTankCamo(GetCurrentCamoClass());
+}
+
 defaultproperties
 {
     WeaponReloadAnim=RX22A_BW_Reload
@@ -291,4 +299,8 @@ defaultproperties
     SoundRadius=128.000000
 	
 	bIsTier2Weapon=True
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_RX22AFlamer_CamoTan'
+	CamoWeights(1)=25
 }

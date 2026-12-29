@@ -425,6 +425,142 @@ simulated function Notify_AMPShow()
         XK2Attachment.SetBoneScale(0, 1.0, 'AMP');
 }
 
+
+//=============================================================================
+// XK2 CAMO MATERIALS
+//=============================================================================
+
+simulated function ApplyCamoToActor(Actor Target, class<BW_Camo> CamoClass)
+{
+    local int i;
+    local int MaterialIndex;
+    local Material CamoMaterial;
+
+    if (Target == None || CamoClass == None)
+        return;
+
+    for (i = 0; i < CamoClass.default.ThirdPersonMaterials.Length; i++)
+    {
+        MaterialIndex = CamoClass.default.ThirdPersonMaterials[i].MaterialIndex;
+
+        // Preserve XK2 third-person material slots 1 and 2.
+        if (MaterialIndex == 1 || MaterialIndex == 2)
+            continue;
+
+        if (MaterialIndex < 0)
+            continue;
+
+        if (MaterialIndex >= Target.Skins.Length)
+            Target.Skins.Length = MaterialIndex + 1;
+
+        if (CamoClass.default.ThirdPersonMaterials[i].MaterialReference == "")
+            continue;
+
+        CamoMaterial = Material(DynamicLoadObject(
+            CamoClass.default.ThirdPersonMaterials[i].MaterialReference,
+            class'Material',
+            true
+        ));
+
+        if (CamoMaterial == None)
+            continue;
+
+        Target.Skins[MaterialIndex] = CamoMaterial;
+    }
+}
+
+simulated function RestoreCamoMaterials()
+{
+    local int i;
+
+    if (bCamoFirstPersonSkinsCached)
+    {
+        // Restore original first-person materials, excluding hands and AMP slots.
+        for (i = 2; i < OriginalFirstPersonSkins.Length; i++)
+        {
+            if (i == 3 || i == 4)
+                continue;
+
+            if (i < Skins.Length)
+                Skins[i] = OriginalFirstPersonSkins[i];
+        }
+
+        // Clear additional camo slots, preserving hands and AMP slots.
+        for (i = Max(2, OriginalFirstPersonSkins.Length); i < Skins.Length; i++)
+        {
+            if (i == 3 || i == 4)
+                continue;
+
+            Skins[i] = None;
+        }
+    }
+
+    if (ThirdPersonActor != None &&
+        CamoCachedThirdPersonActor == ThirdPersonActor)
+    {
+        ThirdPersonActor.Skins = OriginalThirdPersonSkins;
+    }
+
+    if (AltThirdPersonActor != None &&
+        CamoCachedAltThirdPersonActor == AltThirdPersonActor)
+    {
+        AltThirdPersonActor.Skins = OriginalAltThirdPersonSkins;
+    }
+}
+
+simulated function ApplyCamoMaterials()
+{
+    local int i;
+    local int MaterialIndex;
+    local Material CamoMaterial;
+    local class<BW_Camo> CamoClass;
+
+    if (!bHasCamos || !bCamoMaterialsReady)
+        return;
+
+    if (Level.NetMode == NM_DedicatedServer)
+        return;
+
+    CacheCamoMaterials();
+    RestoreCamoMaterials();
+
+    CamoClass = GetCurrentCamoClass();
+
+    if (CamoClass == None)
+        return;
+
+    // First-person weapon materials.
+    for (i = 0; i < CamoClass.default.FirstPersonMaterials.Length; i++)
+    {
+        MaterialIndex = CamoClass.default.FirstPersonMaterials[i].MaterialIndex;
+
+        // Preserve hand slots 0 and 1, and XK2 AMP slots 3 and 4.
+        if (MaterialIndex < 2 || MaterialIndex == 3 || MaterialIndex == 4)
+            continue;
+
+        if (MaterialIndex < 0)
+            continue;
+
+        if (MaterialIndex >= Skins.Length)
+            Skins.Length = MaterialIndex + 1;
+
+        CamoMaterial = Material(DynamicLoadObject(
+            CamoClass.default.FirstPersonMaterials[i].MaterialReference,
+            class'Material',
+            true
+        ));
+
+        if (CamoMaterial == None)
+            continue;
+
+        Skins[MaterialIndex] = CamoMaterial;
+    }
+
+    ApplyCamoToActor(ThirdPersonActor, CamoClass);
+    ApplyCamoToActor(AltThirdPersonActor, CamoClass);
+}
+
+
 //=============================================================================
 // WEAPON INITIALISATION
 //=============================================================================
@@ -606,4 +742,20 @@ defaultproperties
     ClipOutSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-ClipOut')
     ClipInSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-ClipIn')
     CockSound=(Sound=Sound'BWKF_WD001_XK2_SN.XK2.XK2-Cock')
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_XK2SMG_CamoSilver'
+	CamoWeights(1)=100
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_XK2SMG_CamoDesert'
+	CamoWeights(2)=50
+	CamoClasses(3)=Class'BW_WD001_KF.Weapon_XK2SMG_CamoJungle'
+	CamoWeights(3)=50
+	CamoClasses(4)=Class'BW_WD001_KF.Weapon_XK2SMG_CamoWinter'
+	CamoWeights(4)=50
+	CamoClasses(5)=Class'BW_WD001_KF.Weapon_XK2SMG_CamoPink'
+	CamoWeights(5)=20
+	CamoClasses(6)=Class'BW_WD001_KF.Weapon_XK2SMG_CamoRoyal'
+	CamoWeights(6)=10
+	CamoClasses(7)=Class'BW_WD001_KF.Weapon_XK2SMG_CamoGold'
+	CamoWeights(7)=1
 }
