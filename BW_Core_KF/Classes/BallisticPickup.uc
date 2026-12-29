@@ -14,6 +14,10 @@ var() float AtelierMeshScale;
 //=============================================================================
 
 var byte PickupCamo;
+var bool bForcePickupCamo;
+var byte PickupPreferenceCamo;
+var byte PickupPreferenceRandom;
+var bool bHadPickupPreference;
 
 replication
 {
@@ -24,6 +28,7 @@ replication
 function InitDroppedPickupFor(Inventory Inv)
 {
     local BallisticWeapon BW;
+    local BW_PlayerReplicationInfo BWPRI;
 
     Super.InitDroppedPickupFor(Inv);
 
@@ -33,6 +38,17 @@ function InitDroppedPickupFor(Inventory Inv)
         return;
 
     PickupCamo = BW.CurrentCamo;
+
+    BWPRI = BW_PlayerReplicationInfo(BW.Instigator.PlayerReplicationInfo);
+
+    if (BWPRI != None)
+    {
+        bHadPickupPreference = BWPRI.GetWeaponCamoPreference(
+            string(BW.Class.Name),
+            PickupPreferenceCamo,
+            PickupPreferenceRandom
+        );
+    }
 
     ApplyPickupCamoMaterials();
 }
@@ -99,6 +115,11 @@ function Inventory SpawnCopy(Pawn Other)
 {
     local Inventory Copy;
     local BallisticWeapon BW;
+    local BW_PlayerReplicationInfo BWPRI;
+    local byte CurrentPreferenceCamo;
+    local byte CurrentPreferenceRandom;
+    local bool bHasCurrentPreference;
+    local bool bPreferenceChanged;
 
     if (Inventory != None)
     {
@@ -113,8 +134,45 @@ function Inventory SpawnCopy(Pawn Other)
 
     BW = BallisticWeapon(Copy);
 
-    if (BW != None && bDropped)
-        BW.RestorePickupCamo(PickupCamo);
+    if (BW != None && (bDropped || bForcePickupCamo))
+    {
+        if (bDropped)
+        {
+            BWPRI = BW_PlayerReplicationInfo(Other.PlayerReplicationInfo);
+
+            if (BWPRI != None)
+            {
+                bHasCurrentPreference = BWPRI.GetWeaponCamoPreference(
+                    string(BW.Class.Name),
+                    CurrentPreferenceCamo,
+                    CurrentPreferenceRandom
+                );
+            }
+
+            bPreferenceChanged = (bHasCurrentPreference != bHadPickupPreference);
+
+            if (bHasCurrentPreference && bHadPickupPreference)
+            {
+                if (CurrentPreferenceCamo != PickupPreferenceCamo
+                    || CurrentPreferenceRandom != PickupPreferenceRandom)
+                {
+                    bPreferenceChanged = true;
+                }
+            }
+
+            if (bPreferenceChanged && bHasCurrentPreference)
+            {
+                if (CurrentPreferenceRandom != 0)
+                    BW.SelectRandomCamo();
+                else
+                    BW.RestorePickupCamo(CurrentPreferenceCamo);
+            }
+            else
+                BW.RestorePickupCamo(PickupCamo);
+        }
+        else
+            BW.RestorePickupCamo(PickupCamo);
+    }
 
     Copy.GiveTo(Other, self);
 

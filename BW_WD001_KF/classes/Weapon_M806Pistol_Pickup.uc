@@ -1,29 +1,40 @@
 class Weapon_M806Pistol_Pickup extends BallisticPickup;
 
-function inventory SpawnCopy( pawn Other )
+function inventory SpawnCopy(pawn Other)
 {
-	local Inventory I;
-	local Inventory Result;
+    local Inventory I;
+    local Inventory Result;
+    local BallisticWeapon BW;
 
-	For( I=Other.Inventory; I!=None; I=I.Inventory )
-	{
-		if(Weapon_M806DualPistol_Main(I)!=None)
-		{
-			return None;
-		}
+    For (I = Other.Inventory; I != None; I = I.Inventory)
+    {
+        if (Weapon_M806DualPistol_Main(I) != None)
+            return None;
 
-		if(Weapon_M806Pistol_Main(I)!=None)
-		{
-			InventoryType = Class'Weapon_M806DualPistol_Main';
-			I.Destroy();
+        BW = BallisticWeapon(I);
 
-			Result = Super.SpawnCopy(Other);
-			return Result;
-		}
-	}
+        if (Weapon_M806Pistol_Main(I) != None)
+        {
+            // Preserve the existing pistol's actual camo.
+            if (BW != None)
+            {
+                PickupCamo = BW.CurrentCamo;
+                bForcePickupCamo = true;
+            }
 
-	InventoryType = Default.InventoryType;
-	return Super.SpawnCopy(Other);
+            InventoryType = Class'Weapon_M806DualPistol_Main';
+            I.Destroy();
+
+            Result = Super.SpawnCopy(Other);
+
+            bForcePickupCamo = false;
+
+            return Result;
+        }
+    }
+
+    InventoryType = Default.InventoryType;
+    return Super.SpawnCopy(Other);
 }
 
 

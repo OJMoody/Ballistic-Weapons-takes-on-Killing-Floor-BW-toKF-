@@ -3,6 +3,33 @@
 //=============================================================================
 class Weapon_A909Blades_Main extends BallisticMeleeWeapon;
 
+simulated function ApplyCamoToActor(Actor Target, class<BW_Camo> CamoClass)
+{
+    Super.ApplyCamoToActor(Target, CamoClass);
+
+    if (Target == ThirdPersonActor
+        && Weapon_A909Blades_Attachment(Target) != None)
+    {
+        Weapon_A909Blades_Attachment(Target).ApplyLeftCamo();
+    }
+}
+
+simulated function ApplyCamoMaterials()
+{
+    Super.ApplyCamoMaterials();
+
+    if (Weapon_A909Blades_Attachment(ThirdPersonActor) != None)
+        Weapon_A909Blades_Attachment(ThirdPersonActor).ApplyLeftCamo();
+}
+
+simulated function RestoreCamoMaterials()
+{
+    Super.RestoreCamoMaterials();
+
+    if (Weapon_A909Blades_Attachment(ThirdPersonActor) != None)
+        Weapon_A909Blades_Attachment(ThirdPersonActor).ApplyLeftCamo();
+}
+
 defaultproperties
 {
 
@@ -38,4 +65,8 @@ defaultproperties
     HudImage=texture'BWKF_WD001_A909_T.Icon.MedIcon_A909Unselected'
     SelectedHudImage=texture'BWKF_WD001_A909_T.Icon.MedIcon_A909Selected'
    	TraderInfoTexture=texture'BWKF_WD001_A909_T.Icon.MedIcon_A909'
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_A909Blades_CamoBlue'
+	CamoWeights(1)=25
 }

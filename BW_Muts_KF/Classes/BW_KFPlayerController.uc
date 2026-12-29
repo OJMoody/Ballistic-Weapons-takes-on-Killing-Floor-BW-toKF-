@@ -10,6 +10,7 @@ var bool bEnableClassicBehindView;
 var() config byte WeaponModeMemory;
 var BallisticWeapon LastWeaponModeMemoryWeapon;
 var() config byte SlotMemoryMode;
+var int LastWeaponCamoPreferenceRevision;
 
 
 //=============================================================================
@@ -151,7 +152,7 @@ replication
 		ServerFinishCamoPreferenceSync;
 		
 	reliable if (Role == ROLE_Authority)
-		ClientCamoPreferencesSyncComplete;
+		ClientCamoPreferencesSyncComplete, ClientUpdateWeaponCamoPreference;
 }
 
 function SetPawnClass(string inClass, string inCharacter)
@@ -209,7 +210,10 @@ event PlayerTick(float DeltaTime)
         }
 
         bServerCamoPreferencesReady = true;
-        bClientCamoPreferencesReady = true;
+		bClientCamoPreferencesReady = true;
+
+		if (BW_KFPawn(Pawn) != None && BW_KFPawn(Pawn).bStartingCamosPending)
+			BW_KFPawn(Pawn).ApplyStartingInventoryCamos();
     }
 
     //=========================================================================
@@ -273,6 +277,13 @@ event PlayerTick(float DeltaTime)
             }
         }
     }
+
+	 //=========================================================================
+	 // WEAPON CAMO PREFERENCE CONVERSION SYNC
+	 //=========================================================================
+
+	if (Role == ROLE_Authority)
+		ProcessWeaponCamoPreferenceUpdate();
 
     Super.PlayerTick(DeltaTime);
 }
@@ -482,6 +493,16 @@ function ServerSetWeaponCamoPreference(string WeaponClassName, byte CamoIndex, b
     ServerWeaponCamoPreferences[Index].WeaponClassName = WeaponClassName;
     ServerWeaponCamoPreferences[Index].CamoIndex = CamoIndex;
     ServerWeaponCamoPreferences[Index].bRandom = (RandomMode != 0);
+	
+	// Mirror the preference into the player's replicated runtime data.
+	if (BW_PlayerReplicationInfo(PlayerReplicationInfo) != None)
+	{
+		BW_PlayerReplicationInfo(PlayerReplicationInfo).SetWeaponCamoPreference(
+			WeaponClassName,
+			CamoIndex,
+			(RandomMode != 0)
+		);
+	}
 }
 
 
@@ -508,15 +529,81 @@ function bool GetServerWeaponCamoPreference(string WeaponClassName, out byte Cam
 
 
 //=============================================================================
+// WEAPON CAMO PREFERENCE - CONVERSION SYNC
+//=============================================================================
+
+function SyncWeaponCamoPreference(string WeaponClassName, byte CamoIndex)
+{
+    if (Role != ROLE_Authority || WeaponClassName == "")
+        return;
+
+    // Update the server's preference for future purchases.
+    ServerSetWeaponCamoPreference(WeaponClassName, CamoIndex, 0);
+
+    // Update the local config when running as a listen server or standalone.
+    if (Level.NetMode != NM_DedicatedServer)
+        SetGlobalWeaponCamoPreference(WeaponClassName, CamoIndex, false);
+
+    // Update the owning client's persistent config.
+    ClientUpdateWeaponCamoPreference(WeaponClassName, CamoIndex);
+}
+
+function ClientUpdateWeaponCamoPreference(string WeaponClassName, byte CamoIndex)
+{
+    if (Role == ROLE_Authority || WeaponClassName == "")
+        return;
+
+    SetGlobalWeaponCamoPreference(WeaponClassName, CamoIndex, false);
+}
+
+
+//=============================================================================
+// WEAPON CAMO PREFERENCE - PROCESS QUEUED UPDATE
+//=============================================================================
+
+function ProcessWeaponCamoPreferenceUpdate()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Role != ROLE_Authority)
+        return;
+
+    BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+    if (BWPRI == None)
+        return;
+
+    if (BWPRI.WeaponCamoPreferenceRevision == LastWeaponCamoPreferenceRevision)
+        return;
+
+    LastWeaponCamoPreferenceRevision = BWPRI.WeaponCamoPreferenceRevision;
+
+    SyncWeaponCamoPreference(
+        BWPRI.WeaponCamoPreferenceWeapon,
+        BWPRI.WeaponCamoPreferenceIndex
+    );
+}
+
+
+//=============================================================================
 // WEAPON CAMO PREFERENCE - SYNC COMPLETE
 //=============================================================================
 
 function ServerFinishCamoPreferenceSync()
 {
+    local BW_KFPawn BWP;
+
     if (Role != ROLE_Authority)
         return;
 
     bServerCamoPreferencesReady = true;
+
+    // Apply starting inventory camos if the pawn was waiting for synchronisation.
+    BWP = BW_KFPawn(Pawn);
+
+    if (BWP != None && BWP.bStartingCamosPending)
+        BWP.ApplyStartingInventoryCamos();
+
     ClientCamoPreferencesSyncComplete();
 }
 

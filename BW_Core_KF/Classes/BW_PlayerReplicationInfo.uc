@@ -32,6 +32,25 @@ var array<BWSlotMemoryType> SessionSlotMemory;
 
 
 //=============================================================================
+// WEAPON CAMO PREFERENCE SYNC
+//=============================================================================
+
+var string WeaponCamoPreferenceWeapon;
+var byte WeaponCamoPreferenceIndex;
+var int WeaponCamoPreferenceRevision;
+
+struct BWWeaponCamoPreferenceType
+{
+    var string WeaponClassName;
+    var byte CamoIndex;
+    var bool bRandom;
+    var bool bPreferenceSet;
+};
+
+var array<BWWeaponCamoPreferenceType> WeaponCamoPreferences;
+
+
+//=============================================================================
 // WEAPON MODE MEMORY - GET
 //=============================================================================
 
@@ -108,6 +127,73 @@ function SetWeaponModeMemory(string WeaponClassName, string ModeID)
 
 
 //=============================================================================
+// WEAPON CAMO PREFERENCE - QUEUE UPDATE
+//=============================================================================
+
+function QueueWeaponCamoPreferenceUpdate(string WeaponClassName, byte CamoIndex)
+{
+    if (Role != ROLE_Authority || WeaponClassName == "")
+        return;
+
+    WeaponCamoPreferenceWeapon = WeaponClassName;
+    WeaponCamoPreferenceIndex = CamoIndex;
+    WeaponCamoPreferenceRevision++;
+}
+
+function SetWeaponCamoPreference(string WeaponClassName, byte CamoIndex, bool bRandom)
+{
+    local int i;
+    local int Index;
+
+    if (Role != ROLE_Authority || WeaponClassName == "")
+        return;
+
+    Index = -1;
+
+    for (i = 0; i < WeaponCamoPreferences.Length; i++)
+    {
+        if (WeaponCamoPreferences[i].WeaponClassName ~= WeaponClassName)
+        {
+            Index = i;
+            break;
+        }
+    }
+
+    if (Index == -1)
+    {
+        Index = WeaponCamoPreferences.Length;
+        WeaponCamoPreferences.Length = Index + 1;
+    }
+
+    WeaponCamoPreferences[Index].WeaponClassName = WeaponClassName;
+    WeaponCamoPreferences[Index].CamoIndex = CamoIndex;
+    WeaponCamoPreferences[Index].bRandom = bRandom;
+    WeaponCamoPreferences[Index].bPreferenceSet = true;
+}
+
+function bool GetWeaponCamoPreference(string WeaponClassName, out byte CamoIndex, out byte RandomMode)
+{
+    local int i;
+
+    if (WeaponClassName == "")
+        return false;
+
+    for (i = 0; i < WeaponCamoPreferences.Length; i++)
+    {
+        if (WeaponCamoPreferences[i].WeaponClassName ~= WeaponClassName
+            && WeaponCamoPreferences[i].bPreferenceSet)
+        {
+            CamoIndex = WeaponCamoPreferences[i].CamoIndex;
+            RandomMode = byte(WeaponCamoPreferences[i].bRandom);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+//=============================================================================
 // SLOT MEMORY - SET
 //=============================================================================
 
@@ -147,7 +233,10 @@ function SetSlotMemory(string WeaponClassName, byte InventoryGroup)
 
 replication
 {
-	reliable if (bNetDirty && Role == ROLE_Authority)
-		DarkStarSoulCount,
-		bDarkRampageActivate;
+    reliable if (bNetDirty && Role == ROLE_Authority)
+        DarkStarSoulCount,
+        bDarkRampageActivate,
+        WeaponCamoPreferenceWeapon,
+        WeaponCamoPreferenceIndex,
+        WeaponCamoPreferenceRevision;
 }

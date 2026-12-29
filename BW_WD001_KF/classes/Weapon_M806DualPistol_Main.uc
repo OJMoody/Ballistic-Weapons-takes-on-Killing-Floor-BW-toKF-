@@ -90,6 +90,10 @@ function DropFrom(vector StartLocation)
 	local Pickup Pickup;
 	local Inventory I;
 	local int AmmoThrown, OtherAmmo;
+	local byte SavedM806Camo;
+	local BW_PlayerReplicationInfo BWPRI;
+	
+	SavedM806Camo = CurrentCamo;
 
 	if (!bCanThrow)
 		return;
@@ -116,6 +120,19 @@ function DropFrom(vector StartLocation)
 		if (I != None)
 		{
 			I.GiveTo(Instigator);
+			
+			Weapon_M806Pistol_Main(I).RestorePickupCamo(SavedM806Camo);
+
+			// Update the single M806's saved Atelier preference.
+			BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+			if (BWPRI != None)
+			{
+				BWPRI.QueueWeaponCamoPreferenceUpdate(
+					"Weapon_M806Pistol_Main",
+					SavedM806Camo
+				);
+			}
 
 			Weapon(I).Ammo[0].AmmoAmount = OtherAmmo;
 			Weapon_M806Pistol_Main(I).MagAmmoRemaining = MagAmmoRemaining / 2;
@@ -154,51 +171,71 @@ function DropFrom(vector StartLocation)
 
 function GiveTo(pawn Other, optional Pickup Pickup)
 {
-	local Inventory I;
-	local int OldAmmo;
-	local bool bNoPickup;
+    local Inventory I;
+    local int OldAmmo;
+    local bool bNoPickup;
+    local bool bTransferSingleCamo;
+    local byte ExistingCamo;
 
-	MagAmmoRemaining = 0;
+    MagAmmoRemaining = 0;
 
-	For (I = Other.Inventory; I != None; I = I.Inventory)
+    For (I = Other.Inventory; I != None; I = I.Inventory)
+    {
+        if (Weapon_M806Pistol_Main(I) != None)
+        {
+            // A direct purchase must inherit the existing single's actual camo.
+            // A dual weapon inherits the existing single's actual camo.
+			ExistingCamo = Weapon_M806Pistol_Main(I).CurrentCamo;
+			bTransferSingleCamo = true;
+
+            if (WeaponPickup(Pickup) != None)
+            {
+                WeaponPickup(Pickup).AmmoAmount[0] += Weapon(I).AmmoAmount(0);
+            }
+            else
+            {
+                OldAmmo = Weapon(I).AmmoAmount(0);
+                bNoPickup = true;
+            }
+
+            MagAmmoRemaining = Weapon_M806Pistol_Main(I).MagAmmoRemaining;
+
+            I.Destroyed();
+            I.Destroy();
+
+            Break;
+        }
+    }
+
+    if (KFWeaponPickup(Pickup) != None && Pickup.bDropped)
+        MagAmmoRemaining += KFWeaponPickup(Pickup).MagAmmoRemaining;
+    else
+        MagAmmoRemaining += Class'Weapon_M806Pistol_Main'.Default.MagCapacity;
+
+    UpdateMagCapacity(Other.PlayerReplicationInfo);
+
+    MagAmmoRemaining = Clamp(MagAmmoRemaining, 0, MagCapacity);
+
+    Super(Weapon).GiveTo(Other, Pickup);
+
+    if (bNoPickup)
+    {
+        AddAmmo(OldAmmo, 0);
+        Clamp(Ammo[0].AmmoAmount, 0, MaxAmmo(0));
+    }
+
+    // Apply the existing single pistol's actual camo.
+	if (bTransferSingleCamo)
 	{
-		if (Weapon_M806Pistol_Main(I) != None)
+		RestorePickupCamo(ExistingCamo);
+
+		if (BW_PlayerReplicationInfo(Other.PlayerReplicationInfo) != None)
 		{
-			if (WeaponPickup(Pickup) != None)
-			{
-				WeaponPickup(Pickup).AmmoAmount[0] += Weapon(I).AmmoAmount(0);
-			}
-			else
-			{
-				OldAmmo = Weapon(I).AmmoAmount(0);
-				bNoPickup = true;
-			}
-
-			MagAmmoRemaining = Weapon_M806Pistol_Main(I).MagAmmoRemaining;
-
-			I.Destroyed();
-			I.Destroy();
-
-			Break;
+			BW_PlayerReplicationInfo(Other.PlayerReplicationInfo).QueueWeaponCamoPreferenceUpdate(
+				"Weapon_M806DualPistol_Main",
+				ExistingCamo
+			);
 		}
-	}
-
-	if (KFWeaponPickup(Pickup) != None && Pickup.bDropped)
-		MagAmmoRemaining += KFWeaponPickup(Pickup).MagAmmoRemaining;
-	else
-		MagAmmoRemaining += Class'Weapon_M806Pistol_Main'.Default.MagCapacity;
-
-	// Recalculate magazine capacity with the dual Plus One bonus.
-	UpdateMagCapacity(Other.PlayerReplicationInfo);
-
-	MagAmmoRemaining = Clamp(MagAmmoRemaining, 0, MagCapacity);
-
-	Super(Weapon).GiveTo(Other, Pickup);
-
-	if (bNoPickup)
-	{
-		AddAmmo(OldAmmo, 0);
-		Clamp(Ammo[0].AmmoAmount, 0, MaxAmmo(0));
 	}
 }
 
@@ -910,4 +947,16 @@ defaultproperties
 	ClipHitSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipHit')
 	ClipOutSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipOut')
 	ClipInSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipIn')
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoBlack'
+	CamoWeights(1)=50
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoDesert'
+	CamoWeights(2)=50
+	CamoClasses(3)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoDragon'
+	CamoWeights(3)=10
+	CamoClasses(4)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoGold'
+	CamoWeights(4)=1
+	CamoClasses(5)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoTiger'
+	CamoWeights(5)=1
 }

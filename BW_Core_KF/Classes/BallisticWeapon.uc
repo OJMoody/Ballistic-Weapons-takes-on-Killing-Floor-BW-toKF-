@@ -518,13 +518,8 @@ simulated function ResetDualFireAnimationChannels()
 
 function ServerSetCamo(byte NewCamoIndex, bool bRandom)
 {
-    Log("CAMO SERVER: ServerSetCamo called. Role="$Role$" NewIndex="$NewCamoIndex$" Random="$bRandom$" Current="$CurrentCamo);
-
     if (Role != ROLE_Authority || !bHasCamos)
-    {
-        Log("CAMO SERVER: Rejected. HasCamos="$bHasCamos);
         return;
-    }
 
     if (bRandom)
     {
@@ -533,21 +528,13 @@ function ServerSetCamo(byte NewCamoIndex, bool bRandom)
     else
     {
         if (NewCamoIndex >= CamoClasses.Length)
-        {
-            Log("CAMO SERVER: Rejected invalid index. Length="$CamoClasses.Length);
             return;
-        }
 
         if (NewCamoIndex > 0 && CamoClasses[NewCamoIndex] == None)
-		{
-			Log("CAMO SERVER: Rejected empty camo class.");
 			return;
-		}
 
         CurrentCamo = NewCamoIndex;
     }
-
-    Log("CAMO SERVER: Selection complete. CurrentCamo="$CurrentCamo);
     ApplyCamoMaterials();
 }
 
@@ -703,11 +690,16 @@ simulated function RestoreCamoMaterials()
 
     if (bCamoFirstPersonSkinsCached)
     {
+        // Restore original weapon materials, preserving hand slots 0 and 1.
         for (i = 2; i < OriginalFirstPersonSkins.Length; i++)
         {
             if (i < Skins.Length)
                 Skins[i] = OriginalFirstPersonSkins[i];
         }
+
+        // Clear additional camo slots, never touching hand slots 0 and 1.
+        for (i = Max(2, OriginalFirstPersonSkins.Length); i < Skins.Length; i++)
+            Skins[i] = None;
     }
 
     if (ThirdPersonActor != None &&
@@ -730,26 +722,17 @@ simulated function ApplyCamoMaterials()
     local Material CamoMaterial;
     local class<BW_Camo> CamoClass;
 
-    Log("CAMO APPLY: Called. Role="$Role$" CurrentCamo="$CurrentCamo$" Ready="$bCamoMaterialsReady);
 
     if (!bHasCamos || !bCamoMaterialsReady)
-    {
-        Log("CAMO APPLY: Exiting. HasCamos="$bHasCamos$" Ready="$bCamoMaterialsReady);
         return;
-    }
 
     if (Level.NetMode == NM_DedicatedServer)
-    {
-        Log("CAMO APPLY: Exiting on dedicated server.");
         return;
-    }
 
     CacheCamoMaterials();
     RestoreCamoMaterials();
 
     CamoClass = GetCurrentCamoClass();
-
-    Log("CAMO APPLY: Resolved class="$CamoClass);
 
     if (CamoClass == None)
         return;
@@ -861,8 +844,6 @@ simulated event PostBeginPlay()
 simulated event PostNetReceive()
 {
     Super.PostNetReceive();
-	
-	Log("CAMO NET: PostNetReceive. CurrentCamo="$CurrentCamo);
 	
 	ApplyCamoMaterials();
 	

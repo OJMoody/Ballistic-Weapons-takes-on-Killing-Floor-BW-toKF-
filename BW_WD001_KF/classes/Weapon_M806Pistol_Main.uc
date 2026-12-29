@@ -504,4 +504,16 @@ defaultproperties
     ClipHitSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipHit')
     ClipOutSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipOut')
     ClipInSound=(Sound=Sound'BWKF_WD001_M806_SN.M806-ClipIn')
+	
+	//Camo Index
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoBlack'
+	CamoWeights(1)=50
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoDesert'
+	CamoWeights(2)=50
+	CamoClasses(3)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoDragon'
+	CamoWeights(3)=10
+	CamoClasses(4)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoGold'
+	CamoWeights(4)=1
+	CamoClasses(5)=Class'BW_WD001_KF.Weapon_M806Pistol_CamoTiger'
+	CamoWeights(5)=1
 }

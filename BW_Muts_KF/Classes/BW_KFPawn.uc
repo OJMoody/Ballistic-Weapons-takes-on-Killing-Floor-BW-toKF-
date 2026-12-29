@@ -3,6 +3,8 @@ class BW_KFPawn extends KFHumanPawn;
 var class<BallisticHandGrenade> DefaultGrenadeClass;
 var class<BallisticHandGrenade> PendingGrenadeClass;
 
+var bool bStartingCamosPending;
+
 replication
 {
     reliable if (Role < ROLE_Authority)
@@ -137,6 +139,49 @@ function bool AddInventory(Inventory NewItem)
     }
 
     return true;
+}
+
+
+//=============================================================================
+// STARTING INVENTORY CAMOS
+//=============================================================================
+
+function ApplyStartingInventoryCamos()
+{
+    local Inventory Inv;
+    local BallisticWeapon BW;
+    local BW_KFPlayerController BWPC;
+    local byte CamoIndex;
+    local byte RandomMode;
+
+    if (Role != ROLE_Authority)
+        return;
+
+    BWPC = BW_KFPlayerController(Controller);
+
+    if (BWPC == None || !BWPC.bServerCamoPreferencesReady)
+    {
+        bStartingCamosPending = true;
+        return;
+    }
+
+    bStartingCamosPending = false;
+
+    for (Inv = Inventory; Inv != None; Inv = Inv.Inventory)
+    {
+        BW = BallisticWeapon(Inv);
+
+        if (BW == None || !BW.bHasCamos)
+            continue;
+
+        if (!BWPC.GetServerWeaponCamoPreference(string(BW.Class.Name), CamoIndex, RandomMode))
+            continue;
+
+        if (RandomMode != 0)
+            BW.SelectRandomCamo();
+        else
+            BW.ServerSetCamo(CamoIndex, false);
+    }
 }
 
 
@@ -578,6 +623,8 @@ function ServerSellWeapon( Class<Weapon> WClass )
 	local Weapon_MarlinRifle_Main NewMarlin;
 	local int NewMarlinAmmo;
 	local int NewMarlinMagAmmo;
+	local byte SavedM806Camo;
+	local BW_PlayerReplicationInfo BWPRI;
 
 	if ( !CanBuyNow() || Class<KFWeapon>(WClass) == none || Class<KFWeaponPickup>(WClass.Default.PickupClass) == none )
 	{
@@ -656,14 +703,17 @@ function ServerSellWeapon( Class<Weapon> WClass )
 			// M806 DUAL
 			//=========================================================================
 
-			if ( Weapon_M806DualPistol_Main(I) != none )
+			if (Weapon_M806DualPistol_Main(I) != None)
 			{
+				// Preserve the dual weapon's actual camo.
+				SavedM806Camo = Weapon_M806DualPistol_Main(I).CurrentCamo;
+
 				NewM806Ammo = Weapon_M806DualPistol_Main(I).AmmoAmount(0) / 2;
 				NewM806MagAmmo = Weapon_M806DualPistol_Main(I).MagAmmoRemaining / 2;
 
 				Price = Price / 2;
 
-				if ( I == Weapon || I == PendingWeapon )
+				if (I == Weapon || I == PendingWeapon)
 					ClientCurrentWeaponSold();
 
 				PlayerReplicationInfo.Score += Price;
@@ -673,18 +723,32 @@ function ServerSellWeapon( Class<Weapon> WClass )
 
 				NewM806 = Spawn(class'Weapon_M806Pistol_Main');
 
-				if ( NewM806 != none )
+				if (NewM806 != None)
 				{
 					NewM806.GiveTo(self);
 
 					NewM806.AddAmmo(NewM806Ammo - NewM806.AmmoAmount(0), 0);
 					NewM806.MagAmmoRemaining = NewM806MagAmmo;
 					NewM806.SellValue = Price;
+
+					// Restore the dual weapon's actual camo on the new single.
+					NewM806.RestorePickupCamo(SavedM806Camo);
+
+					// Update the single M806's saved Atelier preference.
+					BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+					if (BWPRI != None)
+					{
+						BWPRI.QueueWeaponCamoPreferenceUpdate(
+							"Weapon_M806Pistol_Main",
+							SavedM806Camo
+						);
+					}
 				}
 
 				SetTraderUpdate();
 
-				if ( KFGameType(Level.Game) != none )
+				if (KFGameType(Level.Game) != None)
 					KFGameType(Level.Game).WeaponDestroyed(WClass);
 
 				return;
@@ -934,6 +998,9 @@ function AddDefaultInventory()
     RequiredEquipment[2] = string(DefaultGrenadeClass);
 
     Super.AddDefaultInventory();
+	
+	// Apply the saved Atelier camo preferences to starting weapons.
+	ApplyStartingInventoryCamos();
 
     for (Inv = Inventory; Inv != None; Inv = Inv.Inventory)
     {

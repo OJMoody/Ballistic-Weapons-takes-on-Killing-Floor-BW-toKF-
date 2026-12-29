@@ -1,4 +1,4 @@
-class Weapon_BOGP_CamoFlame extends BW_Camo;
+class Weapon_BOGPistol_CamoFlame extends BW_Camo;
 
 defaultproperties
 {

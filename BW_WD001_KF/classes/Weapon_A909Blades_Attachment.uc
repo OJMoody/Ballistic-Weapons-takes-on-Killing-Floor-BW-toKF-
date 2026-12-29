@@ -4,13 +4,23 @@ var Actor LeftOne;
 
 simulated function PostNetBeginPlay()
 {
-	Super.PostNetBeginPlay();
+    Super.PostNetBeginPlay();
 
-	if (Instigator != None)
-	{
-		LeftOne = Spawn(class'Weapon_A909Blades_AttachmentLeft');
-		Instigator.AttachToBone(LeftOne,'lefthand');
-	}
+    if (Instigator != None)
+    {
+        LeftOne = Spawn(class'Weapon_A909Blades_AttachmentLeft');
+        Instigator.AttachToBone(LeftOne, 'lefthand');
+
+        ApplyLeftCamo();
+    }
+}
+
+simulated function ApplyLeftCamo()
+{
+    if (LeftOne == None)
+        return;
+
+    LeftOne.Skins = Skins;
 }
 
 simulated function Destroyed()

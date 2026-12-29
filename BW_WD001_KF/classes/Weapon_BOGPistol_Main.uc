@@ -697,6 +697,10 @@ defaultproperties
     SightFXBone="GrenadePistolBarrel"
 	
 	//Camo Index
-	CamoClasses(1)=Class'BW_WD001_KF.Weapon_BOGP_CamoFlame'
+	CamoClasses(1)=Class'BW_WD001_KF.Weapon_BOGPistol_CamoFlame'
 	CamoWeights(1)=25
+	CamoClasses(2)=Class'BW_WD001_KF.Weapon_BOGPistol_CamoMedic'
+	CamoWeights(2)=25
+	CamoClasses(3)=Class'BW_WD001_KF.Weapon_BOGPistol_CamoWhite'
+	CamoWeights(3)=50
 }
