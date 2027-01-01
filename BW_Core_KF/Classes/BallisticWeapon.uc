@@ -205,6 +205,13 @@ var() bool bAutoAltReloadOnEmpty;
 
 
 //=============================================================================
+// VENTING
+//=============================================================================
+
+var bool bIsVenting;
+
+
+//=============================================================================
 // WEAPON INERTIA
 //=============================================================================
 
@@ -406,10 +413,10 @@ var() float FPBrassScale;
 replication
 {
     reliable if (Role < ROLE_Authority)
-        ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt, ServerRestoreWeaponModeMemory, ServerRestoreSessionWeaponModeMemory, ServerSetCamo;
+		ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt, ServerRestoreWeaponModeMemory, ServerRestoreSessionWeaponModeMemory, ServerSetCamo, ServerStartVenting, ServerStopVenting;
 
-    reliable if (Role == ROLE_Authority)
-		ClientSwitchWeaponMode, ClientSaveWeaponModeMemory, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload, CurrentCamo;
+	reliable if (Role == ROLE_Authority)
+		ClientSwitchWeaponMode, ClientSaveWeaponModeMemory, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload, CurrentCamo, bIsVenting;
 }
 
 simulated function SetupDualFireAnimationChannels()
@@ -2432,6 +2439,64 @@ simulated function WeaponTick(float dt)
 
 
 //=============================================================================
+// VENTING
+//=============================================================================
+
+simulated function bool CanVent()
+{
+    return false;
+}
+
+simulated function StartVenting()
+{
+    if (!CanVent())
+        return;
+
+    if (Role < ROLE_Authority)
+        ServerStartVenting();
+
+    bIsVenting = true;
+}
+
+simulated function StopVenting()
+{
+    if (Role < ROLE_Authority)
+        ServerStopVenting();
+
+    bIsVenting = false;
+}
+
+simulated function HandleVentInput(bool bPressed)
+{
+    if (bPressed)
+        StartVenting();
+    else
+        StopVenting();
+}
+
+function ServerStartVenting()
+{
+    if (!CanVent())
+        return;
+
+    bIsVenting = true;
+}
+
+function ServerStopVenting()
+{
+    bIsVenting = false;
+}
+
+simulated function ClearVenting()
+{
+    if (Role < ROLE_Authority)
+        ServerStopVenting();
+
+    bIsVenting = false;
+}
+
+
+//=============================================================================
 // SHOVEL RELOAD
 //=============================================================================
 
@@ -3958,6 +4023,9 @@ simulated function bool PutDown()
 	}
 
 	bResult = Super.PutDown();
+	
+	if (bResult && bIsVenting)
+		ClearVenting();
 
 	if (bResult && bHasLaser)
 	{
@@ -4717,7 +4785,10 @@ simulated function AnimEnd(int Channel)
 
 simulated function Destroyed()
 {
-    if (ScopeScriptedTexture != none)
+    if (bIsVenting)
+		ClearVenting();
+	
+	if (ScopeScriptedTexture != none)
     {
         ScopeScriptedTexture.Client = none;
         Level.ObjectPool.FreeObject(ScopeScriptedTexture);

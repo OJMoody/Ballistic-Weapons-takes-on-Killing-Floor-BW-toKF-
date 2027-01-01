@@ -2,7 +2,7 @@ class Weapon_XMV850Minigun_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	Weight=15.000000
+	Weight=14.000000
 	cost=3800
 	AmmoCost=100
 	BuyClipSize=100

@@ -42,6 +42,8 @@ function ModifyPlayer(Pawn Other)
 		BWPC.bEnableClassicBehindView = bEnableClassicBehindView;
 		BWPC.SetCameraPerspective(CameraPerspective);
 		BWPC.ClientInstallWelderUseInteraction();
+		if (BW_PlayerReplicationInfo(BWPC.PlayerReplicationInfo) != None)
+			BW_PlayerReplicationInfo(BWPC.PlayerReplicationInfo).bBWMutActive = true;
 	}
 }
 
@@ -570,4 +572,5 @@ defaultproperties
 	BWTraderWeapons(32)=(PickupClass=Class'BW_WD004_KF.Weapon_GRS9Pistol_Pickup',TraderList=5)
 	BWTraderWeapons(33)=(PickupClass=Class'BW_WD004_KF.Weapon_GRS9DualPistol_Pickup',TraderList=5)
 	BWTraderWeapons(34)=(PickupClass=Class'BW_WD004_KF.Weapon_HAMR_Pickup',TraderList=6)
+	BWTraderWeapons(35)=(PickupClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_Pickup',TraderList=7)
 }

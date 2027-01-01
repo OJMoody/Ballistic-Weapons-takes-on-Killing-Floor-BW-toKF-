@@ -4,6 +4,7 @@ var int DarkStarSoulCount;
 var bool bDarkRampageActivate;
 var bool bUseBWHands;
 var byte WeaponModeMemory;
+var bool bBWMutActive;
 
 //=============================================================================
 // WEAPON MODE MEMORY
@@ -234,9 +235,10 @@ function SetSlotMemory(string WeaponClassName, byte InventoryGroup)
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
-        DarkStarSoulCount,
-        bDarkRampageActivate,
-        WeaponCamoPreferenceWeapon,
-        WeaponCamoPreferenceIndex,
-        WeaponCamoPreferenceRevision;
+		DarkStarSoulCount,
+		bDarkRampageActivate,
+		WeaponCamoPreferenceWeapon,
+		WeaponCamoPreferenceIndex,
+		WeaponCamoPreferenceRevision,
+		bBWMutActive;
 }

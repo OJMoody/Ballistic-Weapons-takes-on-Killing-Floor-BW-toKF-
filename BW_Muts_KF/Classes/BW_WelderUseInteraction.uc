@@ -49,6 +49,33 @@ function bool KeyEvent(out EInputKey Key, out EInputAction Action, float Delta)
         return false;
     }
 
+	//=============================================================
+    // WEAPON VENTING
+    //=============================================================
+
+    if (Key == IK_R)
+    {
+        if (ViewportOwner == None)
+            return false;
+
+        BWPC = BW_KFPlayerController(ViewportOwner.Actor);
+
+        if (BWPC == None || BWPC.Pawn == None)
+            return false;
+
+        BW = BallisticWeapon(BWPC.Pawn.Weapon);
+
+        if (BW == None || !BW.CanVent())
+            return false;
+
+        if (Action == IST_Press)
+			BW.HandleVentInput(true);
+		else if (Action == IST_Release)
+			BW.HandleVentInput(false);
+
+        return true;
+    }
+
     //=============================================================
     // CUSTOM CONTROLS
     //=============================================================
@@ -87,9 +114,9 @@ function bool KeyEvent(out EInputKey Key, out EInputAction Action, float Delta)
             if (BW != None)
             {
                 if (Action == IST_Press)
-                    BW.MeleeHold();
-                else if (Action == IST_Release)
-                    BW.MeleeRelease();
+					BW.HandleVentInput(true);
+				else if (Action == IST_Release)
+					BW.HandleVentInput(false);
             }
         }
 

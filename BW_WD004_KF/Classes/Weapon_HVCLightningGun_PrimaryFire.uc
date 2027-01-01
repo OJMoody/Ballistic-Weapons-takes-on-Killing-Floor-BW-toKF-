@@ -1,0 +1,431 @@
+class Weapon_HVCLightningGun_PrimaryFire extends BallisticInstantFire;
+
+//=============================================================================
+// LIGHTNING TARGET TRACKING
+//=============================================================================
+
+var Weapon_HVCLightningGun_Main LG;
+var Actor HVCFlashEmitter;
+
+struct ZappedTarget
+{
+    var() Pawn Vic;
+    var() float Zaps;
+};
+
+var array<ZappedTarget> OldTargets;
+
+struct ZapLure
+{
+    var() vector Loc;
+    var() float Zaps;
+    var float LastSeenTime;
+};
+
+var array<ZapLure> OldLures;
+
+var bool bFPFlashEmitterScaled;
+
+
+//=============================================================================
+// TARGET ACQUISITION AND DAMAGE
+//=============================================================================
+
+simulated function InitEffects()
+{
+}
+
+function float MaxRange()
+{
+    return 1200;
+}
+
+simulated function FlashMuzzleFlash()
+{
+}
+
+function PlayFiring()
+{
+    local name CurrentAnim;
+    local float CurrentFrame, CurrentRate;
+
+    Weapon.GetAnimParams(0, CurrentAnim, CurrentFrame, CurrentRate);
+
+    if (CurrentAnim != FireLoopAnim)
+        Weapon.LoopAnim(FireLoopAnim, FireAnimRate, 0.0);
+
+    ClientPlayForceFeedback(FireForce);
+    FireCount++;
+
+    if (FireSound != None)
+        Weapon.PlayOwnedSound(FireSound, SLOT_None, TransientSoundVolume,, TransientSoundRadius);
+
+    if (HVCFlashEmitter == None)
+	{
+		class'BUtil'.static.InitMuzzleFlash(
+			HVCFlashEmitter,
+			class'BW_WD004_KF.Weapon_HVCLightningGun_FlashEmitter',
+			Weapon.DrawScale,
+			Weapon,
+			'tip'
+		);
+
+		if (HVCFlashEmitter != None)
+			class'BallisticEmitter'.static.ScaleEmitter(Emitter(HVCFlashEmitter), 1.2);
+	}
+}
+
+//=============================================================================
+// WALL LURE CLEANUP
+//=============================================================================
+
+function UpdateOldLures()
+{
+    local int i;
+
+    for (i = 0; i < OldLures.Length; i++)
+    {
+        if (OldLures[i].Loc == vect(0,0,0))
+            continue;
+
+        if (Level.TimeSeconds - OldLures[i].LastSeenTime > 0.5)
+        {
+            OldLures[i].Loc = vect(0,0,0);
+            OldLures[i].Zaps = 0;
+        }
+    }
+}
+
+function DoFireEffect()
+{
+    local Actor Victims, T;
+    local vector Dir, ZapMomentum, HitLoc, HitNorm, AimDir, Start;
+    local Rotator Aim;
+    local array<Actor> Targets;
+    local float Dist, TotalWallZaps, Dmg, TotalPlayerZaps, ZapFactor;
+    local class<DamageType> DT;
+    local int i;
+    local array<int> Lures;
+    local array<int> TargIndexes;
+    local array<vector> Vecs;
+	local float AimThreshold;
+
+    if (Instigator == None || Weapon == None || Instigator.Health < 1)
+        return;
+		
+	LG = Weapon_HVCLightningGun_Main(Weapon);
+
+    // Do not maintain lightning effects without ammunition or at maximum heat.
+	if ((LG != None && !LG.HasLightningAmmo()) ||
+		(LG != None && LG.HeatLevel >= LG.MaxHeatLevel))
+	{
+		if (LG != None)
+			LG.StopLightningEffects();
+
+		StopHVCFlash();
+		return;
+	}
+	
+	if (LG != None && LG.bAimingRifle)
+		AimThreshold = 0.954;
+	else
+		AimThreshold = 0.819;
+
+    Start = Instigator.Location + Instigator.EyePosition();
+    Aim = Instigator.GetViewRotation();
+    AimDir = Vector(Aim);
+
+	UpdateOldLures();
+
+    // Find old wall hits.
+	for (i = 0; i < OldLures.Length; i++)
+	{
+		if (OldLures[i].Loc == vect(0,0,0))
+			continue;
+
+		if (Weapon.FastTrace(OldLures[i].Loc, Instigator.Location) &&
+			(Normal(OldLures[i].Loc - Instigator.Location) Dot AimDir) > AimThreshold)
+		{
+			Dist = VSize(OldLures[i].Loc - Instigator.Location);
+
+			if (Dist < 900)
+			{
+				OldLures[i].LastSeenTime = Level.TimeSeconds;
+
+				Lures[Lures.Length] = i;
+				TotalWallZaps += OldLures[i].Zaps * 2 * (1 - Dist / 900);
+			}
+		}
+	}
+
+    // Too many wall hits to try getting new targets.
+    // Just work on the old ones.
+    if (Lures.Length > 1)
+    {
+        for (i = 0; i < OldTargets.Length; i++)
+        {
+            if (OldTargets[i].Vic != None &&
+                OldTargets[i].Vic.Health > 0 &&
+                OldTargets[i].Zaps > TotalWallZaps / 4 &&
+                !OldTargets[i].Vic.HeadVolume.bWaterVolume &&
+                (Normal(OldTargets[i].Vic.Location - Instigator.Location) Dot AimDir) > AimThreshold)
+            {
+                Dist = VSize(OldTargets[i].Vic.Location - Instigator.Location);
+
+                if (Dist > 950)
+                    continue;
+
+                Targets[Targets.Length] = OldTargets[i].Vic;
+                TargIndexes[TargIndexes.Length] = i;
+
+                TotalPlayerZaps += OldTargets[i].Zaps +
+                                   OldTargets[i].Zaps * (1 - Dist / 950);
+            }
+        }
+    }
+    else
+    {
+        // Find all possible victims.
+        foreach Instigator.VisibleCollidingActors(class'Actor', Victims, 950, Instigator.Location)
+        {
+            if (Victims != Instigator &&
+                Victims.Role == ROLE_Authority &&
+                !Victims.IsA('FluidSurfaceInfo') &&
+                !Victims.bWorldGeometry &&
+                Victims.bProjTarget &&
+                !Victims.bStatic &&
+                Projectile(Victims) == None &&
+                (Pawn(Victims) == None || Pawn(Victims).Health > 0) &&
+                (!Victims.PhysicsVolume.bWaterVolume ||
+                 (Pawn(Victims) != None && !Pawn(Victims).HeadVolume.bWaterVolume)))
+            {
+                Dir = Normal(Victims.Location - Instigator.Location);
+
+                if ((Dir Dot AimDir) > AimThreshold)
+                {
+                    Targets[Targets.Length] = Victims;
+
+                    if (Pawn(Victims) != None)
+                    {
+                        for (i = 0; i < OldTargets.Length; i++)
+                        {
+                            if (OldTargets[i].Vic == Victims)
+                            {
+                                Dist = VSize(Victims.Location - Instigator.Location);
+
+                                TotalPlayerZaps += OldTargets[i].Zaps +
+                                                   OldTargets[i].Zaps * (1 - Dist / 950);
+
+                                TargIndexes[TargIndexes.Length] = i;
+                                break;
+                            }
+                        }
+
+                        if (i >= OldTargets.Length)
+                        {
+                            OldTargets.Length = OldTargets.Length + 1;
+                            OldTargets[OldTargets.Length - 1].Vic = Pawn(Victims);
+                            TargIndexes[TargIndexes.Length] = OldTargets.Length - 1;
+                        }
+                    }
+                    else
+                    {
+                        TotalPlayerZaps += 0.8;
+                        TargIndexes[TargIndexes.Length] = -1;
+                    }
+                }
+            }
+        }
+    }
+
+    // No victims, try attacking more walls.
+    if (TotalPlayerZaps < 5.0 && Lures.Length < 3 && FRand() > 0.65)
+    {
+        T = Trace(
+			HitLoc,
+			HitNorm,
+			Start + (Vector(Aim) + VRand() * Spread) * 800,
+			Start,
+			true
+		);
+
+        if (T != None && T.bWorldGeometry)
+        {
+            OldLures.Length = OldLures.Length + 1;
+			OldLures[OldLures.Length - 1].Loc = HitLoc;
+			OldLures[OldLures.Length - 1].Zaps = 1.0;
+			OldLures[OldLures.Length - 1].LastSeenTime = Level.TimeSeconds;
+			Lures[Lures.Length] = OldLures.Length - 1;
+        }
+    }
+
+    // Zap the walls.
+    TotalWallZaps = 0;
+
+    for (i = 0; i < Lures.Length; i++)
+    {
+        OldLures[Lures[i]].Zaps += 0.3;
+        Vecs[Vecs.Length] = OldLures[Lures[i]].Loc;
+        TotalWallZaps += OldLures[Lures[i]].Zaps;
+    }
+
+    // Zap up our victims.
+    for (i = 0; i < Targets.Length; i++)
+    {
+        if (Targets[i] == None)
+        {
+            Targets.Remove(i, 1);
+            TargIndexes.Remove(i, 1);
+            i--;
+            continue;
+        }
+
+        Dmg = DamageMin + Rand(DamageMax - DamageMin + 1);
+
+        if (TargIndexes[i] > -1)
+        {
+            Dist = VSize(Targets[i].Location - Instigator.Location);
+
+            if (TotalWallZaps > 0)
+                ZapFactor = FMin(1.0,
+                    (OldTargets[TargIndexes[i]].Zaps +
+                     OldTargets[TargIndexes[i]].Zaps * (1 - Dist / 900)) /
+                    TotalWallZaps);
+            else
+                ZapFactor = 1;
+
+            if (Lures.Length < 3)
+                OldTargets[TargIndexes[i]].Zaps += 0.5 * ZapFactor;
+
+            Dmg *= ZapFactor;
+        }
+
+        Dir = Normal(Targets[i].Location - Instigator.Location);
+
+        if ((Dir Dot AimDir) > AimThreshold)
+        {
+            // Apply a small pushback to Zeds hit by the lightning.
+			if (Monster(Targets[i]) != None)
+				ZapMomentum = Dir * 12000;
+			else
+				ZapMomentum = vect(0,0,0);
+
+			DT = DamageType;
+
+			class'BallisticDamageType'.static.GenericHurt(
+				Targets[i],
+				Dmg,
+				Instigator,
+				Targets[i].Location + Dir * -24,
+				ZapMomentum,
+				DT
+			);
+        }
+    }
+
+    if (LG != None)
+	{
+		if (Targets.Length > 0 || Vecs.Length > 0)
+			LG.SetTargetZap(Targets, Vecs);
+		else if (!LG.HasActiveZapTargets())
+			LG.SetFreeZap();
+	}
+}
+
+function StopFiring()
+{
+    Super.StopFiring();
+
+    if (LG != None)
+        LG.KillTargetZap();
+
+    StopHVCFlash();
+}
+
+simulated function PlayFireEnd()
+{
+    Super.PlayFireEnd();
+
+    LG = Weapon_HVCLightningGun_Main(Weapon);
+
+    if (LG != None)
+        LG.KillTargetZap();
+}
+
+simulated function DestroyEffects()
+{
+    if (HVCFlashEmitter != None)
+    {
+        HVCFlashEmitter.Destroy();
+        HVCFlashEmitter = None;
+    }
+
+    Super.DestroyEffects();
+}
+
+
+//=============================================================================
+// OVERHEAT FIRE RESTRICTION
+//=============================================================================
+
+simulated function bool AllowFire()
+{
+    local Weapon_HVCLightningGun_Main HVC;
+
+    HVC = Weapon_HVCLightningGun_Main(Weapon);
+
+    if (HVC != None && HVC.HeatLevel >= HVC.MaxHeatLevel)
+        return false;
+
+    return Super.AllowFire();
+}
+
+simulated function StopHVCFlash()
+{
+    if (HVCFlashEmitter != None)
+    {
+        Emitter(HVCFlashEmitter).Kill();
+        HVCFlashEmitter = None;
+    }
+}
+
+
+//=============================================================================
+// DEFAULT PROPERTIES
+//=============================================================================
+
+defaultproperties
+{
+    DamageType=Class'BW_WD004_KF.Weapon_HVCLightningGun_DamageType'
+    DamageMin=5
+    DamageMax=20
+    Momentum=10000.000000
+    bPawnRapidFireAnim=True
+    bAttachSmokeEmitter=True
+    TransientSoundVolume=1.8
+    FireSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Fire'
+    StereoFireSoundRef="BWKF_WD004_GRS9_SN.GRS9.Glk-Fire"
+    NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
+    FireForce="AssaultRifleFire"
+    FireRate=0.15
+    RecoilRate=0.05
+    maxVerticalRecoilAngle=100
+    maxHorizontalRecoilAngle=100
+    TweenTime=0.025
+    AmmoClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_Ammo'
+    AmmoPerFire=1
+    BotRefireRate=0.350000
+    FlashEmitterClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_FlashEmitter'
+    aimerror=30.000000
+    Spread=0.015000
+    SpreadStyle=SS_Random
+    bWaitForRelease=False
+    ShakeOffsetMag=(X=6.0,Y=3.0,Z=10.0)
+    ShakeOffsetRate=(X=1000.0,Y=1000.0,Z=1000.0)
+    ShakeOffsetTime=2.0
+    ShakeRotMag=(X=75.0,Y=75.0,Z=250.0)
+    ShakeRotRate=(X=10000.0,Y=10000.0,Z=10000.0)
+    ShakeRotTime=3.0
+    bBrassOnCock=True
+    bRandomPitchFireSound=False
+}
