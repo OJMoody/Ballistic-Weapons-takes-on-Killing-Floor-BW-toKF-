@@ -11,6 +11,7 @@ var() config byte WeaponModeMemory;
 var BallisticWeapon LastWeaponModeMemoryWeapon;
 var() config byte SlotMemoryMode;
 var int LastWeaponCamoPreferenceRevision;
+var int LastHVCOverheatOverlayRevision;
 
 
 //=============================================================================
@@ -110,6 +111,8 @@ var Weapon_RSDarkStar_Horns DarkRampageHorns;
 var Weapon_RSDarkStar_RedOverlay DarkRampageRedOverlay;
 var Weapon_RSDarkStar_ImmolatingAura DarkRampageAura;
 
+var Weapon_HVCLightningGun_OverheatOverlay HVCOverheatOverlay;
+
 //=============================================================================
 // SOUL SYSTEMS
 //=============================================================================
@@ -150,6 +153,9 @@ replication
 		
 	reliable if (Role < ROLE_Authority)
 		ServerFinishCamoPreferenceSync;
+		
+	reliable if (Role == ROLE_Authority)
+		ClientStartHVCOverheatOverlay;
 		
 	reliable if (Role == ROLE_Authority)
 		ClientCamoPreferencesSyncComplete, ClientUpdateWeaponCamoPreference;
@@ -284,6 +290,23 @@ event PlayerTick(float DeltaTime)
 
 	if (Role == ROLE_Authority)
 		ProcessWeaponCamoPreferenceUpdate();
+
+	//=========================================================================
+    // HVC OVERHEAT OVERLAY SYNCHRONISATION
+    //=========================================================================
+
+    if (Role < ROLE_Authority)
+    {
+        BWPRI = BW_PlayerReplicationInfo(PlayerReplicationInfo);
+
+        if (BWPRI != None
+            && BWPRI.HVCOverheatOverlayRevision != LastHVCOverheatOverlayRevision)
+        {
+            LastHVCOverheatOverlayRevision = BWPRI.HVCOverheatOverlayRevision;
+
+            ClientStartHVCOverheatOverlay();
+        }
+    }
 
     Super.PlayerTick(DeltaTime);
 }
@@ -1432,6 +1455,32 @@ function StopDarkRampageAura()
         DarkRampageAura.Destroy();
         DarkRampageAura = None;
     }
+}
+
+
+//=============================================================================
+// HVC OVERHEAT SCREEN OVERLAY
+//=============================================================================
+
+simulated function ClientStartHVCOverheatOverlay()
+{
+    if (MyHUD == None)
+        return;
+
+    if (HVCOverheatOverlay == None)
+    {
+        HVCOverheatOverlay = Spawn(
+            class'BW_WD004_KF.Weapon_HVCLightningGun_OverheatOverlay',
+            self
+        );
+
+        if (HVCOverheatOverlay == None)
+            return;
+
+        MyHUD.AddHudOverlay(HVCOverheatOverlay);
+    }
+
+    HVCOverheatOverlay.BeginFadeIn();
 }
 
 

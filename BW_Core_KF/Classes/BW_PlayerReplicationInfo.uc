@@ -2,6 +2,7 @@ class BW_PlayerReplicationInfo extends KFPlayerReplicationInfo;
 
 var int DarkStarSoulCount;
 var bool bDarkRampageActivate;
+var int HVCOverheatOverlayRevision;
 var bool bUseBWHands;
 var byte WeaponModeMemory;
 var bool bBWMutActive;
@@ -227,6 +228,20 @@ function SetSlotMemory(string WeaponClassName, byte InventoryGroup)
     SessionSlotMemory[Index].InventoryGroup = Clamp(InventoryGroup, 1, 5);
 }
 
+//=============================================================================
+// HVC OVERHEAT OVERLAY REQUEST
+//=============================================================================
+
+function RequestHVCOverheatOverlay()
+{
+    if (Role != ROLE_Authority)
+        return;
+
+    HVCOverheatOverlayRevision++;
+
+    NetUpdateTime = Level.TimeSeconds - 1;
+}
+
 
 //=============================================================================
 // REPLICATION
@@ -235,10 +250,11 @@ function SetSlotMemory(string WeaponClassName, byte InventoryGroup)
 replication
 {
     reliable if (bNetDirty && Role == ROLE_Authority)
-		DarkStarSoulCount,
-		bDarkRampageActivate,
-		WeaponCamoPreferenceWeapon,
-		WeaponCamoPreferenceIndex,
-		WeaponCamoPreferenceRevision,
-		bBWMutActive;
+        DarkStarSoulCount,
+        bDarkRampageActivate,
+        WeaponCamoPreferenceWeapon,
+        WeaponCamoPreferenceIndex,
+        WeaponCamoPreferenceRevision,
+        bBWMutActive,
+        HVCOverheatOverlayRevision;
 }

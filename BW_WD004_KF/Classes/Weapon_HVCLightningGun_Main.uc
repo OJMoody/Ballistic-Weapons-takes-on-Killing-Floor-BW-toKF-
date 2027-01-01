@@ -28,6 +28,55 @@ var float ClawAlpha;
 var float RotorSpin;
 
 var bool bArcsEnabled;
+var Actor ChargeSpiral;
+
+var() BUtil.FullSound LeverUpSound;
+var() BUtil.FullSound LeverDownSound;
+var() BUtil.FullSound LeverPushSound;
+var() BUtil.FullSound LeverPullSound;
+
+var bool bClawBatteryWasCharging;
+var bool bClawBatteryReturning;
+var float ClawBatteryStartAlpha;
+var float ArcChargeAlpha;
+var bool bArcWasCharging;
+var bool bArcColorReturning;
+
+
+//=============================================================================
+// BATTERY CHARGE SOUND
+//=============================================================================
+
+var() sound BatteryChargeLoopSound;
+var() BUtil.FullSound BatteryDischargeSound;
+var() float BatteryChargeMinPitch;
+var() float BatteryChargeMaxPitch;
+var sound PreviousBatteryAmbientSound;
+var byte PreviousBatterySoundVolume;
+var byte PreviousBatterySoundPitch;
+var bool bBatteryChargeSoundActive;
+
+
+//=============================================================================
+// BATTERY CHARGE SYSTEM
+//=============================================================================
+
+var float BatteryCharge;
+var float BatteryChargeTimer;
+var() float BatteryChargeInterval;
+var() float BatteryChargePerInterval;
+var() float BatteryAmmoInterval;
+var() float BatteryHeatPerSecond;
+var() float BatteryUnderwaterHeatPerSecond;
+var bool bBatteryCharging;
+var float BatteryAmmoTimer;
+var bool bBatteryDischarging;
+var float BatteryDischargeDamage;
+var bool bBatteryAutoDischarged;
+var bool bBatteryDischargeFired;
+
+var bool bPrimaryWaterDischarged;
+var bool bBatteryWaterDischarged;
 
 
 //=============================================================================
@@ -36,6 +85,23 @@ var bool bArcsEnabled;
 
 var Weapon_HVCLightningGun_Attachment HVCAttachment;
 
+var bool bOverheatDamagePending;
+var() int OverheatSelfDamage;
+var() BUtil.FullSound OverheatSound;
+var() sound IdleAmbientSound;
+var() sound VentCoolantSound;
+var bool bHVCWeaponActive;
+var bool bHVCFireEndPending;
+
+
+simulated function UpdateIdleAmbientSound()
+{
+    if (!bHVCWeaponActive || Instigator == None)
+        return;
+
+    if (AmbientSound != IdleAmbientSound)
+        AmbientSound = IdleAmbientSound;
+}
 
 //=============================================================================
 // HEAT SYSTEM
@@ -43,10 +109,53 @@ var Weapon_HVCLightningGun_Attachment HVCAttachment;
 
 simulated function AddHeat(float Amount)
 {
+    local float PreviousHeatLevel;
+
+    PreviousHeatLevel = HeatLevel;
+
     HeatLevel = FMin(HeatLevel + Amount, MaxHeatLevel);
+
+    // Only trigger once when crossing the maximum heat threshold.
+    if (PreviousHeatLevel < MaxHeatLevel && HeatLevel >= MaxHeatLevel)
+        bOverheatDamagePending = True;
 
     // Reset the passive cooling delay whenever another shot is fired.
     PassiveCoolingDelayTimer = PassiveCoolingDelay;
+}
+
+function ApplyOverheatDamage()
+{
+    local BW_PlayerReplicationInfo BWPRI;
+
+    if (Role != ROLE_Authority)
+        return;
+
+    if (!bOverheatDamagePending)
+        return;
+
+    // Consume the pending damage so it cannot trigger twice.
+    bOverheatDamagePending = False;
+
+    if (Instigator == None || Instigator.Health <= 0)
+        return;
+
+    // Play the electrical overheat sound.
+    class'BUtil'.static.PlayFullSound(self, OverheatSound, true);
+
+    // Request the red screen overlay through the core PRI.
+    BWPRI = BW_PlayerReplicationInfo(Instigator.PlayerReplicationInfo);
+
+    if (BWPRI != None)
+        BWPRI.RequestHVCOverheatOverlay();
+
+    // Apply self-damage.
+	Instigator.TakeDamage(
+		OverheatSelfDamage,
+		None,
+		Instigator.Location,
+		vect(0,0,0),
+		class'BW_WD004_KF.Weapon_HVCLightningGun_OverheatDamageType'
+	);
 }
 
 simulated function bool HasLightningAmmo()
@@ -97,7 +206,16 @@ simulated event WeaponTick(float DT)
 {
     Super.WeaponTick(DT);
 	
-	// Keep the HVC magazine synchronised with its ammunition inventory.
+	// Reset water-discharge guards after leaving the water.
+	if (Instigator == None ||
+		Instigator.PhysicsVolume == None ||
+		!Instigator.PhysicsVolume.bWaterVolume)
+	{
+		bPrimaryWaterDischarged = False;
+		bBatteryWaterDischarged = False;
+	}
+
+    // Keep the HVC magazine synchronised with its ammunition inventory.
     if (Role == ROLE_Authority && Ammo[0] != None)
     {
         MagAmmoRemaining = Min(Ammo[0].AmmoAmount, MagCapacity);
@@ -107,13 +225,22 @@ simulated event WeaponTick(float DT)
     if (FireMode[0] != None && !FireMode[0].bIsFiring)
         Weapon_HVCLightningGun_PrimaryFire(FireMode[0]).StopHVCFlash();
 
-    // Build heat continuously while the primary fire mode is active.
-    if (!bIsVenting &&
+    // Battery charging takes priority over passive cooling.
+    if (!bIsVenting && bBatteryCharging)
+    {
+        UpdateBatteryCharge(DT);
+		UpdateBatteryChargeSound();
+    }
+    // Build heat continuously while primary fire is active.
+    else if (!bIsVenting &&
         FireMode[0] != None &&
         FireMode[0].bIsFiring &&
         HeatLevel < MaxHeatLevel)
     {
         AddHeat(HeatPerSecond * DT);
+
+	if (bOverheatDamagePending)
+		ApplyOverheatDamage();
     }
     else
     {
@@ -124,16 +251,68 @@ simulated event WeaponTick(float DT)
     if (HasLightningAmmo() == False || HeatLevel >= MaxHeatLevel)
         StopLightningEffects();
 
-	// Animate the claw assembly for the locally controlled player.
+    // Animate the claw assembly for the locally controlled player.
     if (Instigator != None && Instigator.IsLocallyControlled())
     {
-        if (HasActiveZapTargets())
+        if (bBatteryCharging)
         {
-            ClawAlpha = FClamp(ClawAlpha + DT, 0, 1);
+            // Remember the claw position when secondary charging begins.
+            if (!bClawBatteryWasCharging)
+                ClawBatteryStartAlpha = ClawAlpha;
+
+            bClawBatteryWasCharging = True;
+            bClawBatteryReturning = False;
+
+            // Smoothly interpolate between battery charge increments.
+            if (BatteryCharge < 100 && BatteryChargeInterval > 0)
+            {
+                ClawAlpha = FClamp(
+                    ClawBatteryStartAlpha +
+                    (1.0 - ClawBatteryStartAlpha) *
+                    ((BatteryCharge +
+                    (BatteryChargeTimer / BatteryChargeInterval) * BatteryChargePerInterval) / 100.0),
+                    0.0,
+                    1.0
+                );
+            }
+            else
+            {
+                ClawAlpha = FClamp(
+                    ClawBatteryStartAlpha +
+                    (1.0 - ClawBatteryStartAlpha) * (BatteryCharge / 100.0),
+                    0.0,
+                    1.0
+                );
+            }
         }
         else
         {
-            ClawAlpha = FClamp(ClawAlpha - DT / 3, 0, 1);
+            // Detect the end of secondary battery charging.
+            if (bClawBatteryWasCharging)
+            {
+                bClawBatteryWasCharging = False;
+                bClawBatteryReturning = True;
+            }
+
+            if (HasActiveZapTargets())
+            {
+                // Preserve original primary-fire claw opening.
+                bClawBatteryReturning = False;
+                ClawAlpha = FClamp(ClawAlpha + DT, 0.0, 1.0);
+            }
+            else if (bClawBatteryReturning)
+            {
+                // Return from secondary charging over one second.
+                ClawAlpha = FMax(ClawAlpha - DT, 0.0);
+
+                if (ClawAlpha <= 0)
+                    bClawBatteryReturning = False;
+            }
+            else
+            {
+                // Preserve original primary-fire claw closing.
+                ClawAlpha = FClamp(ClawAlpha - DT / 3, 0.0, 1.0);
+            }
         }
 
         SetBoneRotation('Claw1', rot(-8192,0,0), 0, ClawAlpha);
@@ -153,21 +332,68 @@ simulated event WeaponTick(float DT)
             SetBoneRotation('Spinner', rot(0,0,1) * RotorSpin, 0, 1.0);
         }
     }
-	
-	// Remove claw-tip sparks when no active targets remain.
+
+    // Remove claw-tip sparks when no active targets remain.
     if (!HasActiveZapTargets())
         KillClawSparks();
 
-    // Remove decorative arcs when the magazine is empty.
-	if (!HasLightningAmmo())
-	{
-		KillArcs();
-	}
-	else if (bArcsEnabled && Level.DetailMode > DM_Low)
-	{
-		if (Arc1 == None || Arc2 == None || Arc3 == None)
-			InitArcs();
-	}
+    // Update battery charge colour independently of arc visibility.
+    if (bBatteryCharging)
+    {
+        bArcWasCharging = True;
+        bArcColorReturning = False;
+
+        if (BatteryCharge < 100 && BatteryChargeInterval > 0)
+        {
+            ArcChargeAlpha = FClamp(
+                (BatteryCharge +
+                (BatteryChargeTimer / BatteryChargeInterval) * BatteryChargePerInterval) / 100.0,
+                0.0,
+                1.0
+            );
+        }
+        else
+        {
+            ArcChargeAlpha = FClamp(BatteryCharge / 100.0, 0.0, 1.0);
+        }
+    }
+    else
+    {
+        // Begin the one-second colour transition after firing.
+        if (bArcWasCharging)
+        {
+            bArcWasCharging = False;
+            bArcColorReturning = True;
+        }
+
+        if (bArcColorReturning)
+        {
+            ArcChargeAlpha = FMax(ArcChargeAlpha - DT, 0.0);
+
+            if (ArcChargeAlpha <= 0)
+                bArcColorReturning = False;
+        }
+    }
+
+    // Manage decorative arc visibility separately.
+    if (!HasLightningAmmo())
+    {
+        KillArcs();
+    }
+    else if (bArcsEnabled && Level.DetailMode > DM_Low)
+    {
+        if (Arc1 == None || Arc2 == None || Arc3 == None)
+            InitArcs();
+
+        if (Arc1 != None)
+            Weapon_HVCLightningGun_SideArc(Arc1).SetColorShift(ArcChargeAlpha);
+
+        if (Arc2 != None)
+            Weapon_HVCLightningGun_TopArc(Arc2).SetColorShift(ArcChargeAlpha);
+
+        if (Arc3 != None)
+            Weapon_HVCLightningGun_TopArc(Arc3).SetColorShift(ArcChargeAlpha);
+    }
 
     HUDWeaponHeatValue = int(HeatLevel);
 }
@@ -196,10 +422,14 @@ simulated function BringUp(optional Weapon PrevWeapon)
 {
     Super.BringUp(PrevWeapon);
 
+    bHVCWeaponActive = True;
+	AmbientSound = IdleAmbientSound;
+	
+    bArcsEnabled = True;
+
     if (HasLightningAmmo() && Level.DetailMode > DM_Low)
         InitArcs();
 }
-
 
 //=============================================================================
 // FIRST-PERSON VISUAL EFFECTS
@@ -320,6 +550,312 @@ simulated function UpdateClawSparks()
 
 
 //=============================================================================
+// BATTERY CHARGE SPIRAL
+//=============================================================================
+
+simulated function InitChargeSpiral()
+{
+    if (Level.DetailMode <= DM_Low || ChargeSpiral != None)
+        return;
+
+    class'BUtil'.static.InitMuzzleFlash(
+        ChargeSpiral,
+        class'BW_WD004_KF.Weapon_HVCLightningGun_RedSpiral',
+        DrawScale,
+        self,
+        'Spinner'
+    );
+}
+
+simulated function KillChargeSpiral()
+{
+    if (ChargeSpiral != None)
+    {
+        Emitter(ChargeSpiral).Kill();
+        ChargeSpiral = None;
+    }
+}
+
+
+//=============================================================================
+// BATTERY CHARGE
+//=============================================================================
+
+simulated function UpdateBatteryHUD()
+{
+    HUDWeaponBatteryValue = int(BatteryCharge);
+}
+
+simulated function ResetBatteryCharge()
+{
+    BatteryCharge = 0;
+    BatteryChargeTimer = 0;
+    UpdateBatteryHUD();
+}
+
+simulated function bool DoWaterDischarge()
+{
+    local Actor Victim;
+    local float AmmoFactor;
+    local float Dist;
+    local vector Dir;
+    local PhysicsVolume WaterVolume;
+
+    if (Instigator == None || Instigator.PhysicsVolume == None)
+        return false;
+
+    WaterVolume = Instigator.PhysicsVolume;
+
+    if (!WaterVolume.bWaterVolume)
+        return false;
+
+    if (Role != ROLE_Authority)
+        return true;
+
+    if (MagAmmoRemaining <= 0)
+        return false;
+
+    // Scale discharge damage according to the ammunition remaining.
+    AmmoFactor = FMin(1.0, float(MagAmmoRemaining) / 100.0);
+
+    // Consume all remaining ammunition.
+    ConsumeAmmo(0, AmmoAmount(0));
+    MagAmmoRemaining = 0;
+
+    // Trigger the replicated water discharge effect and sound.
+    CacheHVCAttachment();
+
+    if (HVCAttachment != None)
+        HVCAttachment.DoWaterDischarge();
+
+    // Damage actors touching the same water volume.
+    foreach WaterVolume.TouchingActors(class'Actor', Victim)
+    {
+        if (Victim == None || !Victim.bCanBeDamaged || Victim.bStatic)
+            continue;
+
+        Dir = Victim.Location - Instigator.Location;
+        Dist = VSize(Dir);
+        Dir = Normal(Dir);
+
+        if (Dist > 2000)
+            continue;
+
+        if (Victim == Instigator)
+        {
+            class'BallisticDamageType'.static.GenericHurt(
+                Victim,
+                AmmoFactor * 250,
+                Instigator,
+                Victim.Location,
+                vect(0,0,0),
+                class'BW_WD004_KF.Weapon_HVCLightningGun_DamageType'
+            );
+        }
+        else
+        {
+            class'BallisticDamageType'.static.GenericHurt(
+                Victim,
+                AmmoFactor * 250 * FMax(0.04, 1.0 - Dist / 2000),
+                Instigator,
+                Victim.Location + Dir * -24,
+                Dir * 20000,
+                class'BW_WD004_KF.Weapon_HVCLightningGun_DamageType'
+            );
+        }
+    }
+
+    return true;
+}
+
+
+//=============================================================================
+// BATTERY CHARGING
+//=============================================================================
+
+simulated function BeginBatteryCharge()
+{
+    if (bBatteryCharging || !HasLightningAmmo() || HeatLevel >= MaxHeatLevel)
+        return;
+
+    bBatteryDischarging = False;
+    BatteryDischargeDamage = 0;
+
+	bBatteryDischargeFired = False;
+	bBatteryWaterDischarged = False;
+    ResetBatteryCharge();
+    BatteryChargeTimer = 0;
+    BatteryAmmoTimer = 0;
+    bBatteryCharging = True;
+	StartBatteryChargeSound();
+}
+
+simulated function EndBatteryCharge()
+{
+    if (!bBatteryCharging)
+        return;
+		
+	if (bBatteryWaterDischarged)
+	{
+		bBatteryCharging = False;
+		StopBatteryChargeSound();
+		BatteryChargeTimer = 0;
+		BatteryAmmoTimer = 0;
+		KillChargeSpiral();
+		ResetBatteryCharge();
+		bBatteryDischarging = False;
+		return;
+	}
+
+    bBatteryCharging = False;
+	StopBatteryChargeSound();
+    BatteryChargeTimer = 0;
+    BatteryAmmoTimer = 0;
+
+    KillChargeSpiral();
+
+    if (BatteryCharge > 0)
+        DischargeBattery();
+    else
+    {
+        ResetBatteryCharge();
+        bBatteryDischarging = False;
+    }
+}
+
+simulated function UpdateBatteryCharge(float DT)
+{
+    local float ChargeHeatRate;
+
+    if (!bBatteryCharging)
+        return;
+
+    if (Instigator == None)
+	{
+		EndBatteryCharge();
+		return;
+	}
+	
+	// Immediately discharge if battery charging takes place underwater.
+	if (Instigator.PhysicsVolume != None &&
+		Instigator.PhysicsVolume.bWaterVolume)
+	{
+		if (!bBatteryWaterDischarged)
+		{
+			bBatteryWaterDischarged = True;
+
+			DoWaterDischarge();
+
+			// Cancel the normal battery discharge.
+			bBatteryCharging = False;
+			bBatteryDischarging = False;
+			bBatteryDischargeFired = True;
+			BatteryDischargeDamage = 0;
+
+			BatteryChargeTimer = 0;
+			BatteryAmmoTimer = 0;
+
+			ResetBatteryCharge();
+			StopBatteryChargeSound();
+			KillChargeSpiral();
+
+			// Stop the secondary fire input.
+			ServerStopFire(1);
+		}
+
+		return;
+	}
+
+	if (!HasLightningAmmo())
+	{
+		EndBatteryCharge();
+		FireBatteryDischarge();
+		return;
+	}
+
+    // Consume ammunition only while the battery is below full charge.
+	if (BatteryCharge < 100)
+	{
+		BatteryAmmoTimer += DT;
+
+		while (BatteryAmmoTimer >= BatteryAmmoInterval && BatteryCharge < 100)
+		{
+			BatteryAmmoTimer -= BatteryAmmoInterval;
+
+			if (Role == ROLE_Authority && !ConsumeAmmo(0, 1))
+			{
+				bBatteryCharging = False;
+				return;
+			}
+		}
+	}
+	else
+	{
+		BatteryAmmoTimer = 0;
+	}
+
+    // Charge the battery by 4% every 0.2 seconds.
+    if (BatteryCharge < 100)
+    {
+        BatteryChargeTimer += DT;
+
+        while (BatteryChargeTimer >= BatteryChargeInterval && BatteryCharge < 100)
+        {
+            BatteryChargeTimer -= BatteryChargeInterval;
+            BatteryCharge = FMin(BatteryCharge + BatteryChargePerInterval, 100);
+            UpdateBatteryHUD();
+        }
+    }
+
+    // Charging generates heat continuously.
+    ChargeHeatRate = BatteryHeatPerSecond;
+
+    if (Instigator.PhysicsVolume != None && Instigator.PhysicsVolume.bWaterVolume)
+        ChargeHeatRate = BatteryUnderwaterHeatPerSecond;
+
+    AddHeat(ChargeHeatRate * DT);
+
+	if (bOverheatDamagePending)
+		ApplyOverheatDamage();
+
+    // Automatically discharge and fire when overheated.
+	if (HeatLevel >= MaxHeatLevel)
+	{
+		bBatteryAutoDischarged = True;
+		EndBatteryCharge();
+		ServerStopFire(1);
+	}
+}
+
+simulated function DischargeBattery()
+{
+    if (bBatteryDischarging)
+        return;
+
+    if (bBatteryCharging)
+    {
+        bBatteryCharging = False;
+        BatteryChargeTimer = 0;
+        BatteryAmmoTimer = 0;
+    }
+
+    KillChargeSpiral();
+
+    // Calculate damage from the current battery charge.
+    BatteryDischargeDamage = 200.0 * (BatteryCharge / 100.0);
+
+    // Pass the charge level to the third-person attachment.
+    CacheHVCAttachment();
+
+    if (HVCAttachment != None)
+        HVCAttachment.SetChargePower(BatteryDischargeDamage);
+
+    bBatteryDischarging = True;
+
+    ResetBatteryCharge();
+}
+
+//=============================================================================
 // LIGHTNING TRACKING INTERFACE
 //=============================================================================
 
@@ -434,6 +970,8 @@ simulated function StartVenting()
     if (!CanVent())
         return;
 
+	bOverheatDamagePending = False;
+
     bVentInputHeld = true;
     bVentADSLocked = true;
     bVentStartPending = true;
@@ -486,6 +1024,10 @@ simulated function bool PutDown()
 {
     if (!Super.PutDown())
         return false;
+		
+	StopBatteryChargeSound();
+	bHVCWeaponActive = False;
+	AmbientSound = None;
 
     // Clean up first-person effects.
     if (FireMode[0] != None)
@@ -493,6 +1035,7 @@ simulated function bool PutDown()
 
     KillClawSparks();
     KillArcs();
+    KillChargeSpiral();
 
     // Clean up the lightning beams.
     KillTargetZap();
@@ -511,6 +1054,8 @@ simulated function bool PutDown()
 
 simulated function bool StartFire(int Mode)
 {
+    local bool bStarted;
+
     if (bVentADSLocked)
     {
         if (IsBWMutActive())
@@ -522,7 +1067,30 @@ simulated function bool StartFire(int Mode)
         return false;
     }
 
-    return Super.StartFire(Mode);
+    // Secondary fire is unavailable while the weapon is overheated.
+    if (Mode == 1 && HeatLevel >= MaxHeatLevel)
+        return false;
+
+    bStarted = Super.StartFire(Mode);
+
+    if (bStarted && Mode == 1)
+        BeginBatteryCharge();
+
+    return bStarted;
+}
+
+simulated function FireBatteryDischarge()
+{
+    local Weapon_HVCLightningGun_SecondaryFire SF;
+
+    SF = Weapon_HVCLightningGun_SecondaryFire(FireMode[1]);
+
+    log("HVC EMPTY DISCHARGE: SF="$SF$" DISCHARGING="$bBatteryDischarging$" DAMAGE="$BatteryDischargeDamage);
+
+    if (SF == None || !bBatteryDischarging)
+        return;
+
+    SF.ModeDoFire();
 }
 
 simulated function HandleVentInput(bool bPressed)
@@ -555,6 +1123,12 @@ simulated function AnimEnd(int Channel)
     if (Channel == 0)
     {
         GetAnimParams(0, AnimName, Frame, Rate);
+
+        if (AnimName == 'FireEnd')
+        {
+            bHVCFireEndPending = False;
+            return;
+        }
 
         if (AnimName == 'ReloadStart')
         {
@@ -639,6 +1213,9 @@ simulated event RenderOverlays(Canvas C)
     local vector End, X, Y, Z;
     local Weapon_HVCLightningGun_TrackingZap TrackingZap;
     local PlayerController PC;
+
+	if (ChargeSpiral != None)
+        ChargeSpiral.SetRelativeRotation(rot(0,0,1) * RotorSpin);
 
     Super.RenderOverlays(C);
 
@@ -749,6 +1326,56 @@ exec simulated function MeleeRelease()
 
 
 //=============================================================================
+// BATTERY CHARGE SOUND
+//=============================================================================
+
+simulated function StartBatteryChargeSound()
+{
+    if (Instigator == None || bBatteryChargeSoundActive)
+        return;
+
+    // Preserve the player's existing ambient sound settings.
+    PreviousBatteryAmbientSound = Instigator.AmbientSound;
+    PreviousBatterySoundVolume = Instigator.SoundVolume;
+    PreviousBatterySoundPitch = Instigator.SoundPitch;
+
+    Instigator.AmbientSound = BatteryChargeLoopSound;
+    Instigator.SoundVolume = 128;
+    Instigator.SoundPitch = int(64.0 * BatteryChargeMinPitch);
+
+    bBatteryChargeSoundActive = True;
+}
+
+simulated function UpdateBatteryChargeSound()
+{
+    local float PitchScale;
+
+    if (!bBatteryChargeSoundActive || Instigator == None)
+        return;
+
+    PitchScale = BatteryChargeMinPitch
+        + ((BatteryChargeMaxPitch - BatteryChargeMinPitch) * (BatteryCharge / 100.0));
+
+    Instigator.SoundPitch = int(64.0 * PitchScale);
+}
+
+simulated function StopBatteryChargeSound()
+{
+    if (!bBatteryChargeSoundActive)
+        return;
+
+    if (Instigator != None)
+    {
+        Instigator.AmbientSound = PreviousBatteryAmbientSound;
+        Instigator.SoundVolume = PreviousBatterySoundVolume;
+        Instigator.SoundPitch = PreviousBatterySoundPitch;
+    }
+
+    bBatteryChargeSoundActive = False;
+}
+
+
+//=============================================================================
 // VENTING NOTIFIERS
 //=============================================================================
 
@@ -776,10 +1403,35 @@ simulated function Notify_LGArcOn()
         InitArcs();
 }
 
+simulated function Notify_LeverUp()
+{
+	class'BUtil'.static.PlayFullSound(self, LeverUpSound, true);
+	
+	AmbientSound = IdleAmbientSound;
+}
+
+simulated function Notify_LeverDown()
+{
+	class'BUtil'.static.PlayFullSound(self, LeverDownSound, true);
+	
+	AmbientSound = VentCoolantSound;
+}
+
+simulated function Notify_LeverPull()
+{
+	class'BUtil'.static.PlayFullSound(self, LeverPullSound, true);
+}
+
+simulated function Notify_LeverPush()
+{
+	class'BUtil'.static.PlayFullSound(self, LeverPushSound, true);
+}
+
 simulated function Destroyed()
 {
     KillClawSparks();
     KillArcs();
+    KillChargeSpiral();
 
     Super.Destroyed();
 }
@@ -791,16 +1443,40 @@ simulated function Destroyed()
 
 defaultproperties
 {
+    LeverUpSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverUp',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+    LeverDownSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverDown',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+    LeverPullSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverPull',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+    LeverPushSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverPush',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+	OverheatSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Overheat',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	OverheatSelfDamage=25
+	IdleAmbientSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Ambient'
+	VentCoolantSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Coolant'
+	
+	BatteryChargeLoopSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Charge'
+	BatteryDischargeSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-SecFire',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	BatteryChargeMinPitch=1.000000
+	BatteryChargeMaxPitch=2.000000
+	
+	BatteryChargeInterval=0.200000
+	BatteryChargePerInterval=4.000000
+	BatteryAmmoInterval=0.200000
+	BatteryHeatPerSecond=5.000000
+	BatteryUnderwaterHeatPerSecond=10.000000
+
+	bShowHUDWeaponBattery=True
+	HUDWeaponBatteryIcon=Texture'BWKF_WD004_HVC9_T.Icons.Hud_Battery'
+	HUDWeaponBatteryValue=0
+	
     MaxHeatLevel=100.000000
     PassiveCoolingRate=5.000000
     PassiveCoolingDelay=5.000000
     VentCoolingRate=25.000000
-    HeatPerSecond=10.000000
+    HeatPerSecond=12.500000
 
     bShowChargingBar=True
 
     FireModeClass(0)=Class'BW_WD004_KF.Weapon_HVCLightningGun_PrimaryFire'
-    FireModeClass(1)=Class'KFMod.NoFire'
+    FireModeClass(1)=Class'BW_WD004_KF.Weapon_HVCLightningGun_SecondaryFire'
     MeleeFireClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_MeleeFire'
     PickupClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_Pickup'
     AttachmentClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_Attachment'
@@ -813,7 +1489,7 @@ defaultproperties
 
     Mesh=Mesh'BWKF_WD004_HVC9_A.HVCMk9_FP_Mesh'
 
-    WeaponModes(0)=(ModeName="Steam",ModeID="WM_FullAuto")
+    WeaponModes(0)=(ModeName="Stream",ModeID="WM_FullAuto")
     WeaponModes(1)=(ModeName="Burst",ModeID="WM_Burst",Value=3.000000,bUnavailable=True)
     WeaponModes(2)=(ModeName="Auto",ModeID="WM_FullAuto",bUnavailable=True)
 
@@ -840,9 +1516,9 @@ defaultproperties
 
     DrawScale=0.300000
     PlayerViewOffset=(X=-15.000000,Y=3.000000,Z=-5.000000)
-    SelectSoundRef="BWKF_WD004_HAMR_SN.HAMR.Art-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_WD004_HAMR_SN.HAMR.Art-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_WD004_HAMR_SN.HAMR.Art-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD004_HVC6_SN.LightningGun.LG-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 
     WeaponInertiaADSScale=0.01
     BobDamping=0.5

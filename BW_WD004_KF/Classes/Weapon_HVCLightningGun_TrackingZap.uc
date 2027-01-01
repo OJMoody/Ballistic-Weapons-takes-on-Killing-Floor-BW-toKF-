@@ -13,7 +13,7 @@ struct LightningTarget
 {
     var vector Lure;
     var actor Vic;
-    var Weapon_HVCLightningRifle_PlayerEffect Flash;
+    var Weapon_HVCLightningGun_PlayerEffect Flash;
     var float LastSeenTime;
     var bool bActive;
     var bool bPawnTarget;
@@ -85,8 +85,12 @@ simulated function SetTargets(array<actor> Ts, array<vector> Vs)
             Targets[Slot].LastSeenTime = Level.TimeSeconds;
             Targets[Slot].bActive = True;
             Targets[Slot].bPawnTarget = True;
+
             Targets[Slot].Flash = Spawn(
-                class'Weapon_HVCLightningRifle_PlayerEffect', Ts[i]);
+                class'Weapon_HVCLightningGun_PlayerEffect', Ts[i]);
+
+            if (Targets[Slot].Flash != None)
+                Targets[Slot].Flash.StartSound();
         }
     }
 
@@ -119,8 +123,12 @@ simulated function SetTargets(array<actor> Ts, array<vector> Vs)
             Targets[Slot].LastSeenTime = Level.TimeSeconds;
             Targets[Slot].bActive = True;
             Targets[Slot].bPawnTarget = False;
+
             Targets[Slot].Flash = Spawn(
-                class'Weapon_HVCLightningRifle_PlayerEffect');
+                class'Weapon_HVCLightningGun_PlayerEffect');
+
+            if (Targets[Slot].Flash != None)
+                Targets[Slot].Flash.StartSound();
         }
     }
 
@@ -153,6 +161,7 @@ simulated function UpdateTargets()
                 || Pawn(Targets[i].Vic).Health <= 0)
             {
                 DeactivateTarget(i);
+
                 BeamEmitter(Emitters[0]).BeamEndPoints[i].Weight = 0;
                 BeamEmitter(Emitters[1]).BeamEndPoints[i].Weight = 0;
                 continue;
@@ -163,25 +172,34 @@ simulated function UpdateTargets()
             BeamEmitter(Emitters[0]).BeamEndPoints[i].Offset =
                 class'BallisticEmitter'.static.VtoRV(
                     Targets[i].Vic.Location, Targets[i].Vic.Location);
+
             BeamEmitter(Emitters[0]).BeamEndPoints[i].Weight = 1;
 
             BeamEmitter(Emitters[1]).BeamEndPoints[i].Offset =
                 class'BallisticEmitter'.static.VtoRV(
                     Dir + Targets[i].Vic.Location - vect(200,200,100),
                     Dir + Targets[i].Vic.Location + vect(200,200,100));
+
             BeamEmitter(Emitters[1]).BeamEndPoints[i].Weight = 1;
 
             if (Targets[i].Flash == None)
+            {
                 Targets[i].Flash = Spawn(
-                    class'Weapon_HVCLightningRifle_PlayerEffect',
+                    class'Weapon_HVCLightningGun_PlayerEffect',
                     Targets[i].Vic);
+
+                if (Targets[i].Flash != None)
+                    Targets[i].Flash.StartSound();
+            }
 
             if (Targets[i].Flash != None)
             {
                 Dir = Normal(Location - Targets[i].Vic.Location);
+
                 Targets[i].Flash.SetLocation(
                     Targets[i].Vic.Location
                     + Dir * Targets[i].Vic.CollisionRadius);
+
                 Targets[i].Flash.SetRotation(rotator(Dir));
             }
 
@@ -192,6 +210,7 @@ simulated function UpdateTargets()
         if (Level.TimeSeconds - Targets[i].LastSeenTime > 0.5)
         {
             DeactivateTarget(i);
+
             BeamEmitter(Emitters[0]).BeamEndPoints[i].Weight = 0;
             BeamEmitter(Emitters[1]).BeamEndPoints[i].Weight = 0;
             continue;
@@ -202,21 +221,29 @@ simulated function UpdateTargets()
         BeamEmitter(Emitters[0]).BeamEndPoints[i].Offset =
             class'BallisticEmitter'.static.VtoRV(
                 Targets[i].Lure, Targets[i].Lure);
+
         BeamEmitter(Emitters[0]).BeamEndPoints[i].Weight = 1;
 
         BeamEmitter(Emitters[1]).BeamEndPoints[i].Offset =
             class'BallisticEmitter'.static.VtoRV(
                 Dir + Targets[i].Lure - vect(200,200,100),
                 Dir + Targets[i].Lure + vect(200,200,100));
+
         BeamEmitter(Emitters[1]).BeamEndPoints[i].Weight = 1;
 
         if (Targets[i].Flash == None)
+        {
             Targets[i].Flash = Spawn(
-                class'Weapon_HVCLightningRifle_PlayerEffect');
+                class'Weapon_HVCLightningGun_PlayerEffect');
+
+            if (Targets[i].Flash != None)
+                Targets[i].Flash.StartSound();
+        }
 
         if (Targets[i].Flash != None)
         {
             Dir = Normal(Location - Targets[i].Lure);
+
             Targets[i].Flash.SetLocation(Targets[i].Lure + Dir);
             Targets[i].Flash.SetRotation(rotator(Dir));
         }
@@ -254,11 +281,19 @@ simulated function KillFlashes()
 
 simulated function Destroyed()
 {
-	local int i;
-	for (i=0;i<Targets.length;i++)
-		if (Targets[i].Flash != None)
-			Targets[i].Flash.Destroy();
-	super.Destroyed();
+    local int i;
+
+    for (i = 0; i < Targets.Length; i++)
+    {
+        if (Targets[i].Flash != None)
+        {
+            Targets[i].Flash.StopSound();
+            Targets[i].Flash.Destroy();
+            Targets[i].Flash = None;
+        }
+    }
+
+    Super.Destroyed();
 }
 
 defaultproperties

@@ -6,6 +6,10 @@ class Weapon_HVCLightningGun_PrimaryFire extends BallisticInstantFire;
 
 var Weapon_HVCLightningGun_Main LG;
 var Actor HVCFlashEmitter;
+var bool bHVCPrimarySoundStarted;
+
+var() BUtil.FullSound PrimaryFireStartSound;
+var() sound PrimaryFireLoopSound;
 
 struct ZappedTarget
 {
@@ -57,22 +61,48 @@ function PlayFiring()
     ClientPlayForceFeedback(FireForce);
     FireCount++;
 
-    if (FireSound != None)
-        Weapon.PlayOwnedSound(FireSound, SLOT_None, TransientSoundVolume,, TransientSoundRadius);
+    LG = Weapon_HVCLightningGun_Main(Weapon);
 
+    // A new firing sequence has started.
+    if (LG != None)
+        LG.bHVCFireEndPending = False;
+
+    // Start the firing sound sequence only once per trigger hold.
+    if (!bHVCPrimarySoundStarted)
+    {
+        bHVCPrimarySoundStarted = True;
+
+        class'BUtil'.static.PlayFullSound(
+            Weapon,
+            PrimaryFireStartSound,
+            true
+        );
+    }
+
+    // Create the muzzle flash emitter.
     if (HVCFlashEmitter == None)
-	{
-		class'BUtil'.static.InitMuzzleFlash(
-			HVCFlashEmitter,
-			class'BW_WD004_KF.Weapon_HVCLightningGun_FlashEmitter',
-			Weapon.DrawScale,
-			Weapon,
-			'tip'
-		);
+    {
+        class'BUtil'.static.InitMuzzleFlash(
+            HVCFlashEmitter,
+            class'BW_WD004_KF.Weapon_HVCLightningGun_FlashEmitter',
+            Weapon.DrawScale,
+            Weapon,
+            'tip'
+        );
 
-		if (HVCFlashEmitter != None)
-			class'BallisticEmitter'.static.ScaleEmitter(Emitter(HVCFlashEmitter), 1.2);
-	}
+        if (HVCFlashEmitter != None)
+            class'BallisticEmitter'.static.ScaleEmitter(
+                Emitter(HVCFlashEmitter),
+                0.9
+            );
+    }
+
+    // Use the muzzle flash emitter as an independent looping sound owner.
+    if (HVCFlashEmitter != None)
+    {
+        HVCFlashEmitter.AmbientSound = PrimaryFireLoopSound;
+        HVCFlashEmitter.SoundVolume = 255;
+    }
 }
 
 //=============================================================================
@@ -114,6 +144,23 @@ function DoFireEffect()
         return;
 		
 	LG = Weapon_HVCLightningGun_Main(Weapon);
+	
+	// Underwater primary fire triggers one discharge instead of lightning.
+	if (Instigator.PhysicsVolume != None &&
+		Instigator.PhysicsVolume.bWaterVolume)
+	{
+		if (!LG.bPrimaryWaterDischarged)
+		{
+			LG.bPrimaryWaterDischarged = True;
+			LG.DoWaterDischarge();
+			LG.StopLightningEffects();
+		}
+
+		return;
+	}
+
+	// Allow another discharge after leaving the water.
+	LG.bPrimaryWaterDischarged = False;
 
     // Do not maintain lightning effects without ammunition or at maximum heat.
 	if ((LG != None && !LG.HasLightningAmmo()) ||
@@ -336,8 +383,13 @@ function StopFiring()
 {
     Super.StopFiring();
 
+    bHVCPrimarySoundStarted = False;
+
     if (LG != None)
+    {
         LG.KillTargetZap();
+        LG.ApplyOverheatDamage();
+    }
 
     StopHVCFlash();
 }
@@ -349,7 +401,10 @@ simulated function PlayFireEnd()
     LG = Weapon_HVCLightningGun_Main(Weapon);
 
     if (LG != None)
+    {
+        LG.bHVCFireEndPending = True;
         LG.KillTargetZap();
+    }
 }
 
 simulated function DestroyEffects()
@@ -384,8 +439,100 @@ simulated function StopHVCFlash()
 {
     if (HVCFlashEmitter != None)
     {
+        // Stop LG-FireLoop before destroying its sound owner.
+        HVCFlashEmitter.AmbientSound = None;
+
         Emitter(HVCFlashEmitter).Kill();
         HVCFlashEmitter = None;
+    }
+}
+
+
+//=============================================================================
+// RECOIL
+//=============================================================================
+
+simulated function HandleRecoil(float Rec)
+{
+    local rotator NewRecoilRotation;
+    local KFPlayerController KFPC;
+    local KFPawn KFPwn;
+    local vector AdjustedVelocity;
+    local float AdjustedSpeed;
+
+    if (Instigator != None)
+    {
+        KFPC = KFPlayerController(Instigator.Controller);
+        KFPwn = KFPawn(Instigator);
+    }
+
+    if (KFPC == None || KFPwn == None)
+        return;
+
+    if (!KFPC.bFreeCamera)
+    {
+        if (Weapon != None &&
+            Weapon.GetFireMode(0) != None &&
+            Weapon.GetFireMode(0).bIsFiring)
+        {
+            NewRecoilRotation.Pitch = RandRange(
+                maxVerticalRecoilAngle * 0.5,
+                maxVerticalRecoilAngle
+            );
+
+            NewRecoilRotation.Yaw = RandRange(
+                maxHorizontalRecoilAngle * 0.5,
+                maxHorizontalRecoilAngle
+            );
+
+            // Randomise vertical recoil direction.
+            if (Rand(2) == 1)
+                NewRecoilRotation.Pitch *= -1;
+
+            // Randomise horizontal recoil direction.
+            if (!bRecoilRightOnly && Rand(2) == 1)
+                NewRecoilRotation.Yaw *= -1;
+
+            if (RecoilVelocityScale > 0)
+            {
+                if (Weapon.Owner != None &&
+                    Weapon.Owner.Physics == PHYS_Falling &&
+                    Weapon.Owner.PhysicsVolume.Gravity.Z <
+                    class'PhysicsVolume'.default.Gravity.Z)
+                {
+                    AdjustedVelocity = Weapon.Owner.Velocity;
+                    AdjustedVelocity.Z = 0;
+                    AdjustedSpeed = VSize(AdjustedVelocity);
+
+                    NewRecoilRotation.Pitch +=
+                        AdjustedSpeed * RecoilVelocityScale * 0.5;
+
+                    NewRecoilRotation.Yaw +=
+                        AdjustedSpeed * RecoilVelocityScale * 0.5;
+                }
+                else
+                {
+                    NewRecoilRotation.Pitch +=
+                        VSize(Weapon.Owner.Velocity) * RecoilVelocityScale;
+
+                    NewRecoilRotation.Yaw +=
+                        VSize(Weapon.Owner.Velocity) * RecoilVelocityScale;
+                }
+            }
+
+            NewRecoilRotation.Pitch +=
+                (Instigator.HealthMax / Instigator.Health * 5);
+
+            NewRecoilRotation.Yaw +=
+                (Instigator.HealthMax / Instigator.Health * 5);
+
+            NewRecoilRotation *= Rec;
+
+            KFPC.SetRecoil(
+                NewRecoilRotation,
+                RecoilRate / (default.FireRate / FireRate)
+            );
+        }
     }
 }
 
@@ -397,20 +544,20 @@ simulated function StopHVCFlash()
 defaultproperties
 {
     DamageType=Class'BW_WD004_KF.Weapon_HVCLightningGun_DamageType'
-    DamageMin=5
-    DamageMax=20
+    DamageMin=2
+    DamageMax=10
     Momentum=10000.000000
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
     TransientSoundVolume=1.8
-    FireSound=Sound'BWKF_WD004_GRS9_SN.GRS9.Glk-Fire'
-    StereoFireSoundRef="BWKF_WD004_GRS9_SN.GRS9.Glk-Fire"
+    PrimaryFireStartSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-FireStart',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	PrimaryFireLoopSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-FireLoop'
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
-    FireRate=0.15
-    RecoilRate=0.05
-    maxVerticalRecoilAngle=100
-    maxHorizontalRecoilAngle=100
+    FireRate=0.1
+    RecoilRate=0.1
+    maxVerticalRecoilAngle=300
+    maxHorizontalRecoilAngle=300
     TweenTime=0.025
     AmmoClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_Ammo'
     AmmoPerFire=1

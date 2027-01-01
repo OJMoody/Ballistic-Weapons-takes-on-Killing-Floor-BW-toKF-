@@ -24,6 +24,16 @@ var Actor Arc1;
 var Actor Arc2;
 var Actor Arc3;
 
+var byte ChargePower;
+var class<BCImpactManager> ImpactManagerAlt;
+var() class<Actor> mMuzFlashAltClass;
+var class<Actor> CurrentMuzFlashClass;
+var Actor Pack;
+
+var Sound DischargeSound;
+var bool bDischarge;
+var bool bDischargeOld;
+
 
 //=============================================================================
 // REPLICATION
@@ -32,7 +42,7 @@ var Actor Arc3;
 replication
 {
     reliable if (Role == ROLE_Authority && bNetDirty)
-        ZapTargets, ZapLures, TargZapCount, KillZapCount, FreeZapCount;
+        ZapTargets, ZapLures, TargZapCount, KillZapCount, FreeZapCount, ChargePower, bDischarge;
 }
 
 
@@ -43,6 +53,18 @@ replication
 simulated function PostNetBeginPlay()
 {
     Super.PostNetBeginPlay();
+	
+	// Create and attach the backpack to the player's spine.
+    if (Pack == None)
+    {
+        Pack = Spawn(class'BW_WD004_KF.Weapon_HVCLightningGun_BackPack', self);
+
+        if (Pack != None && Instigator != None)
+        {
+            Instigator.AttachToBone(Pack, 'Spine');
+            Pack.SetBoneScale(0, 0.0001, 'Bone03');
+        }
+    }
 
     if (Level.DetailMode > DM_High)
     {
@@ -95,7 +117,71 @@ simulated event PostNetReceive()
         ClientSetFreeZap();
     }
 
+	if (bDischarge != bDischargeOld)
+    {
+        bDischargeOld = bDischarge;
+        DoWaterDischarge();
+    }
+
     Super.PostNetReceive();
+}
+
+simulated function DoWaterDischarge()
+{
+    if (Role == ROLE_Authority)
+        bDischarge = !bDischarge;
+
+    if (Level.NetMode == NM_DedicatedServer || Instigator == None)
+        return;
+
+    Spawn(
+        class'BW_WD004_KF.Weapon_HVCLightningGun_DischargeIE',
+        Instigator,
+        ,
+        Instigator.Location
+    );
+
+    Instigator.PlaySound(DischargeSound, SLOT_None, 1.8, , 192, 1.0, false);
+}
+
+simulated function SetOverlayMaterial(Material Mat, float Time, bool bOverride)
+{
+    Super.SetOverlayMaterial(Mat, Time, bOverride);
+
+    if (Pack != None)
+        Pack.SetOverlayMaterial(Mat, Time, bOverride);
+}
+
+simulated function Hide(bool NewbHidden)
+{
+    Super.Hide(NewbHidden);
+
+    if (Pack != None)
+        Pack.bHidden = NewbHidden;
+}
+
+simulated function DoFlashEmitter()
+{
+    if (mMuzFlash3rd != None)
+    {
+        mMuzFlash3rd.Kill();
+        mMuzFlash3rd = None;
+    }
+
+    if (FiringMode == 1)
+        mMuzFlash3rd = Spawn(class'Weapon_HVCLightningGun_AltFlashEmitter');
+    else
+        mMuzFlash3rd = Spawn(class'Weapon_HVCLightningGun_FlashEmitter');
+
+    if (mMuzFlash3rd == None)
+        return;
+
+    AttachToBone(mMuzFlash3rd, 'tip');
+
+    if (mMuzFlashScale != 1.0 && BallisticEmitter(mMuzFlash3rd) != None)
+        BallisticEmitter(mMuzFlash3rd).ScaleEmitter(mMuzFlash3rd, mMuzFlashScale);
+
+    mMuzFlash3rd.SpawnParticle(1);
 }
 
 simulated event ThirdPersonEffects()
@@ -106,6 +192,7 @@ simulated event ThirdPersonEffects()
     {
         mMuzFlash3rd.Kill();
         mMuzFlash3rd = None;
+        CurrentMuzFlashClass = None;
     }
 }
 
@@ -115,7 +202,13 @@ simulated function StopHVCFlash()
     {
         mMuzFlash3rd.Kill();
         mMuzFlash3rd = None;
+        CurrentMuzFlashClass = None;
     }
+}
+
+simulated function SetChargePower(float Damage)
+{
+    ChargePower = Clamp(int((Damage / 200.0) * 255.0), 0, 255);
 }
 
 simulated function ClientReceiveTargets()
@@ -205,6 +298,55 @@ simulated function SetFreeZap()
         FreeZapCount++;
 
     ClientSetFreeZap();
+}
+
+
+//=============================================================================
+// ALT-FIRE TRACER AND IMPACT EFFECTS
+//=============================================================================
+
+simulated function SpawnRedTracer(byte Mode, Vector V)
+{
+    local float Dist;
+    local Vector Start;
+    local Weapon_HVCLightningGun_TraceEmitterRed Tracer;
+    local Weapon_HVCLightningGun_TraceEmitterRedMiss MissTracer;
+
+    if (Mode == 0 || Instigator == None)
+        return;
+
+    Start = GetTracerStart();
+
+    if (VSize(V) < 2)
+    {
+        V = Instigator.Location + Instigator.EyePosition() + V * 1400;
+
+        MissTracer = Spawn(
+            class'BW_WD004_KF.Weapon_HVCLightningGun_TraceEmitterRedMiss',
+            self,
+            ,
+            Start,
+            Rotator(V - Start)
+        );
+
+        return;
+    }
+
+    Dist = VSize(V - Start);
+
+    if (Dist > 25)
+    {
+        Tracer = Spawn(
+            class'BW_WD004_KF.Weapon_HVCLightningGun_TraceEmitterRed',
+            self,
+            ,
+            Start,
+            Rotator(V - Start)
+        );
+
+        if (Tracer != None)
+            Tracer.Initialize(Dist, float(ChargePower) / 255.0);
+    }
 }
 
 
@@ -340,6 +482,88 @@ simulated event Tick(float DT)
 
 
 //=============================================================================
+// ALT-FIRE IMPACT EFFECT
+//=============================================================================
+
+simulated function ProcessThirdPersonHitEffects(optional BallisticAttachment TracerAttachment)
+{
+    local PlayerController PC;
+    local BallisticWeapon BW;
+    local BallisticInstantFire BIF;
+    local Weapon_HVCLightningGun_RedLightningIE RedEffect;
+
+    if (Level.NetMode == NM_DedicatedServer)
+        return;
+
+    if (FiringMode != 0 && FiringMode != 1)
+        return;
+
+    // Only process new hit information once.
+    if (OldSpawnHitCount == SpawnHitCount)
+        return;
+
+    OldSpawnHitCount = SpawnHitCount;
+
+    GetHitInfo();
+
+    PC = Level.GetLocalPlayerController();
+
+    if (PC == None)
+        return;
+
+    PC = Level.GetLocalPlayerController();
+
+    if (PC == None)
+        return;
+
+    if (mHitActor != None)
+    {
+        if (FiringMode == 1)
+        {
+            RedEffect = Spawn(
+                class'BW_WD004_KF.Weapon_HVCLightningGun_RedLightningIE',
+                ,
+                ,
+                mHitLocation,
+                Rotator(-mHitNormal)
+            );
+
+            if (RedEffect != None)
+                RedEffect.SetChargePower(float(ChargePower) / 255.0);
+        }
+        else if (BallisticHitEffectClass != None)
+            Spawn(BallisticHitEffectClass,,, mHitLocation, Rotator(-mHitNormal));
+    }
+
+    CheckForSplash();
+
+    // Secondary fire uses the custom red tracer.
+    if (FiringMode == 1)
+    {
+        SpawnRedTracer(1, mHitLocation);
+    }
+    // Primary fire retains its normal first-person tracer.
+    else if (Instigator != None && Instigator.IsLocallyControlled() && Instigator.IsFirstPerson())
+    {
+        BW = BallisticWeapon(Instigator.Weapon);
+
+        if (BW != None)
+            BIF = BW.GetBallisticFireMode(FiringMode);
+
+        if (BIF != None)
+            BIF.SpawnFirstPersonTracer(mHitLocation);
+    }
+    // Otherwise, use the selected third-person attachment.
+    else if (TracerAttachment != None)
+    {
+        TracerAttachment.mHitLocation = mHitLocation;
+        TracerAttachment.SpawnTracer();
+    }
+    else
+        SpawnTracer();
+}
+
+//=============================================================================
 // CLEANUP
 //=============================================================================
 
@@ -351,8 +575,8 @@ simulated function Destroyed()
         TargetZap.Kill();
         TargetZap = None;
     }
-	
-	if (Arc1 != None)
+
+    if (Arc1 != None)
         Arc1.Destroy();
 
     if (Arc2 != None)
@@ -360,8 +584,14 @@ simulated function Destroyed()
 
     if (Arc3 != None)
         Arc3.Destroy();
-	
-	KillFreeZap();
+
+    KillFreeZap();
+
+    if (Pack != None)
+    {
+        Pack.Destroy();
+        Pack = None;
+    }
 
     Super.Destroyed();
 }
@@ -377,6 +607,7 @@ defaultproperties
     DrawScale=0.150000
 
     mMuzFlashClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_FlashEmitter'
+	mMuzFlashAltClass=Class'BW_WD004_KF.Weapon_HVCLightningGun_AltFlashEmitter'
     mMuzFlashScale=0.500000
 
     SplashEffect=Class'BulletSplashEmitter'
@@ -385,6 +616,8 @@ defaultproperties
     LightRadius=0.000000
     CullDistance=5000.000000
 	RelativeRotation=(Yaw=0)
+	
+	DischargeSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-WaterDischarge'
 
     //=======================================================================
     // THIRD PERSON ANIMATIONS
