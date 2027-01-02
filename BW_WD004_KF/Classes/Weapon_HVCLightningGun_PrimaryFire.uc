@@ -550,8 +550,8 @@ defaultproperties
     bPawnRapidFireAnim=True
     bAttachSmokeEmitter=True
     TransientSoundVolume=1.8
-    PrimaryFireStartSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-FireStart',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
-	PrimaryFireLoopSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-FireLoop'
+    PrimaryFireStartSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-FireStart',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	PrimaryFireLoopSound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-FireLoop'
     NoAmmoSound=Sound'KF_9MMSnd.9mm_DryFire'
     FireForce="AssaultRifleFire"
     FireRate=0.1

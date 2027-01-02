@@ -9,7 +9,7 @@ class Weapon_HVCLightningGun_BackPack extends ExtraAttachments;
 defaultproperties
 {
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_WD004_HVC6_SM.pickups.HVC_BackPackMain_SM'
+     StaticMesh=StaticMesh'BWKF_WD004_HVC9_SM.pickups.HVC_BackPackMain_SM'
      bOnlyDrawIfAttached=True
      RemoteRole=ROLE_None
      RelativeLocation=(X=2.000000,Y=-2.000000)

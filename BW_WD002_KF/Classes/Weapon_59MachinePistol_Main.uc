@@ -42,6 +42,28 @@ exec function ReloadMeNow()
     Super.ReloadMeNow();
 }
 
+simulated function WeaponTick(float dt)
+{
+    if (Role < ROLE_Authority &&
+        !bIsReloading &&
+        !bBallisticReload &&
+        !bBallisticAltReload)
+    {
+        if (MagAmmoRemaining <= 0)
+        {
+            ReloadAnim = 'ReloadEmpty';
+            WeaponReloadResumeAnimation = 'ReloadResumeEmpty';
+        }
+        else
+        {
+            ReloadAnim = 'Reload';
+            WeaponReloadResumeAnimation = 'ReloadResume';
+        }
+    }
+
+    Super.WeaponTick(dt);
+}
+
 simulated function bool IsActionLocked()
 {
     return Super.IsActionLocked() || bStockSwitching;

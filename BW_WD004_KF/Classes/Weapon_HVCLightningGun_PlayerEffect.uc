@@ -121,7 +121,7 @@ defaultproperties
      Emitters(3)=BeamEmitter'Weapon_HVCLightningGun_PlayerEffect.BeamEmitter3'
 
      AutoDestroy=True
-     AmbientSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Flesh'
+     AmbientSound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Flesh'
      bHardAttach=True
      SoundVolume=255
      SoundRadius=128.000000

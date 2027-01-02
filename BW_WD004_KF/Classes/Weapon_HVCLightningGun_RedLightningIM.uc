@@ -12,5 +12,5 @@ defaultproperties
 {
      HitEffects(0)=Class'BW_WD004_KF.Weapon_HVCLightningGun_RedLightningIE'
      HitDecals(0)=Class'BW_WD004_KF.Weapon_HVCLightningGun_RedLightningAD'
-     HitSounds(0)=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Impact'
+     HitSounds(0)=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Impact'
 }

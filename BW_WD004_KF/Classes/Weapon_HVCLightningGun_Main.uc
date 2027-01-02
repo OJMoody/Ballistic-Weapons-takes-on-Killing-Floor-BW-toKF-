@@ -1443,17 +1443,17 @@ simulated function Destroyed()
 
 defaultproperties
 {
-    LeverUpSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverUp',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
-    LeverDownSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverDown',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
-    LeverPullSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverPull',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
-    LeverPushSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-LeverPush',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
-	OverheatSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Overheat',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+    LeverUpSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-LeverUp',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+    LeverDownSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-LeverDown',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+    LeverPullSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-LeverPull',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+    LeverPushSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-LeverPush',Volume=1.000000,Radius=24.000000,Slot=SLOT_Misc,Pitch=1.000000,bAtten=True)
+	OverheatSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Overheat',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
 	OverheatSelfDamage=25
-	IdleAmbientSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Ambient'
-	VentCoolantSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Coolant'
+	IdleAmbientSound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Ambient'
+	VentCoolantSound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Coolant'
 	
-	BatteryChargeLoopSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Charge'
-	BatteryDischargeSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-SecFire',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
+	BatteryChargeLoopSound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Charge'
+	BatteryDischargeSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-SecFire',Volume=1.000000,Radius=48.000000,Slot=SLOT_None,Pitch=1.000000,bAtten=True)
 	BatteryChargeMinPitch=1.000000
 	BatteryChargeMaxPitch=2.000000
 	
@@ -1516,9 +1516,9 @@ defaultproperties
 
     DrawScale=0.300000
     PlayerViewOffset=(X=-15.000000,Y=3.000000,Z=-5.000000)
-    SelectSoundRef="BWKF_WD004_HVC6_SN.LightningGun.LG-Pullout"
-    PulloutSound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
-    PutAwaySound=(Sound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    SelectSoundRef="BWKF_WD004_HVC9_SN.LightningGun.LG-Pullout"
+    PulloutSound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Pullout',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
+    PutAwaySound=(Sound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Putaway',Volume=1.000000,Radius=24.000000,Slot=SLOT_Interact,Pitch=1.000000,bAtten=True)
 
     WeaponInertiaADSScale=0.01
     BobDamping=0.5

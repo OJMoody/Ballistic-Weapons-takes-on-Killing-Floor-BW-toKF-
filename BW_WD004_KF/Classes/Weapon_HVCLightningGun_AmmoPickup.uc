@@ -8,6 +8,6 @@ defaultproperties
      PickupMessage="You picked up an HVC Mk9 Lightning Cell."
      PickupForce="AssaultAmmoPickup"
      DrawType=DT_StaticMesh
-     StaticMesh=StaticMesh'BWKF_WD004_HVC6_SM.HVC_ClipPickup_SM'
+     StaticMesh=StaticMesh'BWKF_WD004_HVC9_SM.HVC_ClipPickup_SM'
 	 DrawScale=0.280000
 }

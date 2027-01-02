@@ -413,7 +413,7 @@ var() float FPBrassScale;
 replication
 {
     reliable if (Role < ROLE_Authority)
-		ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt, ServerRestoreWeaponModeMemory, ServerRestoreSessionWeaponModeMemory, ServerSetCamo, ServerStartVenting, ServerStopVenting;
+		ServerMeleeHold, ServerMeleeRelease, ServerMeleeQueue, ServerMeleeQueueCancel, ServerCancelMeleeHold, ServerSwitchWeaponMode, ServerClipIn, ServerReloadAnimationFinished, ServerShovelShellIn, ServerBeginShovelReload, ServerCancelShovelReload, ServerSetAltLoaded, ServerToggleLaser, ServerSetLaserOff, ServerReloadAlt, ServerRestoreWeaponModeMemory, ServerRestoreSessionWeaponModeMemory, ServerSetCamo, ServerStartVenting, ServerStopVenting, ServerBeginLaserToggle, ServerEndLaserToggle;
 
 	reliable if (Role == ROLE_Authority)
 		ClientSwitchWeaponMode, ClientSaveWeaponModeMemory, ClientPlayShovelReloadAnimation, ClientPlayAltReloadAnimation, ClientPlayFireAnimation, ClientBeginShovelReload, MeleeTPAnimState, MeleeTPAnimCount, AltAmmoLoaded, ClientSetAltLoaded, bLaserOn, GrenadeTPFireMode, bBallisticAltReload, CurrentCamo, bIsVenting;
@@ -1840,6 +1840,9 @@ simulated function StartLaserToggleAnimation()
     bLaserToggleInProgress = true;
     LaserToggleActiveAnim = LaserToggleAnim;
 
+    if (Role < ROLE_Authority)
+        ServerBeginLaserToggle();
+
     PlayAnim(LaserToggleAnim, 1.0, 0.0);
 }
 
@@ -1854,6 +1857,30 @@ function EnsureLaserBatteryProxy()
     }
 }
 
+function ServerBeginLaserToggle()
+{
+    if (Role != ROLE_Authority)
+        return;
+
+    if (!bHasLaser)
+        return;
+
+    bLaserToggleInProgress = true;
+}
+
+function ServerEndLaserToggle()
+{
+    if (Role != ROLE_Authority)
+        return;
+
+    bLaserToggleInProgress = false;
+
+    if (bReloadPending)
+    {
+        bReloadPending = false;
+        ReloadMeNow();
+    }
+}
 function ServerToggleLaser()
 {
     if (Role != ROLE_Authority)
@@ -2033,19 +2060,24 @@ simulated function CheckPendingMelee()
 
 exec function ReloadMeNow()
 {
-	local name SavedWeaponReloadAnim;
-	
-	if (ClientState == WS_BringUp)
+    local name SavedWeaponReloadAnim;
+
+    if (ClientState == WS_BringUp)
         return;
 
     // Prevent another reload from starting during a shovel reload.
     if (bShovelReload || bBallisticReload)
-    {
         return;
-    }
 
     if (MeleeState == MS_Held || MeleeState == MS_Pending || MeleeState == MS_Strike || MeleeState == MS_StrikePending)
         return;
+
+    // Queue reload while the laser toggle animation is playing.
+    if (bLaserToggleInProgress)
+    {
+		bReloadPending = true;
+        return;
+    }
 
     if (IsActionLocked())
         return;
@@ -2285,156 +2317,154 @@ simulated function ClientPlayAltReloadAnimation(name AnimName)
 
 simulated function WeaponTick(float dt)
 {
-	local float LastSeenSeconds, ReloadMulti;
-	
-	// Smoothly fade the sight offset in and out with the aiming transition.
-	if (bAimingRifle)
-		SightOffsetAlpha = FMin(SightOffsetAlpha + (dt / FMax(ZoomTime, 0.01)), 1.0);
-	else
-		SightOffsetAlpha = FMax(SightOffsetAlpha - (dt / FMax(ZoomTime, 0.01)), 0.0);
-	
-	CheckLaserBattery();
+    local float LastSeenSeconds, ReloadMulti;
 
-	if (bHasAimingMode)
-	{
-		if (bForceLeaveIronsights)
-		{
-			if (bAimingRifle)
-			{
-				ZoomOut(true);
+    // Smoothly fade the sight offset in and out with the aiming transition.
+    if (bAimingRifle)
+        SightOffsetAlpha = FMin(SightOffsetAlpha + (dt / FMax(ZoomTime, 0.01)), 1.0);
+    else
+        SightOffsetAlpha = FMax(SightOffsetAlpha - (dt / FMax(ZoomTime, 0.01)), 0.0);
 
-				if (Role < ROLE_Authority)
-					ServerZoomOut(false);
-			}
+    CheckLaserBattery();
 
-			bForceLeaveIronsights = false;
-		}
+    //=========================================================================
+    // PENDING RELOAD
+    //=========================================================================
+    // Process pending reloads on both client and server.
+    // Wait until the laser toggle animation and other reload locks have cleared.
 
-		if (ForceZoomOutTime > 0)
-		{
-			if (bAimingRifle)
-			{
-				if (Level.TimeSeconds - ForceZoomOutTime > 0)
-				{
-					ForceZoomOutTime = 0;
+    if (Instigator != None && bReloadPending &&
+        ClientState != WS_BringUp &&
+        !bLaserToggleInProgress &&
+        !bIsReloading &&
+        !bBallisticReload &&
+        !bBallisticAltReload &&
+        !bBallisticReloadClipIn &&
+        !FireMode[0].bIsFiring &&
+        !FireMode[1].bIsFiring &&
+        (FireMode[0].NextFireTime - Level.TimeSeconds) <= 0.1)
+    {
+        bReloadPending = false;
 
-					ZoomOut(true);
+        UpdateMagCapacity(Instigator.PlayerReplicationInfo);
 
-					if (Role < ROLE_Authority)
-						ServerZoomOut(false);
-				}
-			}
-			else
-			{
-				ForceZoomOutTime = 0;
-			}
-		}
-	}
+        if (MagAmmoRemaining < MagCapacity || AllowAltReload())
+            ReloadMeNow();
 
-	if ((Level.NetMode == NM_Client) || Instigator == None || KFFriendlyAI(Instigator.Controller) == none && Instigator.PlayerReplicationInfo == None)
-		return;
+        return;
+    }
 
-	if (!bHasLaser && FlashLight != none)
-	{
-		AdjustLightGraphic();
+    if (bHasAimingMode)
+    {
+        if (bForceLeaveIronsights)
+        {
+            if (bAimingRifle)
+            {
+                ZoomOut(true);
 
-		if (FlashLight.bHasLight)
-		{
-			if (Instigator.Health <= 0 || KFHumanPawn(Instigator).TorchBatteryLife <= 0 || Instigator.PendingWeapon != none)
-			{
-				KFHumanPawn(Instigator).bTorchOn = false;
-				ServerSpawnLight();
-			}
-		}
-	}
+                if (Role < ROLE_Authority)
+                    ServerZoomOut(false);
+            }
 
-	UpdateMagCapacity(Instigator.PlayerReplicationInfo);
+            bForceLeaveIronsights = false;
+        }
 
-	//=========================================================================
-	// PENDING RELOAD
-	//=========================================================================
-	// A shot can finish its firing state before KFWeapon's NextFireTime
-	// cooldown has expired. Queue the reload and start it once the normal
-	// reload lockout has cleared.
+        if (ForceZoomOutTime > 0)
+        {
+            if (bAimingRifle)
+            {
+                if (Level.TimeSeconds - ForceZoomOutTime > 0)
+                {
+                    ForceZoomOutTime = 0;
 
-	if (bReloadPending &&
-	ClientState != WS_BringUp &&
-	!bIsReloading &&
-	!bBallisticReload &&
-	!bBallisticAltReload &&
-	!bBallisticReloadClipIn &&
-	!FireMode[0].bIsFiring &&
-	!FireMode[1].bIsFiring &&
-	(FireMode[0].NextFireTime - Level.TimeSeconds) <= 0.1)
-	{
-		bReloadPending = false;
+                    ZoomOut(true);
 
-		UpdateMagCapacity(Instigator.PlayerReplicationInfo);
+                    if (Role < ROLE_Authority)
+                        ServerZoomOut(false);
+                }
+            }
+            else
+            {
+                ForceZoomOutTime = 0;
+            }
+        }
+    }
 
-		if (MagAmmoRemaining < MagCapacity || AllowAltReload())
-		{
-			ReloadMeNow();
-		}
+    if ((Level.NetMode == NM_Client) || Instigator == None || KFFriendlyAI(Instigator.Controller) == none && Instigator.PlayerReplicationInfo == None)
+        return;
 
-		return;
-	}
+    if (!bHasLaser && FlashLight != none)
+    {
+        AdjustLightGraphic();
 
-	if (!bIsReloading)
-	{
-		if (!Instigator.IsHumanControlled())
-		{
-			LastSeenSeconds = Level.TimeSeconds - Instigator.Controller.LastSeenTime;
+        if (FlashLight.bHasLight)
+        {
+            if (Instigator.Health <= 0 || KFHumanPawn(Instigator).TorchBatteryLife <= 0 || Instigator.PendingWeapon != none)
+            {
+                KFHumanPawn(Instigator).bTorchOn = false;
+                ServerSpawnLight();
+            }
+        }
+    }
 
-			if (MagAmmoRemaining == 0 || ((LastSeenSeconds >= 5 || LastSeenSeconds > MagAmmoRemaining) && MagAmmoRemaining < MagCapacity))
-				ReloadMeNow();
-		}
-	}
-	else
-	{
-		if (bBallisticReload)
-			return;
+    UpdateMagCapacity(Instigator.PlayerReplicationInfo);
 
-		if (bBallisticReloadClipIn)
-			return;
+    if (!bIsReloading)
+    {
+        if (!Instigator.IsHumanControlled())
+        {
+            LastSeenSeconds = Level.TimeSeconds - Instigator.Controller.LastSeenTime;
 
-		if ((Level.TimeSeconds - ReloadTimer) >= ReloadRate)
-		{
-			if (AmmoAmount(0) <= MagCapacity && !bHoldToReload)
-			{
-				MagAmmoRemaining = AmmoAmount(0);
-				ActuallyFinishReloading();
-			}
-			else
-			{
-				if (KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo) != none && KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo).ClientVeteranSkill != none)
-				{
-					ReloadMulti = KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo).ClientVeteranSkill.Static.GetReloadSpeedModifier(KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo), self);
-				}
-				else
-				{
-					ReloadMulti = 1.0;
-				}
+            if (MagAmmoRemaining == 0 || ((LastSeenSeconds >= 5 || LastSeenSeconds > MagAmmoRemaining) && MagAmmoRemaining < MagCapacity))
+                ReloadMeNow();
+        }
+    }
+    else
+    {
+        if (bBallisticReload)
+            return;
 
-				if (MagAmmoRemaining < MagCapacity)
-				{
-					AddReloadedAmmo();
+        if (bBallisticReloadClipIn)
+            return;
 
-					if (bHoldToReload)
-						NumLoadedThisReload++;
-				}
+        if ((Level.TimeSeconds - ReloadTimer) >= ReloadRate)
+        {
+            if (AmmoAmount(0) <= MagCapacity && !bHoldToReload)
+            {
+                MagAmmoRemaining = AmmoAmount(0);
+                ActuallyFinishReloading();
+            }
+            else
+            {
+                if (KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo) != none && KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo).ClientVeteranSkill != none)
+                {
+                    ReloadMulti = KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo).ClientVeteranSkill.Static.GetReloadSpeedModifier(KFPlayerReplicationInfo(Instigator.PlayerReplicationInfo), self);
+                }
+                else
+                {
+                    ReloadMulti = 1.0;
+                }
 
-				if (MagAmmoRemaining >= MagCapacity || MagAmmoRemaining >= AmmoAmount(0) || !bHoldToReload || bDoSingleReload)
-					ActuallyFinishReloading();
-				else if (Level.NetMode != NM_Client)
-					Instigator.SetAnimAction(WeaponReloadAnim);
-			}
-		}
-		else if (bIsReloading && !bReloadEffectDone && Level.TimeSeconds - ReloadTimer >= ReloadRate / 2)
-		{
-			bReloadEffectDone = true;
-			ClientReloadEffects();
-		}
-	}
+                if (MagAmmoRemaining < MagCapacity)
+                {
+                    AddReloadedAmmo();
+
+                    if (bHoldToReload)
+                        NumLoadedThisReload++;
+                }
+
+                if (MagAmmoRemaining >= MagCapacity || MagAmmoRemaining >= AmmoAmount(0) || !bHoldToReload || bDoSingleReload)
+                    ActuallyFinishReloading();
+                else if (Level.NetMode != NM_Client)
+                    Instigator.SetAnimAction(WeaponReloadAnim);
+            }
+        }
+        else if (bIsReloading && !bReloadEffectDone && Level.TimeSeconds - ReloadTimer >= ReloadRate / 2)
+        {
+            bReloadEffectDone = true;
+            ClientReloadEffects();
+        }
+    }
 }
 
 
@@ -4629,10 +4659,13 @@ simulated function AnimEnd(int Channel)
 		// Laser Toggle
 		//=============================================================================
 
-		if (bLaserToggleInProgress && AnimName == LaserToggleActiveAnim)
+		if (LaserToggleAnim != '' && AnimName == LaserToggleAnim)
 		{
 			bLaserToggleInProgress = false;
 			LaserToggleActiveAnim = '';
+
+			if (Role < ROLE_Authority)
+				ServerEndLaserToggle();
 
 			PlayIdle();
 			return;

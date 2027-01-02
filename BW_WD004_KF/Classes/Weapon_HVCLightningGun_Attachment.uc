@@ -617,7 +617,7 @@ defaultproperties
     CullDistance=5000.000000
 	RelativeRotation=(Yaw=0)
 	
-	DischargeSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-WaterDischarge'
+	DischargeSound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-WaterDischarge'
 
     //=======================================================================
     // THIRD PERSON ANIMATIONS

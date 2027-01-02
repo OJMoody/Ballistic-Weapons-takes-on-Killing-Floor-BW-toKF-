@@ -2,11 +2,11 @@ class Weapon_HVCLightningGun_Pickup extends BallisticPickup;
 
 defaultproperties
 {
-	AmmoMesh=StaticMesh'BWKF_WD004_HVC6_SM.HVC_ClipPickup_SM'
+	AmmoMesh=StaticMesh'BWKF_WD004_HVC9_SM.HVC_ClipPickup_SM'
 	InventoryType=Class'BW_WD004_KF.Weapon_HVCLightningGun_Main'
-	PickupSound=Sound'BWKF_WD004_HVC6_SN.LightningGun.LG-Pullout'
-	StaticMesh=StaticMesh'BWKF_WD004_HVC6_SM.HVC_MainPickup_SM'
-	AtelierMesh=StaticMesh'BWKF_WD004_HVC6_SM.HVC_MainAtelier_SM'
+	PickupSound=Sound'BWKF_WD004_HVC9_SN.LightningGun.LG-Pullout'
+	StaticMesh=StaticMesh'BWKF_WD004_HVC9_SM.HVC_MainPickup_SM'
+	AtelierMesh=StaticMesh'BWKF_WD004_HVC9_SM.HVC_MainAtelier_SM'
 	DrawScale=0.280000
 	AtelierMeshScale=0.150000
 	
